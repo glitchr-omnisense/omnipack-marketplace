@@ -49,8 +49,11 @@ composer require omnipack/marketplace
 ```
 
 Under Symfony it runs on the core's Symfony host: Composer brings `omnisense/omnibase` 7.0, `omnibridge/symfony`,
-`omnibridge/doctrine`, `omnipack/admin` and `omnisense/omnistate` with it; `config/bundles.php` registers the core's
-bundle before this one (see the core's README for the other bundles a site usually adds):
+`omnipack/admin` and `omnisense/omnistate` with it. Since 3.0 the bundle presumes no provider: the persistence
+(`omnibridge/doctrine`), the PDFs (`dompdf/dompdf`), the Factur-X (`horstoeko/zugferd`) and the registers' providers
+(`omnistate/annuaire-entreprises`, `omnistate/vies`) are suggested, each switched on when installed - see
+[docs/installation.md](docs/installation.md). `config/bundles.php` registers the core's bundle before this one (see
+the core's README for the other bundles a site usually adds):
 
 ```php
 // config/bundles.php

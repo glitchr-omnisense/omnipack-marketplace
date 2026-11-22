@@ -478,6 +478,8 @@ invoice:
     hello: "Hello {name},"
     text: "Here is invoice {number} from {seller}, {total} incl. VAT, attached to this message."
     credit_text: "Here is credit note {number} from {seller}, {total} incl. VAT, attached to this message."
+    linked_text: "Here is invoice {number} from {seller}, {total} incl. VAT, at the link below."
+    credit_linked_text: "Here is credit note {number} from {seller}, {total} incl. VAT, at the link below."
   admin:
     issue: "Issue the invoice"
     issued: "Invoice {number} issued."

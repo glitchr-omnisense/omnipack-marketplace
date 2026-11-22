@@ -493,6 +493,8 @@ invoice:
     hello: "Bonjour {name},"
     text: "Voici la facture {number} de {seller}, d'un montant de {total} TTC, jointe à ce message."
     credit_text: "Voici l'avoir {number} de {seller}, d'un montant de {total} TTC, joint à ce message."
+    linked_text: "Voici la facture {number} de {seller}, d'un montant de {total} TTC, au lien ci-dessous."
+    credit_linked_text: "Voici l'avoir {number} de {seller}, d'un montant de {total} TTC, au lien ci-dessous."
   admin:
     issue: "Émettre la facture"
     issued: "Facture {number} émise."

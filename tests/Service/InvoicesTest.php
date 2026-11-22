@@ -111,7 +111,7 @@ final class InvoicesTest extends MarketplaceKernelTestCase
         self::assertSame($email, $invoice->getBuyer()['email']);
         self::assertSame('FR40123456789', $invoice->getSeller()['vat_number']);
 
-        // Nor can it be changed: Doctrine refuses the update.
+        // Nor can it be changed: the update is refused (EntitySubscriber\IssuedInvoices).
         (new \ReflectionProperty(Invoice::class, 'lines'))->setValue($invoice, []);
         try {
             $this->entityManager->flush();

@@ -6,5 +6,7 @@
 
 {% block content %}
 <p>{{ '@marketplace.invoice.mail.hello'|trans({'{name}': invoice.buyer.name ?? ''}) }}</p>
-<p>{{ (invoice.isCreditNote() ? '@marketplace.invoice.mail.credit_text' : '@marketplace.invoice.mail.text')|trans({'{number}': invoice.number, '{total}': invoice.total|invoice_money(invoice.currency), '{seller}': invoice.seller.name}) }}</p>
+{# attached: false without dompdf/dompdf - the invoice is its page, at the link. #}
+{% set attached = attached ?? true %}
+<p>{{ (invoice.isCreditNote() ? (attached ? '@marketplace.invoice.mail.credit_text' : '@marketplace.invoice.mail.credit_linked_text') : (attached ? '@marketplace.invoice.mail.text' : '@marketplace.invoice.mail.linked_text'))|trans({'{number}': invoice.number, '{total}': invoice.total|invoice_money(invoice.currency), '{seller}': invoice.seller.name}) }}</p>
 {% endblock %}

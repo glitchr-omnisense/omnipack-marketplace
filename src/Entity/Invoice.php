@@ -3,7 +3,6 @@
 namespace Base\Marketplace\Entity;
 
 use Base\Marketplace\Repository\InvoiceRepository;
-use Doctrine\ORM\Event\PreUpdateEventArgs;
 use Base\Mapping as ORM;
 
 /**
@@ -17,13 +16,12 @@ use Base\Mapping as ORM;
  * SIRET, VAT number), and so are its lines and amounts, taken from the order
  * (its VAT included: the order computed it). What follows - sent, paid,
  * cancelled by a credit note - is its state; nothing else of it changes:
- * Doctrine refuses the update. A correction is a credit note, then a new
+ * the update is refused (EntitySubscriber\IssuedInvoices). A correction is a credit note, then a new
  * invoice.
  *
  * Amounts are integers in the currency's smallest unit, as the order's.
  */
 #[ORM\Entity(repositoryClass: InvoiceRepository::class)]
-#[ORM\HasLifecycleCallbacks]
 #[ORM\UniqueConstraint(name: 'marketplace_invoice_sequence', columns: ['series', 'year', 'sequence'])]
 #[ORM\UniqueConstraint(name: 'marketplace_invoice_number', columns: ['number'])]
 class Invoice
@@ -174,11 +172,15 @@ class Invoice
         return $this->number;
     }
 
-    /** Issued, nothing but its state changes: an update of anything else is refused. */
-    #[ORM\PreUpdate]
-    public function refuseChanges(PreUpdateEventArgs $event): void
+    /**
+     * Issued, nothing but its state changes: an update of anything else is refused (EntitySubscriber\IssuedInvoices,
+     * before the update is written).
+     *
+     * @param list<string> $fields the fields the update changes
+     */
+    public function refuseChanges(array $fields): void
     {
-        $changed = array_diff(array_keys($event->getEntityChangeSet()), self::MUTABLE);
+        $changed = array_diff($fields, self::MUTABLE);
         if ([] !== $changed) {
             throw new \LogicException(sprintf('The invoice %s is issued: it does not change (%s). Correct it with a credit note.', $this->number, implode(', ', $changed)));
         }

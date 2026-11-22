@@ -8,17 +8,30 @@ order: 10
 ## Requirements
 
 PHP 8.2 or later, Symfony 7.4 or 8 (config, dependency-injection, form,
-http-kernel, security-bundle, lock), Doctrine ORM through omnibridge/doctrine
-3.x, omnisense/omnibase 7.0 (PHP 8.4), omnibridge/symfony 3.0, omnipack/admin
-2.x, omnisense/omnistate 1.x with
-omnistate/annuaire-entreprises and omnistate/vies (business customers' VAT
-and company numbers), dompdf/dompdf (the invoices' PDF) and
-horstoeko/zugferd (their Factur-X data).
+http-kernel, security-bundle, lock), omnisense/omnibase 7.0 (PHP 8.4),
+omnibridge/symfony 3.0, omnipack/admin 2.x and omnisense/omnistate 1.x (the
+registers' family: a business customer's VAT and company numbers). The bundle
+presumes no provider: since 3.0 everything else is optional.
 
-Suggested: omnisense/omnitrade (payments: omnitrade/stripe,
-omnitrade/paypal...), omnisense/omnibus (carriers: omnibus/mondial-relay,
-omnibus/ups...), omnisense/omnibill with omnibill/email or omnibill/afnor
-(sending the invoices), omnisense/omnisign (signing a quote in the page).
+Optional (`suggest`), each switched on when installed:
+
+| Package | What it brings | Without it |
+|---|---|---|
+| omnibridge/doctrine (or omnibridge/eloquent) | the persistence: the bundle names neither | the host chooses its own |
+| dompdf/dompdf | the invoices and quotes printed as PDFs (`Base\Response\PdfResponse`) | an invoice is its page (`/factures/{number}`), its e-mail carries its link alone |
+| horstoeko/zugferd | the invoices' Factur-X (EN 16931), attached to their PDF | the PDF carries no XML; an approved platform (omnibill/afnor) needs it |
+| omnistate/annuaire-entreprises | a SIREN/SIRET looked up at the State's register (`Service\CompanyRegistry`) | the register is "unavailable": the number is kept as typed |
+| omnistate/vies | an EU VAT number checked at VIES (`Service\VatNumbers`) | the check is "unavailable": no reverse charge is confirmed |
+| omnisense/omnitrade | payments (omnitrade/stripe, omnitrade/paypal...) | no gateway but the bundle's own |
+| omnisense/omnibus | carriers (omnibus/mondial-relay, omnibus/ups...) | shipping methods without a carrier |
+| omnisense/omnibill | sending the invoices (omnibill/email, omnibill/afnor) | the bundle's own e-mail |
+| omnisense/omnisign | signing a quote in the page | accepting a quote is a click |
+
+A shop that invoices installs the engines it needs:
+
+```bash
+composer require omnibridge/doctrine dompdf/dompdf horstoeko/zugferd omnistate/annuaire-entreprises omnistate/vies
+```
 
 ## The bundle
 

@@ -66,8 +66,8 @@ final class OrderReferenceTest extends MarketplaceKernelTestCase
         (new \ReflectionProperty(Order::class, 'reference'))->setValue($b, 'SAME');
         $this->entityManager->persist($b);
 
-        $event = new \Doctrine\ORM\Event\OnFlushEventArgs($this->entityManager);
-        $code = $attribute->unique($event, $a, 'reference');
+        // The neutral unit of work: its schedule (Base\Contract\Schedule) lists $b among the insertions.
+        $code = $attribute->unique($this->unitOfWork, $a, 'reference');
         self::assertStringStartsWith('SAME-', $code, 'SAME is held by an order flushed with it: a suffix tells them apart');
         $this->entityManager->detach($b);
     }

@@ -8,6 +8,12 @@ order: 33
 `Entity\Invoice` is the shop's invoice and its credit note (avoir). `Service\Invoices` issues them,
 cancels them, sends them and prints them. The PDF carries its Factur-X XML.
 
+Both are optional packages (`suggest`): **dompdf/dompdf** prints the PDF (through omnibridge/symfony's
+`Base\Response\PdfResponse`), **horstoeko/zugferd** writes the Factur-X. Without dompdf the invoice is its page
+(`html()`: `/factures/{number}` answers it for the browser to print) and its e-mail carries its signed link without
+an attachment; without zugferd the PDF carries no XML, and `xml()` says what to install. An approved platform
+(omnibill/afnor) and a quote signed in the page (omnisign) need both.
+
 ```php
 $invoice = $invoices->issue($order);              // F-2026-000041: the order paid, frozen
 $pdf = $invoices->pdf($invoice);                  // PDF/A-3, factur-x.xml attached
@@ -52,8 +58,8 @@ $creditNote = $invoices->credit($invoice, 'Colis retourné');   // A-2026-000003
 - **Its state** is issued, then sent (`send()`, or `markSent()`), paid, or cancelled by a credit
   note. The invoice of an order already paid is born paid.
 
-**An issued invoice does not change.** Doctrine refuses any update of it except its state
-(`Invoice::MUTABLE`). A correction is a credit note (`credit()`), which cancels the whole invoice:
+**An issued invoice does not change.** Any update of it is refused, on every persistence, except its state
+(`Invoice::MUTABLE`, `EntitySubscriber\IssuedInvoices`). A correction is a credit note (`credit()`), which cancels the whole invoice:
 - it copies the invoice's seller, buyer, lines and amounts;
 - it takes its own number in the credit notes' series;
 - it names the invoice it cancels ("Avoir annulant la facture F-2026-000042 du 02/11/2026."), then

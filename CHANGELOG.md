@@ -1,5 +1,33 @@
 # Changelog
 
+## [3.0.0]
+
+The bundle presumes no provider: its providers, engines and persistence bridge are suggested, switched on when
+they are installed; its family core, omnisense/omnistate, stays required.
+
+### Changed
+
+- `omnistate/annuaire-entreprises`, `omnistate/vies`, `dompdf/dompdf`, `horstoeko/zugferd` and
+  `omnibridge/doctrine` move from `require` to `suggest` (and `require-dev`). A site that uses them requires them
+  itself: `composer require omnibridge/doctrine dompdf/dompdf horstoeko/zugferd omnistate/annuaire-entreprises
+  omnistate/vies`.
+- Without dompdf/dompdf an invoice is its page: `/factures/{number}` answers the HTML the PDF prints, and
+  `Invoices::send()` mails its signed link without an attachment (`Invoices::hasPdf()`; the e-mail's text says so,
+  `invoice.mail.linked_text`). Without horstoeko/zugferd the PDF carries no Factur-X; `FacturX::xml()` and
+  `validate()` throw a `LogicException` saying what to install.
+- Without a register's provider a company or a VAT number is `UNAVAILABLE` (`CompanyRegistry`, `VatNumbers`), as
+  when the register does not answer.
+- The source names no Doctrine class: `#[OrderReference]` draws on the neutral flush (`onOnFlush()`, the
+  insertions read from `Base\Contract\Schedule`), and an issued invoice is guarded by a neutral lifecycle listener
+  (`EntitySubscriber\IssuedInvoices`) in place of a Doctrine lifecycle callback: the same on every persistence.
+  `OrderReference::unique()` takes the unit of work (`Base\Contract\UnitOfWork`) in place of Doctrine's
+  `OnFlushEventArgs`; `Invoice::refuseChanges()` takes the fields changed in place of `PreUpdateEventArgs`.
+
+### Fixed
+
+- `FacturX::PROFILE` named horstoeko/zugferd's class: making the invoices' service failed where that package was
+  not installed, although it was meant to be optional. It is the profile's value (2, EN 16931).
+
 ## [2.0.1]
 
 - omnibridge/doctrine `^3.0|^4.0`. `Order::getArrivingTime()` adds the delivery delay to the moment it returns: with

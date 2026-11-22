@@ -15,7 +15,8 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * An invoice, as its PDF (its Factur-X XML attached): for its buyer signed
  * in, the back office (InvoiceVoter), or whoever holds its signed link
- * (Invoices::signedUrl(), the one its e-mail carries).
+ * (Invoices::signedUrl(), the one its e-mail carries). Without dompdf/dompdf
+ * (suggested), the page the PDF prints, for the browser to print.
  */
 class InvoiceController extends AbstractController
 {
@@ -29,6 +30,10 @@ class InvoiceController extends AbstractController
         $invoice = $this->invoices->repository()->findOneBy(['number' => $number]) ?? throw $this->createNotFoundException();
         if (!$signer->checkRequest($request) && !$this->isGranted(InvoiceVoter::VIEW, $invoice)) {
             throw $this->createAccessDeniedException();
+        }
+
+        if (!Invoices::hasPdf()) {
+            return new Response($this->invoices->html($invoice), 200, ['Content-Type' => 'text/html; charset=UTF-8', 'Cache-Control' => 'private, no-store']);
         }
 
         return new Response($this->invoices->pdf($invoice), 200, [

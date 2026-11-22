@@ -328,7 +328,19 @@ class Invoices
     }
 
     /**
+     * Whether the invoices are printed as PDFs: dompdf/dompdf (suggested) installed, the engine
+     * of omnibridge/symfony's Base\Response\PdfResponse. Without it the invoice is its page
+     * (html()), and its e-mail carries its link alone.
+     */
+    public static function hasPdf(): bool
+    {
+        return class_exists(\Dompdf\Dompdf::class);
+    }
+
+    /**
      * The invoice as a PDF, its Factur-X XML attached when horstoeko/zugferd is installed.
+     *
+     * @throws \LogicException without dompdf/dompdf (hasPdf())
      *
      * @param array<string, mixed> $routing what an approved platform routes it by (InvoiceTransmission::addressing())
      */
@@ -360,7 +372,8 @@ class Invoices
     /**
      * Sent to its buyer, the PDF attached: through the omnibill gateway when
      * there is one (its statuses then kept on the invoice), by this bundle's
-     * own e-mail otherwise. Marked sent.
+     * own e-mail otherwise - its PDF attached when dompdf/dompdf is installed,
+     * its signed link in every case. Marked sent.
      */
     public function send(Invoice $invoice, ?string $to = null): void
     {
@@ -376,12 +389,15 @@ class Invoices
             throw new \LogicException(null === $to ? sprintf('The invoice %s has no address to go to.', $invoice->getNumber()) : 'Sending an invoice needs symfony/mailer.');
         }
         $subject = $this->translator?->trans($invoice->isCreditNote() ? '@marketplace.invoice.mail.credit_subject' : '@marketplace.invoice.mail.subject', ['{number}' => $invoice->getNumber()]) ?? $invoice->getNumber();
-        $this->mailer->send((new TemplatedEmail())
+        $email = (new TemplatedEmail())
             ->to($to)
             ->subject($subject)
             ->htmlTemplate('@Marketplace/email/invoice.html.twig')
-            ->context(['invoice' => $invoice, 'link' => $this->signedUrl($invoice)])
-            ->addPart(new DataPart($this->pdf($invoice), $this->filename($invoice), 'application/pdf')));
+            ->context(['invoice' => $invoice, 'link' => $this->signedUrl($invoice), 'attached' => self::hasPdf()]);
+        if (self::hasPdf()) {
+            $email->addPart(new DataPart($this->pdf($invoice), $this->filename($invoice), 'application/pdf'));
+        }
+        $this->mailer->send($email);
         $invoice->markSent();
         $this->unitOfWork->flush();
     }

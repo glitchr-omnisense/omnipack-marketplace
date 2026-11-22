@@ -7,7 +7,6 @@ use horstoeko\zugferd\ZugferdDocumentBuilder;
 use horstoeko\zugferd\ZugferdDocumentPdfBuilder;
 use horstoeko\zugferd\ZugferdDocumentPdfReader;
 use horstoeko\zugferd\ZugferdDocumentReader;
-use horstoeko\zugferd\ZugferdProfiles;
 use horstoeko\zugferd\ZugferdSettings;
 use horstoeko\zugferd\ZugferdXsdValidator;
 use Symfony\Component\Intl\Currencies;
@@ -37,14 +36,27 @@ use Symfony\Component\Intl\Currencies;
  */
 final class FacturX
 {
-    public const PROFILE = ZugferdProfiles::PROFILE_EN16931;
+    /**
+     * \horstoeko\zugferd\ZugferdProfiles::PROFILE_EN16931, by value: a constant naming that class would be read
+     * when this service is made, and fail where the package (suggested) is not installed.
+     */
+    public const PROFILE = 2;
 
     private const QUANTITY_PATH = '/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedLineTradeDelivery/ram:BilledQuantity';
     private const PRICE_PATH = '/rsm:CrossIndustryInvoice/rsm:SupplyChainTradeTransaction/ram:IncludedSupplyChainTradeLineItem/ram:SpecifiedLineTradeAgreement/ram:NetPriceProductTradePrice/ram:ChargeAmount';
 
+    /** Whether horstoeko/zugferd is installed: a suggested package, the Factur-X a format the shop chooses. */
     public static function available(): bool
     {
         return class_exists(ZugferdDocumentBuilder::class);
+    }
+
+    /** @throws \LogicException without horstoeko/zugferd */
+    private static function needed(): void
+    {
+        if (!self::available()) {
+            throw new \LogicException('An invoice\'s Factur-X is written by horstoeko/zugferd, which is not installed. Try running "composer require horstoeko/zugferd".');
+        }
     }
 
     /** @param array<string, mixed> $routing see document() */
@@ -113,6 +125,7 @@ final class FacturX
      */
     private function written(Invoice $invoice, callable $write): mixed
     {
+        self::needed();
         $maps = ZugferdSettings::getSpecialDecimalPlacesMaps();
         $decimals = self::decimals($invoice);
         ZugferdSettings::addSpecialDecimalPlacesMap(self::QUANTITY_PATH, $decimals['quantity']);
@@ -138,6 +151,7 @@ final class FacturX
     /** @return list<string> what the schema finds wrong in this XML (EN 16931's XSD): none for a valid one */
     public function validate(string $xml): array
     {
+        self::needed();
         $validator = (new ZugferdXsdValidator(ZugferdDocumentReader::readAndGuessFromContent($xml)))->validate();
 
         return array_values(array_map('strval', $validator->validationErrors()));

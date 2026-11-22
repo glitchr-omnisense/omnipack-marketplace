@@ -34,15 +34,10 @@
         "php": "^8.2",
         "doctrine/doctrine-bundle": "^2.13|^3.0",
         "doctrine/orm": "^2.15|^3.0",
-        "dompdf/dompdf": "^3.1",
-        "horstoeko/zugferd": "^1.0.132",
         "omnipack/admin": "^2.0",
-        "omnibridge/doctrine": "^3.0|^4.0",
         "omnibridge/symfony": "^3.0",
         "omnisense/omnibase": "^7.0",
         "omnisense/omnistate": "^1.0",
-        "omnistate/annuaire-entreprises": "^1.0",
-        "omnistate/vies": "^1.0",
         "symfony/config": "^6.0|^7.0|^8.0",
         "symfony/dependency-injection": "^6.0|^7.0|^8.0",
         "symfony/doctrine-bridge": "^6.4|^7.0|^8.0",
@@ -52,9 +47,14 @@
         "symfony/security-bundle": "^6.0|^7.0|^8.0"
     },
     "require-dev": {
+        "dompdf/dompdf": "^3.1",
+        "horstoeko/zugferd": "^1.0.132",
+        "omnibridge/doctrine": "^3.0|^4.0",
         "omnibridge/eloquent": "^2.0",
         "omnisense/omnibus": "^2.0",
         "omnisense/omnitrade": "^1.1",
+        "omnistate/annuaire-entreprises": "^1.0",
+        "omnistate/vies": "^1.0",
         "phpunit/phpunit": "^9.6",
         "symfony/console": "^6.0|^7.0|^8.0",
         "symfony/framework-bundle": "^6.0|^7.0|^8.0",
@@ -68,7 +68,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "2.x-dev"
+            "dev-main": "3.x-dev"
         }
     },
     "scripts": {
@@ -86,6 +86,11 @@
         }
     },
     "suggest": {
+        "omnibridge/doctrine": "^3.0|^4.0: the persistence on Doctrine ORM (or omnibridge/eloquent): the bundle names neither",
+        "dompdf/dompdf": "^3.1: the invoices and quotes printed as PDFs (Base\\Response\\PdfResponse); without it an invoice is its page, mailed as its link",
+        "horstoeko/zugferd": "^1.0.132: the invoices' Factur-X (EN 16931) attached to their PDF; needed by an approved platform (omnibill/afnor)",
+        "omnistate/annuaire-entreprises": "^1.0: a French customer's SIREN/SIRET looked up at the State's register (Service\\CompanyRegistry), through omnisense/omnistate",
+        "omnistate/vies": "^1.0: an EU customer's VAT number checked at VIES (Service\\VatNumbers), through omnisense/omnistate",
         "omnisense/omnitrade": "^1.1: pay through its gateways (omnitrade/stripe, omnitrade/paypal...): a PaymentMethod names one; a saved method charged with no page needs 1.1",
         "omnisense/omnibus": "^2.0: ship through its carriers (omnibus/mondial-relay, omnibus/ups...): a ShippingMethod names one",
         "omnisense/omnibill": "Send the invoices through its gateways, their lifecycle statuses kept (marketplace.invoice.gateway); not on Packagist yet - a vcs repository, https://github.com/glitchr-omnisense/omnibill",

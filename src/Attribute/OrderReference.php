@@ -4,9 +4,10 @@ namespace Base\Marketplace\Attribute;
 
 use Base\Attributes\AbstractAttribute;
 use Base\Attributes\AttributeReader;
+use Base\Contract\Lifecycle\OnFlush;
+use Base\Contract\Schedule;
+use Base\Contract\UnitOfWork;
 use Base\Entity\User;
-use Doctrine\ORM\Event\OnFlushEventArgs;
-use Doctrine\ORM\Mapping\ClassMetadata;
 
 /**
  * A human order reference, generated once on the first flush:
@@ -18,7 +19,8 @@ use Doctrine\ORM\Mapping\ClassMetadata;
  *   Y  the date, down to the minute
  *
  * Found by base-bundle's AttributeReader because MarketplaceExtension adds this
- * directory to base.attributes.paths.
+ * directory to base.attributes.paths. Written on the neutral flush (onOnFlush()):
+ * the same on every persistence (omnibridge/doctrine, omnibridge/eloquent).
  */
 #[\Attribute(\Attribute::TARGET_PROPERTY)]
 class OrderReference extends AbstractAttribute
@@ -51,10 +53,9 @@ class OrderReference extends AbstractAttribute
      * suite (SupplyTest, which makes orders a few milliseconds apart), and as
      * likely for two buyers paying in the same second.
      */
-    public function unique(OnFlushEventArgs $event, mixed $entity, string $property): string
+    public function unique(UnitOfWork $unitOfWork, mixed $entity, string $property): string
     {
-        $unitOfWork = $event->getObjectManager()->getUnitOfWork();
-        $repository = $this->getPropertyOwnerRepository($entity, $property);
+        $repository = $this->getPropertyOwnerRepository($entity, $property, $unitOfWork);
         for ($try = 0; $try < self::TRIES; ++$try) {
             $code = $this->generate();
             if (!$this->isTaken($code, $unitOfWork, $repository, $entity, $property)) {
@@ -72,11 +73,12 @@ class OrderReference extends AbstractAttribute
 
     private const TRIES = 20;
 
-    private function isTaken(string $code, $unitOfWork, $repository, mixed $entity, string $property): bool
+    private function isTaken(string $code, UnitOfWork $unitOfWork, $repository, mixed $entity, string $property): bool
     {
+        // What this flush inserts too: the persistence's schedule (Base\Contract\Schedule), when it gives one.
         $class = $repository->getClassName();
-        foreach ($unitOfWork->getScheduledEntityInsertions() as $other) {
-            if ($other !== $entity && $other instanceof $class && $this->getFieldValue($other, $property) === $code) {
+        foreach ($unitOfWork instanceof Schedule ? $unitOfWork->scheduledInsertions() : [] as $other) {
+            if ($other !== $entity && $other instanceof $class && $this->getFieldValue($other, $property, $unitOfWork) === $code) {
                 return true;
             }
         }
@@ -86,13 +88,15 @@ class OrderReference extends AbstractAttribute
         return null !== $holder && $holder !== $entity;
     }
 
-    public function onFlush(OnFlushEventArgs $event, ClassMetadata $classMetadata, mixed $entity, ?string $property = null)
+    /** The neutral hook: the reference drawn while the flush runs, the entity's changes computed again. */
+    public function onOnFlush(OnFlush $event, object $entity, ?string $property = null): void
     {
-        if (null === $this->getFieldValue($entity, $property)) {
-            $this->setFieldValue($entity, $property, $this->unique($event, $entity, $property));
-            if ($this->getUnitOfWork()->getEntityChangeSet($entity)) {
-                $this->getUnitOfWork()->recomputeSingleEntityChangeSet($classMetadata, $entity);
-            }
+        if (null === $property || null !== $this->getFieldValue($entity, $property, $event->unitOfWork)) {
+            return;
+        }
+        $this->setFieldValue($entity, $property, $this->unique($event->unitOfWork, $entity, $property), $event->unitOfWork);
+        if ($event->unitOfWork->changes($entity)) {
+            $event->unitOfWork->recompute($entity);
         }
     }
 }
