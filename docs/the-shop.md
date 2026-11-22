@@ -5,7 +5,7 @@ order: 20
 
 # The shop
 
-What every shop on omnibase/marketplace has, whatever its trade: stores,
+What every shop on omnipack/marketplace has, whatever its trade: stores,
 products, carts, orders, VAT, promotions, shipping, payments and the quick
 order. The trades' additions have pages of their own.
 

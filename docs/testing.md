@@ -18,7 +18,7 @@ installed package:
 
 ```bash
 docker run --rm --network none \
-    -v "$PWD":/srv/demo/vendor/omnibase/marketplace:ro \
+    -v "$PWD":/srv/demo/vendor/omnipack/marketplace:ro \
     omnisense/omnibase-harness:latest test marketplace
 ```
 
@@ -40,7 +40,7 @@ again with them, and the console processes a test starts get it as their
 
 ```bash
 docker run --rm --network none \
-    -v "$PWD":/srv/demo/vendor/omnibase/marketplace:ro \
+    -v "$PWD":/srv/demo/vendor/omnipack/marketplace:ro \
     -v ~/Sites/omnibill:/srv/omnibill:ro \
     -v ~/Sites/omnisense-contracts:/srv/omnisense-contracts:ro \
     omnisense/omnibase-harness:latest test marketplace
@@ -60,7 +60,7 @@ request and answers as XP Z12-013's OpenAPI describes: no platform is called.
 |---|---|
 | `Attribute` | `OrderReferenceTest`: an order's reference |
 | `Catalogue` | `PlatformSynchronizerTest`: a platform's catalogue read into the shop |
-| `Controller` | `CrudRequiredFieldsTest`: omnibase/admin's `CrudFieldsTestCase` on the screens |
+| `Controller` | `CrudRequiredFieldsTest`: omnipack/admin's `CrudFieldsTestCase` on the screens |
 | `Entity` | availability, barcodes, lots, options, SKUs, quotes |
 | `Http` | the checkout's statements (terms, immediate supply, early start: shown, required, recorded, confirmed by e-mail), the price mention, the product form and screens without script, a product's page, the quick order, the quote request, the shipping method's form without script |
 | `Model` | `PlanTermsTest`: a plan's terms |

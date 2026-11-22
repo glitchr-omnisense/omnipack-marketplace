@@ -100,7 +100,7 @@ link to a quotation.
 
 ## A blog post's products
 
-A thread (a blog post of omnibase/blog, an event of omnibase/agenda) features
+A thread (a blog post of omnipack/blog, an event of omnipack/agenda) features
 products through omnisense/omnibase's `Thread::$connexes`, in either direction:
 
 ```twig

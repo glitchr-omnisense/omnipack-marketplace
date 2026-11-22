@@ -1,8 +1,8 @@
-# omnibase/marketplace
+# omnipack/marketplace
 
 A shop for [omnisense/omnibase](https://github.com/glitchr-omnisense/omnibase) applications (7.0 and later 7.x): stores, products and variants, carts, checkout, orders, and payment through pluggable gateways. It began as one shop's own marketplace, ported to the core's attributes and stripped of what that shop sold. What a shop sells is the application's business: products are subclassed in the app.
 
-Namespace `Base\Marketplace`, package `omnibase/marketplace`.
+Namespace `Base\Marketplace`, package `omnipack/marketplace`.
 
 ## What it gives you
 
@@ -11,7 +11,7 @@ Namespace `Base\Marketplace`, package `omnibase/marketplace`.
 - **Carts and checkout.** A member gets one cart order per store. Checkout creates a transaction, hands it to a payment gateway, then confirms or cancels the order.
 - **Orders.** Each order gets a readable reference such as `CCC-XXXX-YYY`, a state, a paid date and its transactions.
 - **Payment gateways.** A gateway is any service implementing `PaymentGatewayInterface`. The bundle ships `manual`, which records a pending payment and shows the method's instructions, and - with [omnisense/omnitrade](https://github.com/glitchr-omnisense/omnitrade) installed - a bridge to every gateway configured there (Stripe, PayPal, a Shopify or WooCommerce shop): a payment method names one, and that is where the money goes. The same gateways can hold the catalogue (see below).
-- **Admin CRUDs.** Store, Product, Order and PaymentMethod get CRUDs under `Controller/Admin/Crud`, loaded only when omnibase/admin is installed.
+- **Admin CRUDs.** Store, Product, Order and PaymentMethod get CRUDs under `Controller/Admin/Crud`, loaded only when omnipack/admin is installed.
 - **Pages.** Client pages are in French by default:
 
 | Route | Path |
@@ -45,11 +45,11 @@ The demo app under [example/app/](example/app/) doubles as the minimal host. It 
 ## Install
 
 ```bash
-composer require omnibase/marketplace
+composer require omnipack/marketplace
 ```
 
 Under Symfony it runs on the core's Symfony host: Composer brings `omnisense/omnibase` 7.0, `omnibridge/symfony`,
-`omnibridge/doctrine`, `omnibase/admin` and `omnisense/omnistate` with it; `config/bundles.php` registers the core's
+`omnibridge/doctrine`, `omnipack/admin` and `omnisense/omnistate` with it; `config/bundles.php` registers the core's
 bundle before this one (see the core's README for the other bundles a site usually adds):
 
 ```php
@@ -208,7 +208,7 @@ Name the host's terms (`marketplace.consent.terms_route`) and the checkout requi
 
 ## Business quotes and exports
 
-A professional asks for a quotation (`/cotation`); the seller prices lines - a product or a free line, by the lot - with the trade's terms (export or import, an Incoterm and its place, the country, the volumes, a date), sends it; the client accepts it and pays its order like any other. An order delivered outside the EU carries no VAT (`Pricing\ExportExemption`, art. 262 I CGI), and a cart that should go there is sent to the quotation form instead. omnibase/forge's quotes (hours) are the same `AbstractQuote`. See [docs/quotes.md](docs/quotes.md).
+A professional asks for a quotation (`/cotation`); the seller prices lines - a product or a free line, by the lot - with the trade's terms (export or import, an Incoterm and its place, the country, the volumes, a date), sends it; the client accepts it and pays its order like any other. An order delivered outside the EU carries no VAT (`Pricing\ExportExemption`, art. 262 I CGI), and a cart that should go there is sent to the quotation form instead. omnipack/forge's quotes (hours) are the same `AbstractQuote`. See [docs/quotes.md](docs/quotes.md).
 
 ## Hand-overs, options, starting prices, files
 
@@ -266,7 +266,7 @@ A refusal reason is a translation key in the `marketplace` domain.
 
 ## Requirements
 
-PHP 8.2+, Symfony 7.4 or 8, Doctrine ORM 3, omnisense/omnibase 3.x and omnibase/admin.
+PHP 8.2+, Symfony 7.4 or 8, Doctrine ORM 3, omnisense/omnibase 3.x and omnipack/admin.
 
 ## Licence
 

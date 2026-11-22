@@ -9,7 +9,7 @@ order: 10
 
 PHP 8.2 or later, Symfony 7.4 or 8 (config, dependency-injection, form,
 http-kernel, security-bundle, lock), Doctrine ORM through omnibridge/doctrine
-3.x, omnisense/omnibase 7.0 (PHP 8.4), omnibridge/symfony 3.0, omnibase/admin
+3.x, omnisense/omnibase 7.0 (PHP 8.4), omnibridge/symfony 3.0, omnipack/admin
 2.x, omnisense/omnistate 1.x with
 omnistate/annuaire-entreprises and omnistate/vies (business customers' VAT
 and company numbers), dompdf/dompdf (the invoices' PDF) and
@@ -23,7 +23,7 @@ omnibus/ups...), omnisense/omnibill with omnibill/email or omnibill/afnor
 ## The bundle
 
 ```bash
-composer require omnibase/marketplace
+composer require omnipack/marketplace
 ```
 
 ```php

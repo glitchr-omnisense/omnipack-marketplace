@@ -7,7 +7,7 @@ order: 32
 
 What a shop that makes things - a caterer, a sign maker, a florist - adds to a
 plain cart. Nothing here knows the trade: which dish may travel chilled is
-omnibase/restaurant's business (`Service\ColdChain`), not the marketplace's.
+omnipack/restaurant's business (`Service\ColdChain`), not the marketplace's.
 
 ## Pickup: how an order is handed over
 

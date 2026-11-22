@@ -106,9 +106,9 @@ other.
 
 ## Stripe's keys on the API keys page
 
-With omnibase/admin installed and omnisense/omnitrade's `stripe` gateway
+With omnipack/admin installed and omnisense/omnitrade's `stripe` gateway
 registered, `Base\Marketplace\Settings\PaymentKeysSection` puts Stripe's three
 keys on `/admin/api-key`: `api.payment_method.stripe.publishable`,
 `api.payment_method.stripe.api_key`, `api.payment_method.stripe.webhook_secret`.
 Typed there, they win over the configuration (`OmnitradeGateways`). See
-omnibase/admin's `docs/system-pages.md` for the sections.
+omnipack/admin's `docs/system-pages.md` for the sections.

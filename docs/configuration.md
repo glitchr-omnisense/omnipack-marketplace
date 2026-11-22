@@ -203,7 +203,7 @@ marketplace:
         # Who is told of a request (default: the base notifier's technical recipient).
         recipient:            null
 
-        # The public path of the quote form and of a quote's page: "cotation" (omnibase/forge keeps /devis for a studio's), "devis" where no forge is installed.
+        # The public path of the quote form and of a quote's page: "cotation" (omnipack/forge keeps /devis for a studio's), "devis" where no forge is installed.
         path:                 cotation
 
         # The form asks a phone number (optional).

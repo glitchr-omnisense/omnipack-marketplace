@@ -46,7 +46,7 @@ marketplace:
 
 Set it on a product (`$product->setWithdrawal(Withdrawal::DIGITAL_CONTENT)`, kept in the
 nullable `withdrawal` column), or let a product class say it by overriding
-`defaultWithdrawal()` - omnibase/forge's `LicenseOffer` returns `digital_content`, its `HourPack`
+`defaultWithdrawal()` - omnipack/forge's `LicenseOffer` returns `digital_content`, its `HourPack`
 `service`. A variant without one is as its principal. The bundle never infers it from the
 product's kind: a plan or a pack of credits is `none` until its seller marks it.
 
@@ -84,7 +84,7 @@ on should turn them off (`quick_order.enabled: false`) or show its terms beside 
 | `locale` | the language it was shown in |
 | `url` | the page it links to (the terms) |
 | `terms_version` | `consent.terms_version` at the time |
-| `channel` | `checkout`, or `hub` (omnibase/forge's one-click purchases) |
+| `channel` | `checkout`, or `hub` (omnipack/forge's one-click purchases) |
 | `accepted_at` | when |
 
 No IP address and no user agent are stored: the bundle keeps none anywhere, and the buyer is the
@@ -116,7 +116,7 @@ With `confirmation_email: false` the host sends its own; `@Marketplace/email/_co
 and its hash changes the version, so a client or a page showing the older wording is asked again.
 Japanese has no consent texts: they fall back as the catalogue does.
 
-The language (since 1.1.1): the one a caller asks (omnibase/forge's `?locale=`), else the current
+The language (since 1.1.1): the one a caller asks (omnipack/forge's `?locale=`), else the current
 request's - the page's language as the host resolves it (its address, the member's own language,
 the visitor's choice, the browser's) -, else the translator's, else `kernel.default_locale`; never a
 fixed one. Each statement's `locale`, recorded with it, is the language its text was found in: a

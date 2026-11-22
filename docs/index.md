@@ -1,9 +1,9 @@
 ---
-title: omnibase/marketplace
+title: omnipack/marketplace
 order: 1
 ---
 
-# omnibase/marketplace
+# omnipack/marketplace
 
 The shop of an omnibase site: stores, products and their variants, carts,
 orders, VAT, promotions, shipping through omnisense/omnibus, payments through

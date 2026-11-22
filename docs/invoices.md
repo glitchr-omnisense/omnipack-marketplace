@@ -65,7 +65,7 @@ The order may then be invoiced again. Partial credit notes do not exist yet.
 
 ## An invoice without an order
 
-An application that sells something of its own - omnibase/forge's hours, a subscription - issues its
+An application that sells something of its own - omnipack/forge's hours, a subscription - issues its
 invoices as the shop does, without an order: `Invoices::issueFor()` takes a `Model\InvoiceSource`
 (the buyer, the lines and the totals, in the shape `Invoice` keeps them) and writes the rest from the
 same settings as an order's invoice.
@@ -211,7 +211,7 @@ marketplace:
   registered and its entity not mapped (a site has no `marketplace_invoice_flow` table, and needs
   none); `send()` mails the invoice itself. A site that installs the family creates the table:
   `make:migration`, then `doctrine:migrations:migrate`.
-- **Not done here**: receiving the suppliers' invoices (`omnibase/ledger`), writing a lifecycle
+- **Not done here**: receiving the suppliers' invoices (`omnipack/ledger`), writing a lifecycle
   message (CDAR) or an e-reporting file - the application does, through an interface (below).
 
 ## Issuing through an approved platform
@@ -301,7 +301,7 @@ person.
 
 A declared status whose answer is lost (its message left: "Encaissée") is not sent again by itself
 either - `sendPending()` leaves it -, and no platform can be asked for a status message it took. The
-invoice's screen shows it as "outcome unknown" with two answers, as omnibase/ledger's suppliers'
+invoice's screen shows it as "outcome unknown" with two answers, as omnipack/ledger's suppliers'
 invoices do (`Invoices::confirmStatus()`, `InvoiceTransmission::confirmStatus()`, the CRUD's
 `confirmStatus`):
 
@@ -321,7 +321,7 @@ Both are posts with the admin action's CSRF token, behind the invoices' screen's
   platform's reasons (`REJ_SEMAN: … (BT-49)`).
 - **Refused (210), approved (205), paid (212) by the buyer**: the platform gives them as lifecycle
   flows coming in. `InvoiceTransmission::receiveStatuses()` reads them from the shop's own cursor
-  (`InvoiceInbox`, beside omnibase/ledger's for the suppliers' invoices), from the status command or
+  (`InvoiceInbox`, beside omnipack/ledger's for the suppliers' invoices), from the status command or
   when the webhook announces a flow coming in, and adds each to its invoice's history. It asks for
   the lifecycle flows only (`Receive`'s kinds, omnibill 1.2): the suppliers' invoices are neither
   listed nor downloaded.
@@ -477,4 +477,4 @@ A shop of several sellers is not covered yet: the invoices name one seller
 (`marketplace.invoice.seller`), number in one sequence per series and go through one platform
 account. Each seller issuing its own would need a sequence of its own, its own platform account (or
 the shop's under its delegation: `organization_id`), and its own e-reporting. It requires `dompdf/dompdf`, `horstoeko/zugferd` and `symfony/lock`
-(`composer update omnibase/marketplace` installs them).
+(`composer update omnipack/marketplace` installs them).

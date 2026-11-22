@@ -1,5 +1,5 @@
 {
-    "name": "omnibase/marketplace",
+    "name": "omnipack/marketplace",
     "type": "symfony-bundle",
     "description": "Marketplace for base-bundle: stores, products and variants, carts and orders, payment through pluggable gateways, sales rules (discounts, fees, taxes), reviews",
     "keywords": [
@@ -12,7 +12,7 @@
         "cart",
         "shopify"
     ],
-    "homepage": "https://github.com/glitchr-omnisense/omnibase-marketplace",
+    "homepage": "https://github.com/glitchr-omnisense/omnipack-marketplace",
     "license": "MIT",
     "authors": [
         {
@@ -36,7 +36,7 @@
         "doctrine/orm": "^2.15|^3.0",
         "dompdf/dompdf": "^3.1",
         "horstoeko/zugferd": "^1.0.132",
-        "omnibase/admin": "^2.0",
+        "omnipack/admin": "^2.0",
         "omnibridge/doctrine": "^3.0|^4.0",
         "omnibridge/symfony": "^3.0",
         "omnisense/omnibase": "^7.0",
@@ -62,6 +62,9 @@
         "symfony/messenger": "^6.0|^7.0|^8.0",
         "symfony/twig-bundle": "^6.0|^7.0|^8.0",
         "symfony/var-dumper": "^6.0|^7.0|^8.0"
+    },
+    "replace": {
+        "omnibase/marketplace": "self.version"
     },
     "extra": {
         "branch-alias": {

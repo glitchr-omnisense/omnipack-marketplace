@@ -107,6 +107,6 @@ All are in `Base\Marketplace\Event\`.
 | `PaymentGatewayInterface` (autoconfigured) | a payment gateway of the application's own |
 | `marketplace.trial_gateway_factory` | a trial's gateway ([plans](plans.md)) |
 | the VAT regimes (`StoreVatRegime`, `ExportExemption`, `ReverseCharge`, by priority) | how a line's VAT is decided |
-| `PaymentKeysSection` | the payment keys on omnibase/admin's API keys page ([the dev gateway and the keys](dev-gateway-and-keys.md)) |
+| `PaymentKeysSection` | the payment keys on omnipack/admin's API keys page ([the dev gateway and the keys](dev-gateway-and-keys.md)) |
 | `Invoice\Transmission\LifecycleMessageInterface` (a service of the application's) | the lifecycle message (CDAR) an approved platform takes a status as: "Encaissée" ([invoices](invoices.md)) |
 | `Invoice\Transmission\EReportWriterInterface` (a service of the application's) | the e-reporting file of a period ([invoices](invoices.md)) |

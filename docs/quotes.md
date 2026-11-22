@@ -76,7 +76,7 @@ marketplace:
         store: cave            # the store a quote's order is made in, when neither it nor its products name one
         validity: 30           # days a quote sent holds when no date is set
         recipient: '%env(MAILER_CONTACT)%'
-        path: cotation         # the public path: "devis" on a site without omnibase/forge
+        path: cotation         # the public path: "devis" on a site without omnipack/forge
         phone: true            # the form asks a phone number (optional)
         attachments: true      # and takes files
         consent: false         # true: the data-protection box must be ticked
@@ -86,7 +86,7 @@ marketplace:
 
 `/cotation` by default; `marketplace.quotes.path` moves the form and the
 quote's page together (`/devis`, `/devis/<token>`) - the route names do not
-change. omnibase/forge keeps `/devis` for a studio's quotes: leave
+change. omnipack/forge keeps `/devis` for a studio's quotes: leave
 `cotation` where both are installed.
 
 The request takes a **phone number** (`Quote::$phone`) and **files** - a
@@ -109,7 +109,7 @@ notice, or false), `privacy_consent`, `privacy_parameters`, and the core's
 `guard`.
 
 The pipeline is a page of the back office outside the CRUDs: import it in
-the application's routes (as omnibase/agenda's calendar page):
+the application's routes (as omnipack/agenda's calendar page):
 
 ```yaml
 # config/routes.yaml
@@ -139,7 +139,7 @@ declaration, the excise document (DAE) for alcohol - stays off the site.
 `Entity\Quote\AbstractQuote` is a mapped superclass: the client and company,
 the status, discount, validity, token, `isAcceptable()`, `accept()`,
 `markPaid()`. The marketplace's `Quote` adds the trade's terms and lines;
-omnibase/forge's `Quote` (hours at a rate, accepted as one `HourPack`) maps it
+omnipack/forge's `Quote` (hours at a rate, accepted as one `HourPack`) maps it
 on its own table, its `QuoteToOrder` extending this one.
 `Quote\QuoteRepositoryTrait` (used by each quote repository) numbers them (`saveNumbered()`: D-2026-0001
 here, Q-2026-0001 at the forge), finds a client's (`findForClient()`) and
