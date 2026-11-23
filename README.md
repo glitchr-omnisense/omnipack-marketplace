@@ -48,9 +48,9 @@ The demo app under [example/app/](example/app/) doubles as the minimal host. It 
 composer require omnipack/marketplace
 ```
 
-Under Symfony it runs on the core's Symfony host: Composer brings `omnisense/omnibase` 7.0, `omnibridge/symfony`,
-`omnipack/admin` and `omnisense/omnistate` with it. Since 3.0 the bundle presumes no provider: the persistence
-(`omnibridge/doctrine`), the PDFs (`dompdf/dompdf`), the Factur-X (`horstoeko/zugferd`) and the registers' providers
+Under Symfony it runs on the core's Symfony host: Composer brings `omnisense/omnibase` 7.2, `omnibridge/symfony`,
+`omnipack/admin` and `omnisense/omnistate` with it. Since 3.0 the bundle presumes no provider, and since 4.0 no
+Doctrine package: the persistence (`omnibridge/doctrine` with Doctrine's ORM, or `omnibridge/eloquent`), the PDFs (`dompdf/dompdf`), the Factur-X (`horstoeko/zugferd`) and the registers' providers
 (`omnistate/annuaire-entreprises`, `omnistate/vies`) are suggested, each switched on when installed - see
 [docs/installation.md](docs/installation.md). `config/bundles.php` registers the core's bundle before this one (see
 the core's README for the other bundles a site usually adds):
@@ -87,7 +87,8 @@ doctrine:
             Base\Marketplace\Model\MerchantInterface: App\Entity\User
 ```
 
-Then create the tables with a migration, and publish the stylesheet:
+Then create the tables - a migration with Doctrine, `bin/console omnibridge:schema:create` with omnibridge/eloquent -
+and publish the stylesheet:
 
 ```bash
 bin/console assets:install
@@ -269,7 +270,7 @@ A refusal reason is a translation key in the `marketplace` domain.
 
 ## Requirements
 
-PHP 8.2+, Symfony 7.4 or 8, Doctrine ORM 3, omnisense/omnibase 3.x and omnipack/admin.
+PHP 8.2+, Symfony 7.4 or 8, omnisense/omnibase 7.2 with omnibridge/doctrine (Doctrine ORM 3) or omnibridge/eloquent, and omnipack/admin.
 
 ## Licence
 

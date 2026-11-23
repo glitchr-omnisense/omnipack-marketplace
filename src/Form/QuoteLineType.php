@@ -4,7 +4,7 @@ namespace Base\Marketplace\Form;
 
 use Base\Marketplace\Entity\Product;
 use Base\Marketplace\Entity\Quote\QuoteLine;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Base\Field\Type\SelectType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -17,7 +17,7 @@ class QuoteLineType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('product', EntityType::class, ['class' => Product::class, 'label' => '@marketplace.quote.line.product', 'required' => false, 'placeholder' => '@marketplace.quote.line.free'])
+            ->add('product', SelectType::class, ['class' => Product::class, 'label' => '@marketplace.quote.line.product', 'required' => false, 'placeholder' => '@marketplace.quote.line.free'])
             ->add('label', TextType::class, ['label' => '@marketplace.quote.line.label', 'required' => false])
             ->add('quantity', IntegerType::class, ['label' => '@marketplace.quote.line.quantity', 'attr' => ['min' => 1]])
             ->add('lotSize', IntegerType::class, ['label' => '@marketplace.quote.line.lot_size', 'attr' => ['min' => 1]])

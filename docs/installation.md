@@ -8,16 +8,17 @@ order: 10
 ## Requirements
 
 PHP 8.2 or later, Symfony 7.4 or 8 (config, dependency-injection, form,
-http-kernel, security-bundle, lock), omnisense/omnibase 7.0 (PHP 8.4),
-omnibridge/symfony 3.0, omnipack/admin 2.x and omnisense/omnistate 1.x (the
+http-kernel, security-bundle, lock), omnisense/omnibase 7.2 (PHP 8.4),
+omnibridge/symfony 3.2, omnipack/admin 2.x and omnisense/omnistate 1.x (the
 registers' family: a business customer's VAT and company numbers). The bundle
-presumes no provider: since 3.0 everything else is optional.
+presumes no provider: since 3.0 everything else is optional, and since 4.0 no
+Doctrine package is required - the persistence is the site's choice.
 
 Optional (`suggest`), each switched on when installed:
 
 | Package | What it brings | Without it |
 |---|---|---|
-| omnibridge/doctrine (or omnibridge/eloquent) | the persistence: the bundle names neither | the host chooses its own |
+| omnibridge/doctrine or omnibridge/eloquent | the persistence: Doctrine's ORM (the site requires doctrine/orm and doctrine/doctrine-bundle itself) or Illuminate's database | one of the two is needed; the bundle names neither |
 | dompdf/dompdf | the invoices and quotes printed as PDFs (`Base\Response\PdfResponse`) | an invoice is its page (`/factures/{number}`), its e-mail carries its link alone |
 | horstoeko/zugferd | the invoices' Factur-X (EN 16931), attached to their PDF | the PDF carries no XML; an approved platform (omnibill/afnor) needs it |
 | omnistate/annuaire-entreprises | a SIREN/SIRET looked up at the State's register (`Service\CompanyRegistry`) | the register is "unavailable": the number is kept as typed |
@@ -73,9 +74,23 @@ doctrine:
 
 ## The schema and the assets
 
+The entities (`src/Entity`) and their enum column types (`src/Enum`) are
+found by themselves, on either persistence. With Doctrine, a migration:
+
 ```bash
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
+```
+
+With omnibridge/eloquent, the tables are made from the entities' description
+(an empty database), then brought to it after an upgrade:
+
+```bash
+bin/console omnibridge:schema:create
+bin/console omnibridge:schema:update --force
+```
+
+```bash
 bin/console assets:install
 ```
 

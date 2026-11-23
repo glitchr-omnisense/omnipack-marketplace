@@ -1,5 +1,25 @@
 # Changelog
 
+## [4.0.0]
+
+Doctrine is the site's choice: the bundle requires no Doctrine package and runs on omnibridge/eloquent as on
+omnibridge/doctrine (omnisense/omnibase 7.2, omnibridge/symfony 3.2).
+
+### Changed
+
+- `doctrine/orm`, `doctrine/doctrine-bundle` and `symfony/doctrine-bridge` leave `require` (they stay in
+  `require-dev` for the Doctrine half of the suite). A site on Doctrine requires them itself, with
+  `omnibridge/doctrine`; one on Eloquent requires `omnibridge/eloquent`. `doctrine/collections` (the entities'
+  collections, no ORM) is required; `omnisense/omnibase` `^7.2`, `omnibridge/symfony` `^3.2`.
+- The entities and their enum column types are found where they are (omnisense/omnibase 7.2's discovery: `src/Entity`,
+  `src/Enum`), on either persistence: the prepended `doctrine.dbal.types` and `MarketplaceExtension::ENUMS` are gone.
+  The invoices' transmissions (`src/Invoice/Transmission/Entity`, with omnisense/omnibill) are declared through
+  `base.entity_folders` in place of a Doctrine mapping of their own (its alias `MarketplaceInvoiceTransmission` with it).
+- The back office's quote lines, product associations and attribute set fields choose their product or adapter with
+  omnibase's `SelectType` in place of Symfony's `EntityType`.
+- Tested without Doctrine: `tests/Kernel/WithoutDoctrineTest` boots the bundle on `Base\Testing\PackageKernel`, Doctrine's
+  namespaces absent, makes the schema with `omnibridge:schema:create` and writes and reads a store.
+
 ## [3.0.0]
 
 The bundle presumes no provider: its providers, engines and persistence bridge are suggested, switched on when

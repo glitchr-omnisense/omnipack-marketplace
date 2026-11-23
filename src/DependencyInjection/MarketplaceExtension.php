@@ -4,11 +4,6 @@ namespace Base\Marketplace\DependencyInjection;
 
 use Base\Marketplace\Payment\DevGateway;
 use Base\Bundle\AbstractBaseExtension;
-use Base\Marketplace\Enum\Barcode;
-use Base\Marketplace\Enum\OrderState;
-use Base\Marketplace\Enum\PaymentState;
-use Base\Marketplace\Enum\ProductAvailability;
-use Base\Marketplace\Enum\ShippingRate;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -17,44 +12,27 @@ use Symfony\Component\DependencyInjection\Loader\PhpFileLoader;
 
 class MarketplaceExtension extends AbstractBaseExtension implements PrependExtensionInterface
 {
-    /** The bundle's enums, registered as the Doctrine column types its entities name. */
-    public const ENUMS = [OrderState::class, PaymentState::class, ProductAvailability::class, ShippingRate::class, Barcode::class];
-
     public function getConfiguration(array $config, ContainerBuilder $container): MarketplaceConfiguration
     {
         return new MarketplaceConfiguration();
     }
 
     /**
-     * Two things the host would otherwise have to declare by hand:
-     *
-     *   - the enum column types, registered with DBAL the way base-bundle
-     *     registers its own (a type discovered late is a column missing from
-     *     the schema);
-     *   - this bundle's attribute directory (#[OrderReference]), added to the
-     *     paths base-bundle's AttributeReader scans.
+     * The bundle's attribute directory (#[OrderReference]), added to the paths omnibase's AttributeReader scans, and the
+     * folder of the invoices' transmissions where omnisense/omnibill is installed. The rest is found where it is, on
+     * either persistence (omnisense/omnibase 7.2's discovery): the entities of src/Entity, the enum column types of
+     * src/Enum (#[ORM\Column(type: 'order_state')]).
      */
     public function prepend(ContainerBuilder $container): void
     {
-        // Named the way base-bundle names its own (EnumType::getStaticName()),
-        // so the #[ORM\Column(type: 'order_state')] of the entities match.
-        $types = [];
-        foreach (self::ENUMS as $enum) {
-            $types[$enum::getStaticName()] = $enum;
-        }
-        $container->prependExtensionConfig('doctrine', ['dbal' => ['types' => $types]]);
         $container->prependExtensionConfig('base', ['attributes' => ['paths' => [\dirname(__DIR__) . '/Attribute']]]);
 
         // Where an invoice stands on an omnisense/omnibill gateway (Invoice\Transmission\Entity\InvoiceFlow):
         // mapped only with the family - a site without it has no such table, and needs none.
         if (class_exists('Omnibill\\Registry')) {
-            $container->prependExtensionConfig('doctrine', ['orm' => ['mappings' => ['MarketplaceInvoiceTransmission' => [
-                'is_bundle' => false,
-                'type' => 'attribute',
-                'dir' => \dirname(__DIR__) . '/Invoice/Transmission/Entity',
-                'prefix' => 'Base\\Marketplace\\Invoice\\Transmission\\Entity',
-                'alias' => 'MarketplaceInvoiceTransmission',
-            ]]]]);
+            $container->prependExtensionConfig('base', ['entity_folders' => ['include' => [
+                \dirname(__DIR__) . '/Invoice/Transmission/Entity' => 'Base\\Marketplace\\Invoice\\Transmission\\Entity',
+            ]]]);
         }
     }
 

@@ -4,7 +4,7 @@ namespace Base\Marketplace\Form;
 
 use Base\Entity\Layout\Attribute\Adapter\Common\AbstractAdapter;
 use Base\Marketplace\Entity\Product\AttributeSet\Field;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Base\Field\Type\SelectType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -17,7 +17,7 @@ class AttributeSetFieldType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('adapter', EntityType::class, ['class' => AbstractAdapter::class, 'label' => '@marketplace.attribute_set.field.adapter'])
+            ->add('adapter', SelectType::class, ['class' => AbstractAdapter::class, 'label' => '@marketplace.attribute_set.field.adapter'])
             ->add('required', CheckboxType::class, ['label' => '@marketplace.attribute_set.field.required', 'required' => false])
             ->add('filterable', CheckboxType::class, ['label' => '@marketplace.attribute_set.field.filterable', 'required' => false])
             ->add('filter', ChoiceType::class, ['label' => '@marketplace.attribute_set.field.filter', 'choices' => [

@@ -32,31 +32,32 @@
     },
     "require": {
         "php": "^8.2",
-        "doctrine/doctrine-bundle": "^2.13|^3.0",
-        "doctrine/orm": "^2.15|^3.0",
+        "doctrine/collections": "^3.1",
+        "omnibridge/symfony": "^3.2",
         "omnipack/admin": "^2.0",
-        "omnibridge/symfony": "^3.0",
-        "omnisense/omnibase": "^7.0",
+        "omnisense/omnibase": "^7.2",
         "omnisense/omnistate": "^1.0",
         "symfony/config": "^6.0|^7.0|^8.0",
         "symfony/dependency-injection": "^6.0|^7.0|^8.0",
-        "symfony/doctrine-bridge": "^6.4|^7.0|^8.0",
         "symfony/form": "^6.0|^7.0|^8.0",
         "symfony/http-kernel": "^6.0|^7.0|^8.0",
         "symfony/lock": "^6.0|^7.0|^8.0",
         "symfony/security-bundle": "^6.0|^7.0|^8.0"
     },
     "require-dev": {
+        "doctrine/doctrine-bundle": "^2.13|^3.0",
+        "doctrine/orm": "^2.15|^3.0",
         "dompdf/dompdf": "^3.1",
         "horstoeko/zugferd": "^1.0.132",
         "omnibridge/doctrine": "^3.0|^4.0",
-        "omnibridge/eloquent": "^2.0",
+        "omnibridge/eloquent": "^2.2",
         "omnisense/omnibus": "^2.0",
         "omnisense/omnitrade": "^1.1",
         "omnistate/annuaire-entreprises": "^1.0",
         "omnistate/vies": "^1.0",
         "phpunit/phpunit": "^9.6",
         "symfony/console": "^6.0|^7.0|^8.0",
+        "symfony/doctrine-bridge": "^6.4|^7.0|^8.0",
         "symfony/framework-bundle": "^6.0|^7.0|^8.0",
         "symfony/http-client": "^6.0|^7.0|^8.0",
         "symfony/messenger": "^6.0|^7.0|^8.0",
@@ -68,7 +69,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "3.x-dev"
+            "dev-main": "4.x-dev"
         }
     },
     "scripts": {
@@ -86,7 +87,8 @@
         }
     },
     "suggest": {
-        "omnibridge/doctrine": "^3.0|^4.0: the persistence on Doctrine ORM (or omnibridge/eloquent): the bundle names neither",
+        "omnibridge/doctrine": "The persistence on Doctrine's ORM (base.persistence: doctrine): the bundle reads and writes through it",
+        "omnibridge/eloquent": "The persistence on Illuminate's database (base.persistence: eloquent): the bundle reads and writes through it",
         "dompdf/dompdf": "^3.1: the invoices and quotes printed as PDFs (Base\\Response\\PdfResponse); without it an invoice is its page, mailed as its link",
         "horstoeko/zugferd": "^1.0.132: the invoices' Factur-X (EN 16931) attached to their PDF; needed by an approved platform (omnibill/afnor)",
         "omnistate/annuaire-entreprises": "^1.0: a French customer's SIREN/SIRET looked up at the State's register (Service\\CompanyRegistry), through omnisense/omnistate",

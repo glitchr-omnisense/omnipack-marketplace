@@ -5,7 +5,7 @@ namespace Base\Marketplace\Form;
 use Base\Marketplace\Entity\Product;
 use Base\Marketplace\Entity\Product\Association;
 use Base\Marketplace\Enum\AssociationType as Kind;
-use Symfony\Bridge\Doctrine\Form\Type\EntityType;
+use Base\Field\Type\SelectType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -19,7 +19,7 @@ class AssociationType extends AbstractType
     {
         $builder
             ->add('type', EnumType::class, ['class' => Kind::class, 'label' => '@marketplace.association.type', 'choice_label' => fn (Kind $k) => '@marketplace.association.kind.'.$k->value])
-            ->add('target', EntityType::class, ['class' => Product::class, 'label' => '@marketplace.association.target']);
+            ->add('target', SelectType::class, ['class' => Product::class, 'label' => '@marketplace.association.target']);
         foreach ($options['locales'] as $locale) {
             $builder->add('note_'.$locale, TextType::class, [
                 'label' => strtoupper($locale),
