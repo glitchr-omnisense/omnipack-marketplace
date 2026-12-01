@@ -2,7 +2,6 @@
 
 namespace Base\Marketplace\Controller\Admin\Crud;
 
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Admin\Config\Crud;
@@ -10,11 +9,7 @@ use Base\Field\DateTimeField;
 use Base\Field\IdField;
 use Base\Field\TextField;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
-use Base\Marketplace\Invoice\Transmission\EReporting;
 use Base\Marketplace\Invoice\Transmission\Entity\EReport;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Contracts\Service\Attribute\Required;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The shop's e-reporting periods (Invoice\Transmission\EReporting): what was
@@ -28,16 +23,6 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class EReportCrudController extends AbstractMarketplaceCrudController
 {
-    private EReporting $reporting;
-    private TranslatorInterface $translator;
-
-    #[Required]
-    public function setReportingServices(EReporting $reporting, TranslatorInterface $translator): void
-    {
-        $this->reporting = $reporting;
-        $this->translator = $translator;
-    }
-
     public static function getEntityFqcn(): string
     {
         return EReport::class;
@@ -86,29 +71,5 @@ class EReportCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('reference', '@marketplace.ereport.admin.reference')->setRequired(false)->hideOnIndex();
         yield TextField::new('data', '@marketplace.ereport.admin.data')->hideOnIndex()->hideOnForm()
             ->formatValue(fn ($value, EReport $report) => json_encode($report->getData(), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE));
-    }
-
-    #[AdminAction('/{entityId}/collect')]
-    public function collect(string $entityId): Response
-    {
-        /** @var EReport $report */
-        $report = $this->findEntity($entityId);
-        $this->reporting->collect($report->getKind(), $report->getStartsOn());
-        $this->addFlash('success', $this->translator->trans('@marketplace.ereport.admin.collected', ['{period}' => (string) $report]));
-
-        return $this->redirectToIndex();
-    }
-
-    #[AdminAction('/{entityId}/send')]
-    public function send(string $entityId): Response
-    {
-        /** @var EReport $report */
-        $report = $this->findEntity($entityId);
-        $this->reporting->send($report);
-        $this->addFlash($report->isSent() ? 'success' : 'warning', $report->isSent()
-            ? $this->translator->trans('@marketplace.ereport.admin.sent', ['{period}' => (string) $report, '{reference}' => (string) $report->getReference()])
-            : $this->translator->trans('@marketplace.ereport.admin.not_sent', ['{period}' => (string) $report, '{error}' => (string) $report->getError()]));
-
-        return $this->redirectToIndex();
     }
 }

@@ -10,13 +10,10 @@ use Base\Field\IdField;
 use Base\Field\NumberField;
 use Base\Field\TextField;
 use Base\Marketplace\Entity\Sales\Forex;
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Marketplace\Security\MarketplaceVoter;
 use Base\Marketplace\Service\ExchangeRates;
-use Base\Marketplace\Service\ExchangeRatesException;
-use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The exchange rates (Forex) prices and promotions are converted with: one
@@ -44,20 +41,6 @@ class ExchangeRateCrudController extends AbstractMarketplaceCrudController
             ->askConfirmation($this->rates->usesFixer()
                 ? sprintf('Utiliser une des %d requêtes Fixer du mois (%d déjà utilisées) pour mettre à jour tous les taux ?', ExchangeRates::FIXER_QUOTA, $this->rates->requestsThisMonth())
                 : 'Mettre à jour tous les taux depuis la Banque centrale européenne ?'));
-    }
-
-    /** One request for every pair; at most once an hour (ExchangeRates::MIN_INTERVAL). */
-    #[AdminAction(path: '/refresh', methods: ['POST'])]
-    public function refreshRates(): Response
-    {
-        try {
-            $written = $this->rates->refresh();
-            $this->addFlash('success', sprintf('%d taux mis à jour : %s.', \count($written), implode(', ', array_map(fn (Forex $forex) => $forex->getSource() . '/' . $forex->getTarget(), $written)) ?: '-'));
-        } catch (ExchangeRatesException $e) {
-            $this->addFlash('danger', $e->getMessage());
-        }
-
-        return $this->redirectToIndex();
     }
 
     public static function getEntityFqcn(): string

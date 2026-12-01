@@ -136,8 +136,8 @@ return function (ContainerConfigurator $configurator) {
 
     if (class_exists('Base\\Admin\\Controller\\AbstractCrudController') && is_dir($src . '/Controller/Admin')) {
         $services->load('Base\\Marketplace\\Controller\\Admin\\', $src . '/Controller/Admin/')
-            // The e-reporting's screen: only with omnisense/omnibill, whose entity it shows.
-            ->exclude(class_exists('Omnibill\\Registry') ? [] : [$src . '/Controller/Admin/Crud/EReportCrudController.php'])
+            // The e-reporting's screen and its actions: only with omnisense/omnibill, whose entity it shows.
+            ->exclude(class_exists('Omnibill\\Registry') ? [] : [$src . '/Controller/Admin/Crud/EReportCrudController.php', $src . '/Controller/Admin/EReport/'])
             ->tag('controller.service_arguments');
     }
 };

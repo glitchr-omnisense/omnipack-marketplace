@@ -2,7 +2,6 @@
 
 namespace Base\Marketplace\Controller\Admin\Crud;
 
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Admin\Config\Crud;
@@ -25,11 +24,7 @@ use Base\Marketplace\Enum\TradeDirection;
 use Base\Marketplace\Form\QuoteLineType;
 use Base\Marketplace\Repository\QuoteRepository;
 use Base\Contract\UnitOfWork;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
-use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -42,9 +37,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class QuoteCrudController extends AbstractMarketplaceCrudController
 {
-    private MailerInterface $mailer;
     private TranslatorInterface $translator;
-    private int $validity = 30;
     private QuoteRepository $quotes;
 
     private ?\Base\Marketplace\Quote\Signature\QuoteSignatures $signatures = null;
@@ -57,11 +50,9 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
     }
 
     #[Required]
-    public function setQuoteServices(MailerInterface $mailer, TranslatorInterface $translator, #[Autowire('%marketplace.quotes.validity%')] int $validity = 30): void
+    public function setQuoteServices(TranslatorInterface $translator): void
     {
-        $this->mailer = $mailer;
         $this->translator = $translator;
-        $this->validity = $validity;
     }
 
     /** Prices: the shops' owners write quotes too (MARKETPLACE_PRICING). */
@@ -164,30 +155,5 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
             return;
         }
         parent::persistRecord($unitOfWork, $entity);
-    }
-
-    /** Sent: the client gets their link by mail, and may accept it until its date. */
-    #[AdminAction('/{entityId}/send')]
-    public function send(string $entityId): Response
-    {
-        /** @var Quote $quote */
-        $quote = $this->findEntity($entityId);
-        if (!$quote->hasSomethingToSell()) {
-            $this->addFlash('danger', $this->translator->trans('@marketplace.quote.admin.empty', ['{reference}' => $quote->getReference()]));
-
-            return $this->redirectToIndex();
-        }
-        $quote->setStatus(QuoteStatus::SENT);
-        $quote->setValidUntil($quote->getValidUntil() ?? new \DateTimeImmutable(sprintf('+%d days', $this->validity)));
-        $this->unitOfWork->flush();
-
-        $this->mailer->send((new TemplatedEmail())
-            ->to($quote->getEmail())
-            ->subject($this->translator->trans('@marketplace.quote.mail.sent_subject', ['{reference}' => $quote->getReference(), '{title}' => $quote->getTitle()]))
-            ->htmlTemplate('@Marketplace/email/quote_sent.html.twig')
-            ->context(['quote' => $quote]));
-        $this->addFlash('success', $this->translator->trans('@marketplace.quote.admin.sent', ['{reference}' => $quote->getReference(), '{email}' => $quote->getEmail()]));
-
-        return $this->redirectToIndex();
     }
 }

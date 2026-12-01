@@ -2,7 +2,6 @@
 
 namespace Base\Marketplace\Controller\Admin\Crud;
 
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Admin\Config\Crud;
@@ -16,7 +15,6 @@ use Base\Marketplace\Service\Invoices;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Service\Attribute\Required;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The shop's invoices and credit notes: read, never edited - an issued
@@ -31,17 +29,18 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * deposit whose answer was lost on a gateway that cannot look it up (or whose
  * lookup answered nothing to rely on), a status declared whose answer was
  * lost - received by the platform, or absent and sent again.
+ *
+ * The actions are pages of their own beside it (Controller\Admin\Invoice\Send, Refresh, MarkPaid, Reissue,
+ * Credit, ConfirmDeposit, ConfirmStatus); the buttons are here.
  */
 class InvoiceCrudController extends AbstractMarketplaceCrudController
 {
     private Invoices $invoices;
-    private TranslatorInterface $translator;
 
     #[Required]
-    public function setInvoiceServices(Invoices $invoices, TranslatorInterface $translator): void
+    public function setInvoiceServices(Invoices $invoices): void
     {
         $this->invoices = $invoices;
-        $this->translator = $translator;
     }
 
     public static function getEntityFqcn(): string
@@ -133,138 +132,5 @@ class InvoiceCrudController extends AbstractMarketplaceCrudController
                 'awaits_confirmation' => $this->invoices->awaitsConfirmation($invoice),
                 'controller' => static::class,
             ]));
-    }
-
-    #[AdminAction('/{entityId}/send')]
-    public function send(string $entityId): Response
-    {
-        /** @var Invoice $invoice */
-        $invoice = $this->findEntity($entityId);
-
-        return $this->attempt(function () use ($invoice) {
-            $this->invoices->send($invoice);
-
-            return $this->translator->trans('@marketplace.invoice.admin.sent', ['{number}' => $invoice->getNumber(), '{email}' => $invoice->getBuyer()['email'] ?? '']);
-        });
-    }
-
-    #[AdminAction('/{entityId}/refresh')]
-    public function refresh(string $entityId): Response
-    {
-        /** @var Invoice $invoice */
-        $invoice = $this->findEntity($entityId);
-
-        return $this->attempt(function () use ($invoice) {
-            $this->invoices->refresh($invoice);
-
-            return $this->translator->trans('@marketplace.invoice.admin.refreshed', ['{number}' => $invoice->getNumber(), '{status}' => $this->invoices->lifecycle($invoice) ?? '-']);
-        });
-    }
-
-    #[AdminAction('/{entityId}/paid')]
-    public function markPaid(string $entityId): Response
-    {
-        /** @var Invoice $invoice */
-        $invoice = $this->findEntity($entityId);
-
-        return $this->attempt(function () use ($invoice) {
-            $this->invoices->markPaid($invoice);
-
-            return $this->translator->trans('@marketplace.invoice.admin.marked_paid', ['{number}' => $invoice->getNumber()]);
-        });
-    }
-
-    #[AdminAction('/{entityId}/reissue')]
-    public function reissue(string $entityId): Response
-    {
-        /** @var Invoice $invoice */
-        $invoice = $this->findEntity($entityId);
-
-        return $this->attempt(function () use ($invoice) {
-            $reason = $this->invoices->lifecycle($invoice);
-            ['credit_note' => $creditNote, 'invoice' => $new] = $this->invoices->reissue($invoice, $reason);
-
-            return $this->translator->trans('@marketplace.invoice.admin.reissued', ['{credit}' => $creditNote->getNumber(), '{invoice}' => $invoice->getNumber(), '{new}' => $new?->getNumber() ?? '-']);
-        });
-    }
-
-    #[AdminAction('/{entityId}/credit')]
-    public function credit(string $entityId): Response
-    {
-        /** @var Invoice $invoice */
-        $invoice = $this->findEntity($entityId);
-
-        return $this->attempt(function () use ($invoice) {
-            $creditNote = $this->invoices->credit($invoice);
-
-            return $this->translator->trans('@marketplace.invoice.admin.credited', ['{number}' => $creditNote->getNumber(), '{invoice}' => $invoice->getNumber()]);
-        });
-    }
-
-    /**
-     * A deposit whose outcome is unknown, settled by a person who checked on the platform, when
-     * the platform cannot settle it (Invoices::awaitsConfirmation()): « deposited » with the flow
-     * id the platform shows, kept as deposited; otherwise deposited again now, once.
-     */
-    #[AdminAction('/{entityId}/deposit')]
-    public function confirmDeposit(Request $request, string $entityId): Response
-    {
-        /** @var Invoice $invoice */
-        $invoice = $this->findEntity($entityId);
-        $deposited = $request->request->getBoolean('deposited');
-        $reference = trim($request->request->getString('reference'));
-
-        return $this->attempt(function () use ($invoice, $deposited, $reference) {
-            $this->invoices->confirmDeposit($invoice, $deposited, $reference);
-
-            return $deposited
-                ? $this->translator->trans('@marketplace.invoice.admin.deposit_confirmed', ['{number}' => $invoice->getNumber(), '{reference}' => $reference])
-                : $this->translator->trans('@marketplace.invoice.admin.deposited_again', ['{number}' => $invoice->getNumber()]);
-        }, $invoice);
-    }
-
-    /**
-     * A status sent whose outcome is unknown, settled by a person who looked on the platform:
-     * « taken » (it is there) marks it sent; otherwise it is sent again now, once.
-     */
-    #[AdminAction('/{entityId}/status')]
-    public function confirmStatus(Request $request, string $entityId): Response
-    {
-        /** @var Invoice $invoice */
-        $invoice = $this->findEntity($entityId);
-        $index = $request->request->getInt('index');
-        $taken = $request->request->getBoolean('taken');
-        $status = $this->invoices->unknownStatuses($invoice)[$index]['status'] ?? null;
-
-        return $this->attempt(function () use ($invoice, $index, $taken, $status) {
-            if (null === $status) {
-                throw new \LogicException($this->translator->trans('@marketplace.invoice.admin.status_nothing_to_confirm', ['{number}' => $invoice->getNumber()]));
-            }
-            $label = $this->translator->trans('@marketplace.invoice.lifecycle.'.$status);
-            if (!$this->invoices->confirmStatus($invoice, $index, $taken)) {
-                // Not sent again: the gateway's answer, kept on the status and said on the page.
-                throw new \LogicException($this->translator->trans('@marketplace.invoice.admin.status_not_sent', ['{status}' => $label, '{error}' => $this->invoices->pendingError($invoice, $index) ?? '-']));
-            }
-
-            return $this->translator->trans($taken ? '@marketplace.invoice.admin.status_confirmed' : '@marketplace.invoice.admin.status_resent', ['{status}' => $label, '{number}' => $invoice->getNumber()]);
-        }, $invoice);
-    }
-
-    /**
-     * @param callable(): string $do   the action, answering what to tell
-     * @param Invoice|null       $back the invoice's own screen to go back to; the list otherwise
-     */
-    private function attempt(callable $do, ?Invoice $back = null): Response
-    {
-        try {
-            $this->addFlash('success', $do());
-        } catch (\LogicException $e) {
-            $this->addFlash('danger', $this->translator->trans('@marketplace.invoice.admin.refused', ['{message}' => $e->getMessage()]));
-        }
-        if (null !== $back?->getId()) {
-            return $this->redirect($this->adminUrlGenerator->setController(static::class)->setAction(Action::DETAIL)->setEntityId($back->getId())->generateUrl());
-        }
-
-        return $this->redirectToIndex();
     }
 }

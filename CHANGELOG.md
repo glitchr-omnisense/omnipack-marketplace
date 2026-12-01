@@ -7,6 +7,13 @@ omnibridge/doctrine (omnisense/omnibase 7.2, omnibridge/symfony 3.2).
 
 ### Changed
 
+- The back office's actions are pages of their own (omnipack/admin 2.2's `#[CrudAction]`, required): the invoices'
+  `Controller\Admin\Invoice\Send`, `Refresh`, `MarkPaid`, `Reissue`, `Credit`, `ConfirmDeposit`, `ConfirmStatus`
+  (their `attempt()` in `AbstractInvoiceAction`), `ExchangeRate\RefreshRates`, `Order\IssueInvoice`, `Quote\Send`,
+  `EReport\Collect` and `EReport\Send` (with omnisense/omnibill only, as their screen). The CRUD controllers keep the
+  screens and their buttons, and lose the services only an action used (`InvoiceCrudController::setInvoiceServices()`,
+  `OrderCrudController::setInvoiceServices()` and `QuoteCrudController::setQuoteServices()` take fewer arguments,
+  `EReportCrudController::setReportingServices()` is gone). Routes, addresses, tokens and permissions unchanged.
 - `doctrine/orm`, `doctrine/doctrine-bundle` and `symfony/doctrine-bridge` leave `require` (they stay in
   `require-dev` for the Doctrine half of the suite). A site on Doctrine requires them itself, with
   `omnibridge/doctrine`; one on Eloquent requires `omnibridge/eloquent`. `doctrine/collections` (the entities'

@@ -309,7 +309,7 @@ final class InvoicesTest extends MarketplaceKernelTestCase
         $request->setSession($session);
         $stack = self::getContainer()->get('request_stack');
         $stack->push($request);
-        $token = self::getContainer()->get('security.csrf.token_manager')->getToken(\Base\Admin\Attribute\AdminAction::tokenId($method))->getValue();
+        $token = self::getContainer()->get('security.csrf.token_manager')->getToken(\Base\Admin\Attribute\CrudAction::tokenId($method))->getValue();
         $stack->pop();
         $session->save();
 

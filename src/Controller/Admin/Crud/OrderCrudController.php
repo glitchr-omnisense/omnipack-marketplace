@@ -2,7 +2,6 @@
 
 namespace Base\Marketplace\Controller\Admin\Crud;
 
-use Base\Admin\Attribute\AdminAction;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
@@ -14,7 +13,6 @@ use Base\Field\TextField;
 use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Service\Invoices;
 use Symfony\Contracts\Service\Attribute\Required;
-use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Base\Admin\Filter\Filter;
@@ -29,13 +27,11 @@ use Base\Marketplace\Enum\OrderState;
 class OrderCrudController extends AbstractMarketplaceCrudController
 {
     private Invoices $invoices;
-    private TranslatorInterface $translator;
 
     #[Required]
-    public function setInvoiceServices(Invoices $invoices, TranslatorInterface $translator): void
+    public function setInvoiceServices(Invoices $invoices): void
     {
         $this->invoices = $invoices;
-        $this->translator = $translator;
     }
 
     public static function getEntityFqcn(): string
@@ -62,21 +58,6 @@ class OrderCrudController extends AbstractMarketplaceCrudController
 
         return parent::configureActions($actions)->disable(Action::NEW, Action::EDIT)
             ->add(Actions::PAGE_DETAIL, $issue)->add(Actions::PAGE_INDEX, $issue);
-    }
-
-    #[AdminAction('/{entityId}/invoice')]
-    public function issueInvoice(string $entityId): Response
-    {
-        /** @var Order $order */
-        $order = $this->findEntity($entityId);
-        try {
-            $invoice = $this->invoices->issue($order);
-            $this->addFlash('success', $this->translator->trans('@marketplace.invoice.admin.issued', ['{number}' => $invoice->getNumber()]));
-        } catch (\LogicException $e) {
-            $this->addFlash('danger', $this->translator->trans('@marketplace.invoice.admin.refused', ['{message}' => $e->getMessage()]));
-        }
-
-        return $this->redirectToIndex();
     }
 
     /**
