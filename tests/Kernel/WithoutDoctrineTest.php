@@ -53,7 +53,12 @@ final class WithoutDoctrineTest extends TestCase
 
         $pdo = $container->get('omnibridge.eloquent.connection')->getPdo();
         $tables = $pdo->query("SELECT name FROM sqlite_master WHERE type = 'table'")->fetchAll(\PDO::FETCH_COLUMN);
-        foreach (['marketplaceStore', 'marketplaceOrder', 'marketplaceInvoice', 'marketplace_quote', 'marketplace_invoice_flow'] as $table) {
+        // The invoices' flows only with omnisense/omnibill (MarketplaceExtension maps them with it).
+        $expected = ['marketplaceStore', 'marketplaceOrder', 'marketplaceInvoice', 'marketplace_quote'];
+        if (class_exists('Omnibill\\Registry')) {
+            $expected[] = 'marketplace_invoice_flow';
+        }
+        foreach ($expected as $table) {
             self::assertContains($table, $tables, $table.' made by omnibridge:schema:create');
         }
 

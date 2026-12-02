@@ -1,5 +1,10 @@
 # Changelog
 
+## [4.0.1]
+
+- The release of 4.0.0: WithoutDoctrineTest expects the invoices' flows' table only where omnisense/omnibill is
+  installed, as the bundle maps it.
+
 ## [4.0.0]
 
 Doctrine is the site's choice: the bundle requires no Doctrine package and runs on omnibridge/eloquent as on
