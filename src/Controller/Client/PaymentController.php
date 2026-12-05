@@ -16,11 +16,11 @@ use Omnitrade\Model\Status;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Base\Marketplace\Event\CatalogueNotificationEvent;
 use Base\Marketplace\Event\PaymentNotificationEvent;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**

@@ -56,6 +56,7 @@
         "omnistate/annuaire-entreprises": "^1.0",
         "omnistate/vies": "^1.0",
         "phpunit/phpunit": "^9.6",
+        "symfony/browser-kit": "^6.0|^7.0|^8.0",
         "symfony/console": "^6.0|^7.0|^8.0",
         "symfony/doctrine-bridge": "^6.4|^7.0|^8.0",
         "symfony/framework-bundle": "^6.0|^7.0|^8.0",

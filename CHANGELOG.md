@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `Controller\Client\PaymentController` takes its event dispatcher as
+  `Symfony\Contracts\EventDispatcher\EventDispatcherInterface` in place of
+  `Symfony\Component\EventDispatcher\EventDispatcherInterface`, whose autowiring alias Symfony 8.2 deprecates: the
+  same `event_dispatcher` service on every Symfony line, without the deprecation. It only dispatches.
+- `symfony/browser-kit` in `require-dev`. Symfony 8.2 keeps the mailer's message logger, which the Mailer assertions
+  (`getMailerMessages()`) read, only beside the profiler or the test client, and the test client only with
+  BrowserKit: a kernel booted in this checkout (`Base\Testing\PackageKernel`, `framework.test` on) keeps them.
+
 ### Fixed
 
 - `OrderReferenceTest::testATakenReferenceIsDrawnAgain()` seeds the generator anew on each attempt
