@@ -23,19 +23,23 @@ final class OrderReferenceTest extends MarketplaceKernelTestCase
         $buyer = $this->user('buyer');
         $mug = $this->goods('mug');
 
-        // The same second for the stored order and the new one, or the dates differ and nothing collides.
+        // The same second for the stored order and the new one, or the dates differ and nothing collides. A seed of
+        // its own for each attempt: one that crossed a second stores an order drawn in the next second, whose
+        // reference the next attempt, seeded alike, would set again by reflection (no unique() there) - and its
+        // flush would fail on the unique column. The seeds 20261020 to 20261024 draw five different references.
         for ($attempt = 0; $attempt < 5; ++$attempt) {
+            $seed = 20261020 + $attempt;
             $second = date('yhdsmi');
-            mt_srand(20261020);
+            mt_srand($seed);
             $taken = (new OrderReference())->generate();
 
             $first = $this->paidOrder($buyer, [[$mug, 1]]);
             (new \ReflectionProperty(Order::class, 'reference'))->setValue($first, $taken);
             $this->entityManager->flush();
 
-            mt_srand(20261020);
+            mt_srand($seed);
             $draw = (new OrderReference())->generate();
-            mt_srand(20261020);
+            mt_srand($seed);
             $order = $this->paidOrder($buyer, [[$mug, 1]]);
             if ($second === date('yhdsmi')) {
                 break;

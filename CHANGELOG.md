@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `OrderReferenceTest::testATakenReferenceIsDrawnAgain()` seeds the generator anew on each attempt
+  (`20261020 + $attempt`, five different references within a second). An attempt that crossed a second left an
+  order drawn in the next one, whose reference the next attempt, seeded alike, set again by reflection: its flush
+  failed on the unique column, now and then.
+
 ## [4.0.1]
 
 - The release of 4.0.0: WithoutDoctrineTest expects the invoices' flows' table only where omnisense/omnibill is
