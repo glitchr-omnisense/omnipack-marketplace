@@ -25,6 +25,11 @@
   them all may change them - on a site with one shop, its owner, locked out of them once saved.
 - `Checkout`: an order made from an accepted quote is paid whatever its products' availability - one sold in store
   only was refused at the payment, its client left with a quote accepted and nothing to pay.
+- The order of an accepted quote is the quote's money, to the cent. A free line (a transport, a fitting: a product of
+  no store) sold at 0 % of VAT in the order, on its page and on the invoice: it sells at the rate of its order's
+  store (`Pricing::vatRateFor()`). The quote's discount is shared between the lines as their discount, in place of
+  unit prices rounded one by one, whose total was another than the quote's by some cents. The shop's running
+  promotions and coupons no longer cut the prices of a quote.
 
 ## [4.0.1]
 

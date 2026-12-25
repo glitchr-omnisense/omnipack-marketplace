@@ -14,6 +14,7 @@ use Base\Marketplace\Entity\Sales\Attribute\Scope\StoreAdapter;
 use Base\Marketplace\Entity\Sales\Attribute\Scope\TaxonAdapter;
 use Base\Marketplace\Entity\Sales\Region;
 use Base\Marketplace\Entity\Sales\Tax\Vat;
+use Base\Marketplace\Entity\Store;
 use Base\Marketplace\Pricing\VatExemptionInterface;
 use Base\Contract\UnitOfWork;
 use Base\Database\UnitOfWorks;
@@ -75,6 +76,24 @@ final class Pricing implements ResetInterface
             return;
         }
 
+        // A quote's prices, its discount with them, are its seller's word: the
+        // shop's promotions and coupons leave them alone.
+        if (!$order->isQuoted()) {
+            $this->discount($order);
+        }
+
+        // VAT on each line's sale price (after its discounts), none for an
+        // exempt order. The order's net price adds it (Order::getVatCharge()).
+        $order->setVatExemption($this->exemption($order));
+        foreach ($order->getItems() as $item) {
+            $rate = $order->isVatExempt() ? 0.0 : $this->vatRate($item->getProduct(), $order->getRegion(), $order->getStore());
+            $item->setVatCharge((int) round($item->getSalePrice() * $rate));
+        }
+    }
+
+    /** What the running promotions and the order's coupons take off its lines, and off the whole. */
+    private function discount(Order $order): void
+    {
         foreach ($order->getItems() as $item) {
             $item->setDiscountCharge(0);
         }
@@ -113,14 +132,6 @@ final class Pricing implements ResetInterface
         }
 
         $order->setDiscountCharge(min($orderCut, $order->getSalePrice()));
-
-        // VAT on each line's sale price (after its discounts), none for an
-        // exempt order. The order's net price adds it (Order::getVatCharge()).
-        $order->setVatExemption($this->exemption($order));
-        foreach ($order->getItems() as $item) {
-            $rate = $order->isVatExempt() ? 0.0 : $this->vatRate($item->getProduct(), $order->getRegion());
-            $item->setVatCharge((int) round($item->getSalePrice() * $rate));
-        }
     }
 
     /** The first exemption's mention for this order, or null: it pays VAT. */
@@ -138,11 +149,13 @@ final class Pricing implements ResetInterface
     /**
      * The VAT rate a product sells at (0.055 for 5.5 %): the most specific
      * VAT whose scopes hold it, else the one of the region given (or the
-     * order's). 0 when none does, and in an order exempt from VAT.
+     * order's). A product of no store - a quote's free line - sells at the
+     * rate of its order's store. 0 when none does, and in an order exempt
+     * from VAT.
      */
     public function vatRateFor(Product $product, ?Region $region = null, ?Order $order = null): float
     {
-        return $order?->isVatExempt() ? 0.0 : $this->vatRate($product, $region ?? $order?->getRegion());
+        return $order?->isVatExempt() ? 0.0 : $this->vatRate($product, $region ?? $order?->getRegion(), $order?->getStore());
     }
 
     /**
@@ -174,8 +187,11 @@ final class Pricing implements ResetInterface
         return (int) round((int) $product->getUnitPrice() * (1 + $this->vatRateFor($product, $region, $order)));
     }
 
-    private function vatRate(?object $product, ?object $region): float
+    /** @param Store|null $store the order's, for a product of none */
+    private function vatRate(?Product $product, ?Region $region, ?Store $store = null): float
     {
+        // A product's store is its parent; a variant's parent is a product, which its own scopes answer for.
+        $store = $product && null === $product->getParent() ? $store : null;
         $this->vats ??= UnitOfWorks::repositories($this->unitOfWork)->of(Vat::class)->findAll();
 
         $best = null;
@@ -202,6 +218,7 @@ final class Pricing implements ResetInterface
                     // scope also "holds" any region the store sells in, which
                     // would hand its rate to every other store there.
                     $holds = ($product && $scope->contains($product))
+                        || ($store && $adapter instanceof StoreAdapter && $scope->contains($store))
                         || ($region && $adapter instanceof RegionAdapter && $scope->contains($region));
                 } catch (\Throwable) {
                     // A scope that cannot judge this subject does not hold it.

@@ -127,11 +127,21 @@ class QuoteToOrder
         $order->setQuoteReference($quote->getReference());
         $this->unitOfWork()->persist($order);
 
+        // The quote's discount shared between its lines, to the cent: a price after it rounded unit by unit,
+        // times a hundred units, is another total than the one the client accepted.
+        $before = $taken = 0;
         foreach ($this->itemsOf($quote) as [$line, $quantity, $unitPrice, $comment]) {
             $product = $line->getProduct() ?? $this->oneOff($line, $quote);
             $item = new OrderItem($product, $quantity);
             $item->setCurrency($quote->getCurrency());
             $item->setUnitPrice($unitPrice, $quote->getCurrency());
+            if ($quote->getDiscountPercent() > 0) {
+                $before += $line->getAmount();
+                $share = (int) round($quote->getDiscountAmount() * $before / max(1, $quote->getSubtotal())) - $taken;
+                $taken += $share;
+                $item->setUnitPrice(intdiv($line->getAmount(), $quantity), $quote->getCurrency());
+                $item->setDiscountCharge($share, $quote->getCurrency());
+            }
             $item->setComment(trim($line->getLabel().($comment ? ' ('.$comment.')' : '')));
             $order->addItem($item);
             $this->unitOfWork()->persist($item);
