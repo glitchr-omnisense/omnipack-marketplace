@@ -78,6 +78,10 @@
   when, or awaited and how much, each payment below. Its invoices are links to their documents. It printed
   "ORDER_CONFIRM", a number of payments, and no line at all. The orders' list has a column for the total; a quote's
   page lists its lines and its total.
+- The states of an invoice and of a payment, the notes of the payment and shipping methods, the price rules of a
+  shipping method ("one price per order", "one price per item shipped") read in the reader's language in the back
+  office, in place of constants and of English sentences.
+- The orders to ship can be read and filled in on a phone: an address was cut at its first line.
 
 ## [4.0.1]
 

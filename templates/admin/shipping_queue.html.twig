@@ -25,7 +25,15 @@
     .shipping-queue .datagrid-hint { display: block; font-size: 11px; opacity: 0.65; }
     .shipping-queue form + form { margin-top: .4rem; }
     .shipping-queue form { display: flex; gap: .4rem; align-items: center; justify-content: flex-end; }
-    .shipping-queue input[type="text"] { font: inherit; color: var(--admin-text); background: var(--admin-bg); border: 1px solid var(--admin-border); border-radius: 6px; padding: .4rem .6rem; min-width: 0; width: 12rem; }
+    .shipping-queue input[type="text"] { font: inherit; color: var(--admin-text); background: var(--admin-bg); border: 1px solid var(--admin-border); border-radius: 6px; padding: .4rem .6rem; min-width: 9rem; width: 12rem; }
+    @media (max-width: 720px) {
+        {# The rows are cards there (the admin's layout), their cells one line high: an address has four. #}
+        .shipping-queue .datagrid td { height: auto; overflow: visible; }
+        .shipping-queue .datagrid td > div { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+        .shipping-queue .datagrid ul { text-align: left; }
+        .shipping-queue form { flex-wrap: wrap; justify-content: flex-start; }
+        .shipping-queue form + form { margin-top: 0; }
+    }
 </style>
 <div class="card shipping-queue">
     {% if orders is empty %}
@@ -47,12 +55,12 @@
             <tr>
                 {#- data-label on every cell: the grid restacks as cards under 720px, like the CRUD datagrid. -#}
                 <td data-label="{{ '@marketplace.checkout.title'|trans }}">
-                    <strong>{{ order.reference }}</strong>
+                    <div><strong>{{ order.reference }}</strong>
                     <span class="badge">{{ ('@marketplace.state.' ~ order.state|lower)|trans }}</span>
-                    <span class="datagrid-hint">{{ order.customer ? order.customer }}{% if order.paidAt %} · {{ order.paidAt|date('d/m/Y H:i') }}{% endif %}{% if order.shippingMethod %} · {{ order.shippingMethod.label }}{% elseif order.isQuoted() %} · {{ '@marketplace.quote.pdf.title'|trans }} {{ order.quoteReference }}{% endif %}</span>
+                    <span class="datagrid-hint">{{ order.customer ? order.customer }}{% if order.paidAt %} · {{ order.paidAt|date('d/m/Y H:i') }}{% endif %}{% if order.shippingMethod %} · {{ order.shippingMethod.label }}{% elseif order.isQuoted() %} · {{ '@marketplace.quote.pdf.title'|trans }} {{ order.quoteReference }}{% endif %}</span></div>
                 </td>
                 <td data-label="{{ '@marketplace.shipping.address'|trans }}">
-                    {{ address.name }}{% if address.streetAddress %}<br>{{ address.streetAddress }}{% endif %}{% if address.affix %}<br>{{ address.affix }}{% endif %}<br>{{ [address.zipCode, address.city]|filter(v => v)|join(' ') }}{% if address.zipCode or address.city %} · {% endif %}{{ address.country }}{% if address.phone %}<br>{{ address.phone }}{% endif %}
+                    <div>{{ address.name }}{% if address.streetAddress %}<br>{{ address.streetAddress }}{% endif %}{% if address.affix %}<br>{{ address.affix }}{% endif %}<br>{{ [address.zipCode, address.city]|filter(v => v)|join(' ') }}{% if address.zipCode or address.city %} · {% endif %}{{ address.country }}{% if address.phone %}<br>{{ address.phone }}{% endif %}</div>
                 </td>
                 <td data-label="{{ '@marketplace.cart.product'|trans }}">
                     <ul>{% for line in order.items %}<li>{{ line.quantity }} × {{ line.product ? line.product.title : line }}</li>{% endfor %}</ul>
