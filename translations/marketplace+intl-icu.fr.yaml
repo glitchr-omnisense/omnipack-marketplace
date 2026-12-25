@@ -39,6 +39,8 @@ cart:
   checkout: "Commander"
   added: "{product} a été ajouté à ton panier."
   added._polite: "{product} a été ajouté à votre panier."
+  quoted: "Le panier de ton devis {reference} : ce que tu as accepté, au prix convenu. Il se règle tel quel."
+  quoted._polite: "Le panier de votre devis {reference} : ce que vous avez accepté, au prix convenu. Il se règle tel quel."
   error:
     anonymous: "Connecte-toi pour remplir un panier."
     anonymous._polite: "Connectez-vous pour remplir un panier."
@@ -46,6 +48,8 @@ cart:
     not_for_sale: "Cet article n'est pas en vente."
     not_yours: "Ce panier n'est pas le tien."
     not_yours._polite: "Ce panier n'est pas le vôtre."
+    quoted: "Le panier de ton devis {reference} se règle tel quel. Pour le changer, demande un nouveau devis."
+    quoted._polite: "Le panier de votre devis {reference} se règle tel quel. Pour le changer, demandez un nouveau devis."
     sold_out: "Il ne reste plus assez de « {product} »."
     store_closed: "Cette boutique est fermée."
     minimum: "« {product} » se vend par {pack, plural, =1 {unité} other {carton de #}}, {minimum} au minimum."

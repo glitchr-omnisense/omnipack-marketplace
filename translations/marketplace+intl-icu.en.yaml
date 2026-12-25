@@ -35,11 +35,13 @@ cart:
   total_ttc: "Total incl. VAT"
   checkout: "Checkout"
   added: "{product} was added to your cart."
+  quoted: "The cart of your quote {reference}: what you accepted, at the price agreed. It is paid as it is."
   error:
     anonymous: "Log in to fill a cart."
     no_store: "This item belongs to no store."
     not_for_sale: "This item is not for sale."
     not_yours: "This cart is not yours."
+    quoted: "The cart of your quote {reference} is paid as it is. To change it, ask for a new quote."
     sold_out: "Not enough “{product}” left."
     store_closed: "This store is closed."
     minimum: "\"{product}\" sells by {pack, plural, =1 {the unit} other {the case of #}}, {minimum} at least."

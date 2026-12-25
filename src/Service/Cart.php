@@ -39,7 +39,11 @@ class Cart
         return $user instanceof User ? $user : null;
     }
 
-    /** The open cart for a store, or null if the member has none (and $create is false). */
+    /**
+     * The open cart for a store, or null if the member has none (and $create
+     * is false). The basket of an accepted quote is not one to fill: what is
+     * bought beside it goes to a cart of its own.
+     */
     public function of(Store $store, bool $create = false): ?Order
     {
         $customer = $this->customer();
@@ -51,6 +55,7 @@ class Cart
             'customer' => $customer,
             'store' => $store,
             'state' => OrderState::CART,
+            'quoteReference' => null,
         ], ['id' => 'DESC']);
 
         if (!$order && $create) {
@@ -134,6 +139,7 @@ class Cart
     public function update(Order $order, OrderItem $line, int $quantity): void
     {
         $this->assertMine($order);
+        $this->assertNotQuoted($order);
         if ($quantity <= 0) {
             $this->remove($order, $line);
             return;
@@ -146,6 +152,7 @@ class Cart
     public function remove(Order $order, OrderItem $line): void
     {
         $this->assertMine($order);
+        $this->assertNotQuoted($order);
         $order->removeItem($line);
         $this->unitOfWork->remove($line);
         if ($order->isEmpty()) {
@@ -159,6 +166,19 @@ class Cart
     {
         if (!$order->isCustomer($this->customer()) || OrderState::CART !== $order->getState()) {
             throw new CartException('cart.error.not_yours');
+        }
+    }
+
+    /**
+     * What a quote priced is paid as it is, or left there: a hundred panels
+     * at the price of a hundred are not one panel at that price.
+     *
+     * @throws CartException
+     */
+    private function assertNotQuoted(Order $order): void
+    {
+        if ($order->isQuoted()) {
+            throw new CartException('cart.error.quoted', ['{reference}' => (string) $order->getQuoteReference()]);
         }
     }
 

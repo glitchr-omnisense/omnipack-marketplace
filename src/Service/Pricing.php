@@ -76,11 +76,9 @@ final class Pricing implements ResetInterface
             return;
         }
 
-        // A quote's prices, its discount with them, are its seller's word: the
-        // shop's promotions and coupons leave them alone.
-        if (!$order->isQuoted()) {
-            $this->discount($order);
-        }
+        // A quote's prices, its lines' discount with them, are its seller's
+        // word: the shop's promotions and coupons leave them alone.
+        $order->isQuoted() ? $order->setDiscountCharge(0) : $this->discount($order);
 
         // VAT on each line's sale price (after its discounts), none for an
         // exempt order. The order's net price adds it (Order::getVatCharge()).
@@ -237,10 +235,13 @@ final class Pricing implements ResetInterface
     /**
      * Add a coupon to a cart.
      *
-     * @throws CartException coupon.error.*
+     * @throws CartException coupon.error.*, cart.error.quoted
      */
     public function applyCoupon(Order $order, string $code, ?object $customer): Coupon
     {
+        if ($order->isQuoted()) {
+            throw new CartException('cart.error.quoted', ['{reference}' => (string) $order->getQuoteReference()]);
+        }
         $code = trim($code);
         $coupon = '' === $code ? null : UnitOfWorks::repositories($this->unitOfWork)->of(Coupon::class)->findOneBy(['code' => $code]);
         if (!$coupon instanceof Coupon) {

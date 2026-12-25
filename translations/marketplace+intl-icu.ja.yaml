@@ -35,11 +35,13 @@ cart:
   total_ttc: "合計（税込）"
   checkout: "注文する"
   added: "{product} をカートに入れました。"
+  quoted: "お見積もり {reference} のカートです。ご承諾いただいた内容と価格のまま、お支払いください。"
   error:
     anonymous: "カートを使うにはログインしてください。"
     no_store: "この商品はどのショップにも属していません。"
     not_for_sale: "この商品は販売されていません。"
     not_yours: "このカートはお客様のものではありません。"
+    quoted: "お見積もり {reference} のカートは変更できません。変更をご希望の場合は、新しいお見積もりをご依頼ください。"
     sold_out: "「{product}」の在庫が足りません。"
     store_closed: "このショップは休業中です。"
     minimum: "「{product}」は{pack, plural, =1 {1本} other {#本入りケース}}単位、最低 {minimum} 本からの販売です。"

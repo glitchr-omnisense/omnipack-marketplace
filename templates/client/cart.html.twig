@@ -10,27 +10,33 @@
 {% for cart in carts %}
 <section class="marketplace-cart marketplace-cart-{{ cart.store.slug }}">
     <h2><a href="{{ path('marketplace_store', {slug: cart.store.slug}) }}">{{ cart.store.title }}</a></h2>
+    {# The basket of an accepted quote: paid as it is, or left there (Service\Cart). #}
+    {% if cart.isQuoted() %}<p class="marketplace-note">{{ '@marketplace.cart.quoted'|trans({reference: cart.quoteReference}) }}</p>{% endif %}
     <table class="marketplace-lines">
         <thead><tr><th>{{ '@marketplace.cart.product'|trans }}</th><th class="num">{{ '@marketplace.cart.unit'|trans }}</th><th class="num">{{ '@marketplace.cart.quantity'|trans }}</th><th class="num">{{ '@marketplace.cart.total'|trans }}</th><th></th></tr></thead>
         <tbody>
         {% for line in cart.items %}
             <tr>
-                <td>{% if line.product %}<a href="{{ path('marketplace_product', {store: cart.store.slug, slug: line.product.slug}) }}">{{ line.product.title }}</a>{% else %}{{ line }}{% endif %}{% if line.optionsLabel %}<small class="marketplace-line-options">{{ line.optionsLabel }}</small>{% endif %}</td>
+                <td>{% if line.product and line.product.parent %}<a href="{{ path('marketplace_product', {store: cart.store.slug, slug: line.product.slug}) }}">{{ line.product.title }}</a>{% else %}{{ line.product ? line.product.title : line }}{% endif %}{% if line.optionsLabel %}<small class="marketplace-line-options">{{ line.optionsLabel }}</small>{% endif %}</td>
                 <td class="num">{% include '@Marketplace/client/_price.html.twig' with {amount: line.unitPrice, currency: cart.currency} %}</td>
                 <td class="num">
+                    {% if cart.isQuoted() %}{{ line.quantity }}{% else %}
                     <form method="post" action="{{ path('marketplace_cart_update', {order: cart.id, item: line.id}) }}" class="marketplace-qty">
                         <input type="hidden" name="_token" value="{{ csrf_token('marketplace_cart') }}">
                         <input type="number" name="quantity" min="0" value="{{ line.quantity }}" aria-label="{{ '@marketplace.cart.quantity'|trans }}">
                         <button class="marketplace-btn marketplace-btn-ghost marketplace-btn-sm" type="submit">{{ '@marketplace.cart.update'|trans }}</button>
                     </form>
+                    {% endif %}
                 </td>
                 <td class="num">{% if line.discountCharge > 0 %}<s class="marketplace-was">{% include '@Marketplace/client/_price.html.twig' with {amount: line.grossPrice, currency: cart.currency} %}</s><br>{% endif %}{% include '@Marketplace/client/_price.html.twig' with {amount: line.salePrice, currency: cart.currency} %}</td>
                 <td class="num">
+                    {% if not cart.isQuoted() %}
                     <form method="post" action="{{ path('marketplace_cart_update', {order: cart.id, item: line.id}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('marketplace_cart') }}">
                         <input type="hidden" name="quantity" value="0">
                         <button class="marketplace-btn marketplace-btn-danger marketplace-btn-sm" type="submit" title="{{ '@marketplace.cart.remove'|trans }}"><i class="fa-solid fa-trash"></i></button>
                     </form>
+                    {% endif %}
                 </td>
             </tr>
         {% endfor %}
@@ -41,6 +47,7 @@
         </tfoot>
     </table>
 
+    {% if not cart.isQuoted() %}
     <div class="marketplace-coupons">
         {% for coupon in cart.coupons %}
             <form method="post" action="{{ path('marketplace_cart_coupon_remove', {order: cart.id, coupon: coupon.id}) }}" class="marketplace-coupon-tag">
@@ -54,6 +61,7 @@
             <button class="marketplace-btn marketplace-btn-ghost marketplace-btn-sm" type="submit">{{ '@marketplace.coupon.apply'|trans }}</button>
         </form>
     </div>
+    {% endif %}
 
     <p class="marketplace-actions"><a class="marketplace-btn marketplace-btn-primary" href="{{ path('marketplace_checkout', {order: cart.id}) }}"><i class="fa-solid fa-lock"></i> {{ '@marketplace.cart.checkout'|trans }}</a></p>
 </section>

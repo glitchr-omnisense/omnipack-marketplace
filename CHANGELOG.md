@@ -30,6 +30,11 @@
   store (`Pricing::vatRateFor()`). The quote's discount is shared between the lines as their discount, in place of
   unit prices rounded one by one, whose total was another than the quote's by some cents. The shop's running
   promotions and coupons no longer cut the prices of a quote.
+- The basket of an accepted quote is paid as it is, or left there: its quantities could be changed and its lines
+  removed one by one, each keeping the price agreed for the whole, a coupon applied to it, and a product added in the
+  shop went into it. `Cart::update()`, `Cart::remove()` and `Pricing::applyCoupon()` refuse it (`cart.error.quoted`),
+  `Cart::of()` no longer finds it (a cart of its own is opened beside it), and its page shows neither quantity,
+  removal nor code. A line whose product is in no store no longer links to a page that does not exist.
 
 ## [4.0.1]
 
