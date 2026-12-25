@@ -244,7 +244,8 @@ class Checkout
         }
         foreach ($order->getItems() as $item) {
             $product = $item->getProduct();
-            if (!$product || !$product->isForSell()) {
+            // A quote's product is the seller's word too: one sold in store only, or no more, is sold by it.
+            if (!$product || (!$order->isQuoted() && !$product->isForSell())) {
                 throw new CartException('cart.error.not_for_sale', ['{product}' => (string) ($product ?? $item)]);
             }
             // A quote's quantities are the seller's commitment (sourced for it), not the shelf's.

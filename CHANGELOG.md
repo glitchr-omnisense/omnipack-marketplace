@@ -23,6 +23,8 @@
   order is made), an order and what hangs on it (invoices, payments, shipments, pickups, subscriptions, lines) and a
   product's options. A discount or a fee without a scope, a quote no store is known of, hold in every store: who owns
   them all may change them - on a site with one shop, its owner, locked out of them once saved.
+- `Checkout`: an order made from an accepted quote is paid whatever its products' availability - one sold in store
+  only was refused at the payment, its client left with a quote accepted and nothing to pay.
 
 ## [4.0.1]
 
