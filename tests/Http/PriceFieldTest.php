@@ -136,6 +136,11 @@ final class PriceFieldTest extends MarketplaceKernelTestCase
 
         self::assertSame(302, $response->getStatusCode(), $this->said($response));
         $this->entityManager->clear();
-        self::assertSame($fee->getId(), $this->entityManager->find(PaymentMethod::class, $method->getId())->getRefundFee()?->getId());
+        $method = $this->entityManager->find(PaymentMethod::class, $method->getId());
+        self::assertSame($fee->getId(), $method->getRefundFee()?->getId());
+
+        // Gone with the test: others need a shop without a payment method.
+        $this->entityManager->remove($method);
+        $this->entityManager->flush();
     }
 }

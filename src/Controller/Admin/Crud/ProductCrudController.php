@@ -73,7 +73,7 @@ class ProductCrudController extends AbstractMarketplaceCrudController
         yield IntegerField::new('stock', '@marketplace.admin.field.stock')->setRequired(false)->setColumns(3);
         yield SelectField::new('availability', '@marketplace.admin.field.availability')->setChoices(self::availabilities())->setColumns(3)->hideOnIndex();
         // Its pictures, in their order: the first one is the product's on the shop's pages.
-        yield PicturesType::field('images', '@marketplace.admin.field.images')->setColumns(12)->hideOnIndex();
+        yield PicturesType::field('images', '@marketplace.admin.field.images')->setRequired(false)->setColumns(12)->hideOnIndex();
         yield SelectField::new('channels', '@marketplace.admin.field.channels')->setClass(Channel::class)->allowMultipleChoices()->setRequired(false)->setColumns(6)->hideOnIndex();
         // features are the thread's tags (Product::$features aliases the column)
         yield SelectField::new('tags', '@marketplace.admin.field.features')->setClass(Feature::class)->allowMultipleChoices()->setRequired(false)->setColumns(6)->hideOnIndex();
