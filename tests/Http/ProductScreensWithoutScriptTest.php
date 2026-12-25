@@ -57,7 +57,7 @@ final class ProductScreensWithoutScriptTest extends MarketplaceKernelTestCase
             self::assertMatchesRegularExpression('~<option[^>]*value="'.$store->getId().'"[^>]*>\s*'.preg_quote($store->getTitle(), '~').'~', $this->select($html, 'parent'), $controller.': the stores are options of the page, before any script');
 
             $slug = 'sans-script-'.bin2hex(random_bytes(3));
-            $typed = ['title' => 'Sans script', 'slug' => $slug, 'parent' => ['choice' => (string) $store->getId()], 'unitPrice' => '1900'];
+            $typed = ['title' => 'Sans script', 'slug' => $slug, 'parent' => ['choice' => (string) $store->getId()], 'unitPrice' => '19,00'];
             $response = $this->send($typed, $path);
             // A screen may ask more than these four fields (a pack's hours, a licence's seats): what it
             // refuses is said on those fields, never on the store - and once they are typed, it is kept.

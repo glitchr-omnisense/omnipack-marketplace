@@ -312,7 +312,8 @@ quote:
     quantity: "Quantité (lots)"
     lot_size: "Unités par lot"
     lot_price: "Prix du lot HT (centimes)"
-    lot_price_help: "Un carton de 6 à 108 € : 10800."
+    price: "Prix du lot HT"
+    lot_price_help: "Le prix d'une unité ou, à plus d'une unité par lot, celui du lot."
     lot_price_short: "Prix du lot HT"
     amount: "Montant HT"
   admin:
@@ -416,6 +417,7 @@ options:
     options: "Options"
     label: "Option"
     price: "Supplément (centimes HT)"
+    extra: "Supplément HT"
     default: "Préselectionnée"
     available: "Disponible"
 attachment:
@@ -588,6 +590,13 @@ invoice:
 
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
+  price_invalid: "Un montant se tape avec ses centimes s'il en a : 19,90."
+  price:
+    unit: "Prix HT"
+    from: "Prix HT « à partir de »"
+    from_help: "Laissé vide : le plus bas des variantes."
+    amount: "Montant"
+    refund_fee: "Frais de remboursement"
   field:
     actions: "Effets"
     availability: "Disponibilité"

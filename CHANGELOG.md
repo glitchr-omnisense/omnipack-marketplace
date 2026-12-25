@@ -63,6 +63,16 @@
   `entity/marketplace/product.html.twig` of its own: the list names the product.
   They were an error page (500), the quote's edit form among them. The same for
   a review (`Product::__autocomplete()`, `Review::__autocomplete()`).
+- The back office's amounts are typed and read as money - 19,90 -, no longer in
+  cents: a product's price and starting price, a shipping method's, a quote's
+  line, an option's extra; the transactions and the quotes' totals are printed
+  in their currency. What is stored has not changed (1990), a currency without
+  cents or a made-up one is typed in units, and more decimals than the currency
+  has are refused on the field. A screen of your own that extends one of them
+  and declares its own field keeps typing what it typed; the old labels
+  ("(cents)") are still there for it.
+- A payment method's refund fee is chosen among the shop's fees: it was asked as
+  a number, which the form could not take.
 
 ## [4.0.1]
 

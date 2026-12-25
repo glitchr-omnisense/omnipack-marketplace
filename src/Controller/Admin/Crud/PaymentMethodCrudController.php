@@ -4,10 +4,11 @@ namespace Base\Marketplace\Controller\Admin\Crud;
 
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
 use Base\Field\IdField;
-use Base\Field\IntegerField;
+use Base\Field\SelectField;
 use Base\Field\SlugField;
 use Base\Field\TextField;
 use Base\Marketplace\Entity\Order\Method\PaymentMethod;
+use Base\Marketplace\Entity\Sales\Fee;
 use Base\Entity\Layout\Attribute\Adapter\Common\AbstractRuleAdapter;
 use Base\Entity\Layout\Attribute\Adapter\Common\AbstractScopeAdapter;
 use Base\Field\AttributeField;
@@ -61,7 +62,8 @@ class PaymentMethodCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('label', '@marketplace.admin.field.label')->setColumns(6);
         yield SlugField::new('slug', '@marketplace.admin.field.slug')->setTargetFieldName('label')->setColumns(6)->hideOnIndex();
         yield TextField::new('gatewayFactory', '@marketplace.admin.field.gateway')->setColumns(6);
-        yield IntegerField::new('refundFee', '@marketplace.admin.field.refund_fee')->setRequired(false)->setColumns(3)->hideOnIndex();
+        // One of the shop's fees (Sales\Fee), not an amount.
+        yield SelectField::new('refundFee', '@marketplace.admin.price.refund_fee')->setClass(Fee::class)->setRequired(false)->setColumns(3)->hideOnIndex();
         yield ImageField::new('thumbnail', '@marketplace.admin.field.thumbnail')->setRequired(false)->setColumns(3)->hideOnIndex();
         yield AttributeField::new('scopes', '@marketplace.admin.field.scopes')->setFilter(AbstractScopeAdapter::class)->hideOnIndex();
         yield AttributeField::new('rules', '@marketplace.admin.field.rules')->setFilter(AbstractRuleAdapter::class)->hideOnIndex();

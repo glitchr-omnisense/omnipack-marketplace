@@ -295,7 +295,8 @@ quote:
     quantity: "Quantity (lots)"
     lot_size: "Units per lot"
     lot_price: "Price of a lot excl. VAT (cents)"
-    lot_price_help: "A case of 6 at 108 €: 10800."
+    price: "Price of the lot excl. VAT"
+    lot_price_help: "The price of one unit or, with several units per lot, of the lot."
     lot_price_short: "Lot price excl. VAT"
     amount: "Amount excl. VAT"
   admin:
@@ -399,6 +400,7 @@ options:
     options: "Options"
     label: "Option"
     price: "Surcharge (cents, before VAT)"
+    extra: "Extra excl. VAT"
     default: "Preselected"
     available: "Available"
 attachment:
@@ -571,6 +573,13 @@ invoice:
 
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
+  price_invalid: "An amount is typed with its cents when it has some: 19.90."
+  price:
+    unit: "Price excl. VAT"
+    from: "Price excl. VAT, \"from\""
+    from_help: "Left empty: the lowest of the variants."
+    amount: "Amount"
+    refund_fee: "Refund fee"
   field:
     actions: "Effects"
     availability: "Availability"

@@ -9,9 +9,9 @@ use Base\Admin\Filter\Filters;
 use Base\Field\AssociationField;
 use Base\Field\DateTimeField;
 use Base\Field\IdField;
-use Base\Field\IntegerField;
 use Base\Field\TextField;
 use Base\Marketplace\Entity\Order\Transaction;
+use Base\Marketplace\Form\PriceType;
 
 /**
  * The payments recorded against orders, as the gateways reported them. A
@@ -45,7 +45,7 @@ class TransactionCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('number', '@marketplace.admin.field.number')->setRequired(false)->setColumns(4);
         yield AssociationField::new('order', '@marketplace.admin.field.order')->setRequired(false)->setColumns(4);
         yield TextField::new('state', '@marketplace.admin.field.state')->setColumns(4);
-        yield IntegerField::new('totalAmount', '@marketplace.admin.field.total_amount')->setColumns(4);
+        yield PriceType::field('totalAmount', '@marketplace.admin.price.amount')->setColumns(4);
         yield TextField::new('currencyCode', '@marketplace.admin.field.currency_code')->setRequired(false)->setColumns(4);
         yield TextField::new('clientEmail', '@marketplace.admin.field.client_email')->setRequired(false)->hideOnIndex();
         yield TextField::new('description', '@marketplace.admin.field.description')->setRequired(false)->hideOnIndex();

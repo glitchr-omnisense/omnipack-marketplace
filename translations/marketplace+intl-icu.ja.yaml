@@ -283,7 +283,8 @@ quote:
     quantity: "数量（ロット）"
     lot_size: "1ロットあたりの本数"
     lot_price: "ロット単価（税抜・セント）"
-    lot_price_help: "6本入りケース108ユーロ：10800。"
+    price: "ロット単価（税抜）"
+    lot_price_help: "1個の価格です。1ロットに複数個ある場合は、ロットの価格です。"
     lot_price_short: "ロット単価（税抜）"
     amount: "金額（税抜）"
   admin:
@@ -387,6 +388,7 @@ options:
     options: "オプション"
     label: "オプション"
     price: "追加料金（セント・税抜）"
+    extra: "追加料金（税抜）"
     default: "初期選択"
     available: "利用可能"
 attachment:
@@ -414,6 +416,13 @@ vat_number:
 
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
+  price_invalid: "金額は「19.90」のように入力してください。"
+  price:
+    unit: "価格（税抜）"
+    from: "表示する開始価格（税抜）"
+    from_help: "空欄の場合は、バリエーションの最安値を表示します。"
+    amount: "金額"
+    refund_fee: "返金手数料"
   field:
     actions: "効果"
     availability: "提供状況"

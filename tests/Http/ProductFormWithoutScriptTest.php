@@ -47,7 +47,7 @@ final class ProductFormWithoutScriptTest extends MarketplaceKernelTestCase
         $slug = 'sans-script-'.bin2hex(random_bytes(3));
 
         // The option chosen, sent as the <select> names it.
-        $response = $this->send(['title' => 'Mug sans script', 'slug' => $slug, 'parent' => ['choice' => (string) $store->getId()], 'unitPrice' => '1900'], self::NEW);
+        $response = $this->send(['title' => 'Mug sans script', 'slug' => $slug, 'parent' => ['choice' => (string) $store->getId()], 'unitPrice' => '19,00'], self::NEW);
         self::assertSame(302, $response->getStatusCode(), $this->said($response));
 
         $product = $this->kept($slug);
@@ -122,7 +122,7 @@ final class ProductFormWithoutScriptTest extends MarketplaceKernelTestCase
         $slug = 'sans-boutique-'.bin2hex(random_bytes(3));
 
         // The <select> left on its first line, "choose".
-        $response = $this->send(['title' => 'Sans boutique', 'slug' => $slug, 'unitPrice' => '1900'], self::NEW);
+        $response = $this->send(['title' => 'Sans boutique', 'slug' => $slug, 'unitPrice' => '19,00'], self::NEW);
         self::assertSame(422, $response->getStatusCode(), $this->said($response));
         self::assertSame(['parent'], array_keys($this->errors($response)), $this->said($response));
         self::assertNull($this->kept($slug));

@@ -17,7 +17,7 @@ order: 34
 2. The seller prices it in the back office (Boutique › Cotations, and the
    pipeline `marketplace_admin_quotes`): lines - a product of the catalogue or
    a free line (the transport, a label for the importer) - by the lot
-   (`quantity` lots of `lotSize` units at `lotPrice` cents), a discount, a
+   (`quantity` lots of `lotSize` units at `lotPrice`, typed in euros and kept in cents), a discount, a
    date; "Envoyer" mails the client their link (`/cotation/<token>`).
 3. The client accepts it, signed in with the address of the request:
    `Service\QuoteToOrder` makes an order at the quote's prices (each lot

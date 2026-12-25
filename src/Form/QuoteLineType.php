@@ -11,7 +11,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-/** One line of a quote in the back office: a product or a free label, lots, units per lot, the price of a lot (cents). */
+/** One line of a quote in the back office: a product or a free label, lots, units per lot, the price of a lot (typed as it is read, kept in cents). */
 class QuoteLineType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -21,7 +21,7 @@ class QuoteLineType extends AbstractType
             ->add('label', TextType::class, ['label' => '@marketplace.quote.line.label', 'required' => false])
             ->add('quantity', IntegerType::class, ['label' => '@marketplace.quote.line.quantity', 'attr' => ['min' => 1]])
             ->add('lotSize', IntegerType::class, ['label' => '@marketplace.quote.line.lot_size', 'attr' => ['min' => 1]])
-            ->add('lotPrice', IntegerType::class, ['label' => '@marketplace.quote.line.lot_price', 'help' => '@marketplace.quote.line.lot_price_help', 'attr' => ['min' => 0]]);
+            ->add('lotPrice', PriceType::class, ['label' => '@marketplace.quote.line.price', 'help' => '@marketplace.quote.line.lot_price_help', 'empty_data' => '0']);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

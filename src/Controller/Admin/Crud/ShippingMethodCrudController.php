@@ -9,6 +9,7 @@ use Base\Field\IntegerField;
 use Base\Field\SlugField;
 use Base\Field\TextField;
 use Base\Marketplace\Entity\Order\Method\ShippingMethod;
+use Base\Marketplace\Form\PriceType;
 use Base\Entity\Layout\Attribute\Adapter\Common\AbstractRuleAdapter;
 use Base\Entity\Layout\Attribute\Adapter\Common\AbstractScopeAdapter;
 use Base\Field\AttributeField;
@@ -51,8 +52,9 @@ class ShippingMethodCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('label', '@marketplace.admin.field.label')->setColumns(6);
         yield SlugField::new('slug', '@marketplace.admin.field.slug')->setTargetFieldName('label')->setColumns(6)->hideOnIndex();
         yield TextField::new('typeRate', '@marketplace.admin.field.type_rate')->setColumns(3)->setHelp('RATE_FLAT, RATE_PRIORITY, RATE_INTERNATIONAL');
-        yield IntegerField::new('unitPrice', '@marketplace.admin.field.unit_price')->setColumns(3);
+        // Before the price, which is read in it when the form is sent.
         yield CurrencyField::new('currency', '@marketplace.admin.field.currency')->setColumns(2);
+        yield PriceType::field('unitPrice', '@marketplace.admin.price.unit')->setColumns(3);
         yield IntegerField::new('deliveryTime', '@marketplace.admin.field.delivery_time')->setColumns(2)->setHelp('Jours');
         yield IntegerField::new('shippingDelay', '@marketplace.admin.field.shipping_delay')->setColumns(2)->hideOnIndex();
         yield TextField::new('trackingUrl', '@marketplace.admin.field.tracking_url')->setRequired(false)->hideOnIndex()->setHelp('https://www.laposte.fr/outils/suivre-vos-envois?code={number}');

@@ -15,11 +15,12 @@ use Base\Marketplace\Entity\Product;
 use Base\Marketplace\Entity\Product\Feature;
 use Base\Marketplace\Entity\Sales\Channel;
 use Base\Marketplace\Entity\Store;
+use Base\Marketplace\Form\PriceType;
 
 /**
- * Admin CRUD for the products. Prices are integers in the currency's
- * smallest unit (cents, or one unit of an in-game currency); an empty stock
- * means unlimited.
+ * Admin CRUD for the products. Prices are typed as they are read (19,90) and
+ * kept as integers in the currency's smallest unit (cents, or one unit of an
+ * in-game currency); an empty stock means unlimited.
  */
 class ProductCrudController extends AbstractMarketplaceCrudController
 {
@@ -54,10 +55,11 @@ class ProductCrudController extends AbstractMarketplaceCrudController
         // Its stores are given as its choices: they are printed as the <select>'s options, so the store is
         // chosen without a script too (left to itself the field asks them of an autocomplete, by script only).
         yield SelectField::new('parent', '@marketplace.admin.field.store')->setClass(Store::class)->setChoices($this->stores())->setColumns(6);
-        yield IntegerField::new('unitPrice', '@marketplace.admin.field.unit_price')->setColumns(3);
-        // A starting price shown as "from" (what is priced on request); empty: the lowest of the variants.
-        yield IntegerField::new('priceFrom', '@marketplace.product.price_from_field')->setColumns(3)->setRequired(false)->hideOnIndex();
+        // Before the prices, which are read in it when the form is sent.
         yield CurrencyField::new('currency', '@marketplace.admin.field.currency')->setColumns(3);
+        yield PriceType::field('unitPrice', '@marketplace.admin.price.unit')->setColumns(3);
+        // A starting price shown as "from" (what is priced on request); empty: the lowest of the variants.
+        yield PriceType::field('priceFrom', '@marketplace.admin.price.from')->setHelp('@marketplace.admin.price.from_help')->setColumns(3)->setRequired(false)->hideOnIndex();
         yield IntegerField::new('stock', '@marketplace.admin.field.stock')->setRequired(false)->setColumns(3);
         yield SelectField::new('availability', '@marketplace.admin.field.availability')->setColumns(3)->hideOnIndex();
         yield SelectField::new('channels', '@marketplace.admin.field.channels')->setClass(Channel::class)->allowMultipleChoices()->setRequired(false)->setColumns(6)->hideOnIndex();

@@ -21,6 +21,7 @@ use Base\Marketplace\Entity\Store;
 use Base\Marketplace\Enum\Incoterm;
 use Base\Marketplace\Enum\QuoteStatus;
 use Base\Marketplace\Enum\TradeDirection;
+use Base\Marketplace\Form\PriceType;
 use Base\Marketplace\Form\QuoteLineType;
 use Base\Marketplace\Repository\QuoteRepository;
 use Base\Contract\UnitOfWork;
@@ -131,7 +132,7 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield TextareaField::new('message', '@marketplace.quote.message')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.message_help');
         yield CollectionField::new('lines', '@marketplace.quote.lines')->setEntryType(QuoteLineType::class)->allowAdd()->allowDelete()->hideOnIndex()
             ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true]);
-        yield IntegerField::new('total', '@marketplace.quote.total_cents')->onlyOnIndex();
+        yield PriceType::field('total', '@marketplace.quote.total_ht')->hideOnForm();
         yield DateTimeField::new('createdAt', '@marketplace.admin.field.created_at')->onlyOnIndex();
     }
 

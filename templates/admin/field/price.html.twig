@@ -1,0 +1,6 @@
+{# An amount in the smallest unit, printed as the shop's pages print it (client/_price.html.twig, a site's own where it has one). #}
+{%- if field.value is null -%}
+    <span class="badge-muted">—</span>
+{%- else -%}
+    <span class="field-money">{% include '@Marketplace/client/_price.html.twig' with {amount: field.value, currency: entity.currency ?? entity.currencyCode ?? null, price_from: false, price_tax: false} only %}</span>
+{%- endif -%}
