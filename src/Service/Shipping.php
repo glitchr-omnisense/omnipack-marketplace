@@ -6,6 +6,7 @@ use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Entity\Order\Address\ShippingAddress;
 use Base\Marketplace\Entity\Order\Method\ShippingMethod;
 use Base\Marketplace\Entity\Order\Shipment;
+use Base\Marketplace\Enum\OrderState;
 use Base\Marketplace\Enum\ShippingRate;
 use Base\Contract\UnitOfWork;
 use Base\Database\UnitOfWorks;
@@ -218,12 +219,17 @@ final class Shipping
         return $shipment;
     }
 
-    /** @return Order[] paid orders with an address that have not left yet */
+    /**
+     * What waits to be sent, collected or done: the paid orders with an address that have not left yet. Read by their
+     * state: among the last orders of the shop, carts with them, the oldest waiting was the first to go missing.
+     *
+     * @return Order[]
+     */
     public function queue(): array
     {
-        $orders = UnitOfWorks::repositories($this->unitOfWork)->of(Order::class)->findBy([], ['id' => 'DESC'], 200);
+        $orders = UnitOfWorks::repositories($this->unitOfWork)->of(Order::class)->findBy(['state' => OrderState::CONFIRM], ['id' => 'DESC'], 200);
 
-        return array_values(array_filter($orders, fn (Order $o) => $o->isConfirmed() && null !== $o->getShippingAddress()));
+        return array_values(array_filter($orders, fn (Order $o) => null !== $o->getShippingAddress()));
     }
 
     public static function trackingUrl(?ShippingMethod $method, ?string $number): ?string

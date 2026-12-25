@@ -72,12 +72,14 @@ class ShipmentController extends AbstractController
     {
         $order = $this->order($request, $reference);
         $number = trim((string) $request->request->get('tracking'));
-        if ('' === $number) {
-            $this->addFlash('error', $this->translator->trans('@marketplace.shipping.error.tracking'));
-        } elseif (!$order->isConfirmed()) {
+        $method = $order->getShippingMethod();
+        if (!$order->isConfirmed()) {
             $this->addFlash('error', $this->translator->trans('@marketplace.shipping.error.state'));
+        } elseif ('' === $number && $method && ($method->hasCarrier() || $method->getTrackingUrl())) {
+            $this->addFlash('error', $this->translator->trans('@marketplace.shipping.error.tracking'));
         } else {
-            $this->shipping->ship($order, $number);
+            // A shipment is a parcel with its number: a letter, the shop's own round leave without one.
+            '' !== $number && $method ? $this->shipping->ship($order, $number) : $order->markAsShipped();
             $this->unitOfWork->flush();
             $this->addFlash('success', $this->translator->trans('@marketplace.shipping.shipped', ['{reference}' => $order->getReference()]));
         }
@@ -89,9 +91,16 @@ class ShipmentController extends AbstractController
     public function Deliver(Request $request, string $reference): Response
     {
         $order = $this->order($request, $reference);
+        if (!$order->isPaid() || $order->isCancelled() || $order->isRefunded()) {
+            $this->addFlash('error', $this->translator->trans('@marketplace.shipping.error.state'));
+
+            return $this->redirectToRoute('marketplace_shipping_queue');
+        }
+        // Shipped, then delivered - or collected at the shop, or a job done: nothing was sent.
+        $message = $order->isBeingShipped() ? '@marketplace.shipping.delivered' : '@marketplace.shipping.done';
         $order->markAsCompleted();
         $this->unitOfWork->flush();
-        $this->addFlash('success', $this->translator->trans('@marketplace.shipping.delivered', ['{reference}' => $order->getReference()]));
+        $this->addFlash('success', $this->translator->trans($message, ['{reference}' => $order->getReference()]));
 
         return $this->redirectToRoute('marketplace_shipping_queue');
     }

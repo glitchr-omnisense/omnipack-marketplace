@@ -23,6 +23,7 @@
     .shipping-queue td { vertical-align: top; }
     .shipping-queue ul { margin: 0; padding-left: 1.1em; }
     .shipping-queue .datagrid-hint { display: block; font-size: 11px; opacity: 0.65; }
+    .shipping-queue form + form { margin-top: .4rem; }
     .shipping-queue form { display: flex; gap: .4rem; align-items: center; justify-content: flex-end; }
     .shipping-queue input[type="text"] { font: inherit; color: var(--admin-text); background: var(--admin-bg); border: 1px solid var(--admin-border); border-radius: 6px; padding: .4rem .6rem; min-width: 0; width: 12rem; }
 </style>
@@ -48,20 +49,32 @@
                 <td data-label="{{ '@marketplace.checkout.title'|trans }}">
                     <strong>{{ order.reference }}</strong>
                     <span class="badge">{{ ('@marketplace.state.' ~ order.state|lower)|trans }}</span>
-                    <span class="datagrid-hint">{{ order.customer ? order.customer }}{% if order.paidAt %} · {{ order.paidAt|date('d/m/Y H:i') }}{% endif %}{% if order.shippingMethod %} · {{ order.shippingMethod.label }}{% endif %}</span>
+                    <span class="datagrid-hint">{{ order.customer ? order.customer }}{% if order.paidAt %} · {{ order.paidAt|date('d/m/Y H:i') }}{% endif %}{% if order.shippingMethod %} · {{ order.shippingMethod.label }}{% elseif order.isQuoted() %} · {{ '@marketplace.quote.pdf.title'|trans }} {{ order.quoteReference }}{% endif %}</span>
                 </td>
                 <td data-label="{{ '@marketplace.shipping.address'|trans }}">
-                    {{ address.name }}<br>{{ address.streetAddress }}{% if address.affix %}<br>{{ address.affix }}{% endif %}<br>{{ address.zipCode }} {{ address.city }} · {{ address.country }}{% if address.phone %}<br>{{ address.phone }}{% endif %}
+                    {{ address.name }}{% if address.streetAddress %}<br>{{ address.streetAddress }}{% endif %}{% if address.affix %}<br>{{ address.affix }}{% endif %}<br>{{ [address.zipCode, address.city]|filter(v => v)|join(' ') }}{% if address.zipCode or address.city %} · {% endif %}{{ address.country }}{% if address.phone %}<br>{{ address.phone }}{% endif %}
                 </td>
                 <td data-label="{{ '@marketplace.cart.product'|trans }}">
                     <ul>{% for line in order.items %}<li>{{ line.quantity }} × {{ line.product ? line.product.title : line }}</li>{% endfor %}</ul>
                 </td>
                 <td class="actions" data-label="{{ '@marketplace.shipping.tracking'|trans }}">
+                    {#- A carrier's parcel has its number. A letter or the shop's own round may have none, an order collected
+                        at the shop or made from a quote - a fitting - is not sent at all: marked done. -#}
+                    {% set method = order.shippingMethod %}
+                    {% set tracked = method and (method.hasCarrier() or method.trackingUrl) %}
+                    {% if method %}
                     <form method="post" action="{{ path('marketplace_order_ship', {reference: order.reference}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('marketplace_ship') }}">
-                        <input type="text" name="tracking" required placeholder="{{ '@marketplace.shipping.tracking'|trans }}" maxlength="64">
+                        <input type="text" name="tracking"{% if tracked %} required{% endif %} placeholder="{{ (tracked ? '@marketplace.shipping.tracking' : '@marketplace.shipping.tracking_optional')|trans }}" aria-label="{{ '@marketplace.shipping.tracking'|trans }}" maxlength="64">
                         <button class="btn btn-primary" type="submit"><i class="fa-solid fa-truck"></i> {{ '@marketplace.shipping.mark_shipped'|trans }}</button>
                     </form>
+                    {% endif %}
+                    {% if not tracked %}
+                    <form method="post" action="{{ path('marketplace_order_deliver', {reference: order.reference}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('marketplace_ship') }}">
+                        <button class="btn{% if not method %} btn-primary{% endif %}" type="submit"><i class="fa-solid fa-check"></i> {{ '@marketplace.shipping.mark_done'|trans }}</button>
+                    </form>
+                    {% endif %}
                 </td>
             </tr>
         {% endfor %}

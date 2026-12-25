@@ -52,6 +52,12 @@
   order still waiting for its money is invoiced by an action of its own, "Invoice before payment"
   (`Controller\Admin\Order\IssueInvoiceBeforePayment`, which asks first): the invoice says all that is due, and is
   marked paid when the money comes, with or without omnisense/omnibill.
+- The orders to ship: a parcel's number is asked for where the shipping
+  method names a carrier or a tracking URL, and nowhere else. An order
+  collected at the shop, a letter, the paid order of a quote (a fitting, which
+  has no method) is marked done from the list and leaves it; before, the last
+  one waited there for ever. The list reads the paid orders themselves, no
+  longer the last 200 of the shop, carts included.
 
 ## [4.0.1]
 

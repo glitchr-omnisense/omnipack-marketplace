@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Base\Marketplace\Http;
+
+use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Entity\Order\Method\ShippingMethod;
+use Base\Marketplace\Entity\Quote\QuoteLine;
+use Base\Marketplace\Enum\ShippingRate;
+use Base\Marketplace\Service\Checkout;
+use Base\Marketplace\Service\Shipping;
+use Tests\Base\Marketplace\MarketplaceKernelTestCase;
+use Tests\Base\Marketplace\QuoteFixtureTrait;
+use Tests\Base\Marketplace\ShopFixtureTrait;
+
+/** The paid orders the shop has to send, hand over or carry out, and how each leaves the list. */
+final class ShippingQueueTest extends MarketplaceKernelTestCase
+{
+    use BackOfficeFormTrait;
+    use QuoteFixtureTrait;
+    use ShopFixtureTrait;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->signInToTheBackOffice();
+        $this->signIn($this->user('staff')->setRoles(['ROLE_ADMIN']));
+    }
+
+    /** An order paid, going out by this method. */
+    private function order(?string $carrier = null, ?string $trackingUrl = null): Order
+    {
+        $method = new ShippingMethod();
+        $method->setSlug('way-'.bin2hex(random_bytes(3)))->setLabel('A way out')->setTypeRate(ShippingRate::FLAT_RATE)
+            ->setUnitPrice(0)->setCurrency('EUR')->setShippingDelay(0)->setDeliveryTime(0)->setGatewayName($carrier)->setTrackingUrl($trackingUrl);
+        $this->entityManager->persist($method);
+        $order = $this->paidOrder($this->user('buyer'), [[$this->goods(), 1]]);
+        $address = new Order\Address\ShippingAddress('Camille Durand');
+        $address->setStreetAddress('12 rue des Tonneliers')->setZipCode('67000')->setCity('Strasbourg')->setCountry('FR');
+        $order->setShippingAddress($address)->setShippingMethod($method);
+        $this->entityManager->flush();
+
+        return $order;
+    }
+
+    /** The order's row in the queue, null when it is not there. */
+    private function row(Order $order): ?string
+    {
+        $page = $this->open('/admin/commandes/a-expedier');
+        self::assertSame(200, $page->getStatusCode(), substr(strip_tags((string) $page->getContent()), 0, 800));
+        foreach (\array_slice(explode('<tr>', (string) $page->getContent()), 1) as $row) {
+            if (str_contains($row, (string) $order->getReference())) {
+                return $row;
+            }
+        }
+
+        return null;
+    }
+
+    /** One of its forms, sent as the page prints it. */
+    private function press(Order $order, string $action, array $typed = []): void
+    {
+        $path = '/commandes/'.$order->getReference().'/'.$action;
+        self::assertSame(1, preg_match('~action="'.$path.'/?">.*?name="_token" value="([^"]+)"~s', (string) $this->row($order), $token), $action.' is offered');
+        self::assertTrue($this->ask($path, ['_token' => $token[1]] + $typed)->isRedirection());
+        $this->entityManager->clear();
+    }
+
+    private function kept(Order $order): Order
+    {
+        return $this->entityManager->find(Order::class, $order->getId());
+    }
+
+    public function testACarriersParcelAsksForItsNumber(): void
+    {
+        foreach ([$this->order('chronopost'), $this->order(null, 'https://suivi.example/{number}')] as $order) {
+            self::assertMatchesRegularExpression('/name="tracking" required/', (string) $this->row($order));
+            self::assertStringNotContainsString('/livree', (string) $this->row($order));
+
+            $this->press($order, 'expedier');
+            self::assertTrue($this->kept($order)->isConfirmed(), 'not without its number');
+
+            $this->press($order, 'expedier', ['tracking' => 'XY123']);
+            self::assertTrue($this->kept($order)->isBeingShipped());
+            self::assertSame('XY123', $this->kept($order)->getShipments()->first()->getNumber());
+            self::assertNull($this->row($order));
+        }
+    }
+
+    public function testAnOrderCollectedAtTheShopIsDoneWithoutANumber(): void
+    {
+        $order = $this->order();
+        self::assertStringNotContainsString('required', (string) $this->row($order));
+
+        $this->press($order, 'livree');
+
+        self::assertTrue($this->kept($order)->isCompleted());
+        self::assertNull($this->row($order));
+    }
+
+    public function testALetterLeavesWithoutANumber(): void
+    {
+        $order = $this->order();
+
+        $this->press($order, 'expedier');
+
+        self::assertTrue($this->kept($order)->isBeingShipped());
+        self::assertCount(0, $this->kept($order)->getShipments(), 'nothing to follow');
+    }
+
+    public function testAPaidFittingIsMarkedDoneAndLeavesTheList(): void
+    {
+        $order = $this->accepted($this->sentQuote(new QuoteLine(null, 1, 45000, 1, 'Pose')));
+        self::getContainer()->get(Checkout::class)->settle($order, $this->payment());
+
+        $row = (string) $this->row($order);
+        self::assertStringContainsString((string) $order->getQuoteReference(), $row);
+        self::assertStringNotContainsString('name="tracking"', $row);
+        $this->press($order, 'livree');
+
+        self::assertTrue($this->kept($order)->isCompleted());
+        self::assertNull($this->row($order));
+    }
+
+    public function testTheOldestOrderWaitingIsNotLostBehindTheOthers(): void
+    {
+        $waiting = $this->order();
+        $cart = fn () => (new Order($this->store()))->setCustomer($waiting->getCustomer())->setRegion($this->region);
+        for ($n = 0; $n < 201; ++$n) {
+            $this->entityManager->persist($cart());
+        }
+        $this->entityManager->flush();
+
+        self::assertContains($waiting, self::getContainer()->get(Shipping::class)->queue());
+    }
+}
