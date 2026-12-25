@@ -84,9 +84,11 @@ class Product extends Thread implements \Base\Database\Entity\Extension\Translat
 
     public function __autocomplete(): string
     {
-        // omnibridge's Views (TwigViews under Symfony); without a host that renders views, the product's name.
-        if (\Base\Contract\Runtime::has(\Base\Contract\Views::class)) {
-            return \Base\Contract\Runtime::views()->render('entity/marketplace/product.html.twig', ['product' => $this]);
+        // omnibridge's Views (TwigViews under Symfony): the site's own template, where it wrote one; the product's name
+        // otherwise - every list a product is chosen from (a quote's line, a group of options) asks this.
+        $template = 'entity/marketplace/product.html.twig';
+        if (\Base\Contract\Runtime::has(\Base\Contract\Views::class) && \Base\Contract\Runtime::views()->exists($template)) {
+            return \Base\Contract\Runtime::views()->render($template, ['product' => $this]);
         }
 
         return (string) $this;

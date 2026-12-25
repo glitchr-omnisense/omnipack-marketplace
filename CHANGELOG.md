@@ -58,6 +58,11 @@
   has no method) is marked done from the list and leaves it; before, the last
   one waited there for ever. The list reads the paid orders themselves, no
   longer the last 200 of the shop, carts included.
+- The screens where a product is chosen - a quote with a line of the catalogue,
+  a group of options - open on a site that has no
+  `entity/marketplace/product.html.twig` of its own: the list names the product.
+  They were an error page (500), the quote's edit form among them. The same for
+  a review (`Product::__autocomplete()`, `Review::__autocomplete()`).
 
 ## [4.0.1]
 

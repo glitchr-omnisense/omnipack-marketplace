@@ -53,8 +53,8 @@ class Review extends Thread implements IconizeInterface, AutocompleteInterface, 
     {
         $identifierName = camel2snake(strtolower(str_replace(['App\\', '\\'], ['', '/'], static::class)));
 
-        // omnibridge's Views (TwigViews under Symfony); without a host that renders views, the review's title.
-        if (\Base\Contract\Runtime::has(\Base\Contract\Views::class)) {
+        // omnibridge's Views (TwigViews under Symfony): the site's own template, where it wrote one; the review's title otherwise.
+        if (\Base\Contract\Runtime::has(\Base\Contract\Views::class) && \Base\Contract\Runtime::views()->exists($identifierName . '.html.twig')) {
             return \Base\Contract\Runtime::views()->render($identifierName . '.html.twig', ['review' => $this]);
         }
 
