@@ -43,6 +43,23 @@ trait BackOfficeFormTrait
         $this->cookies = [$session->getName() => $session->getId()];
     }
 
+    /** The token an admin action's form posts, in the signed-in session. */
+    private function actionToken(string $method): string
+    {
+        $session = self::getContainer()->get('session.factory')->createSession();
+        $session->setId((string) reset($this->cookies));
+        $session->start();
+        $request = Request::create('/admin');
+        $request->setSession($session);
+        $stack = self::getContainer()->get('request_stack');
+        $stack->push($request);
+        $token = self::getContainer()->get('security.csrf.token_manager')->getToken(\Base\Admin\Attribute\CrudAction::tokenId($method))->getValue();
+        $stack->pop();
+        $session->save();
+
+        return $token;
+    }
+
     /** @param array<string, mixed>|null $post */
     private function ask(string $path, ?array $post = null): Response
     {

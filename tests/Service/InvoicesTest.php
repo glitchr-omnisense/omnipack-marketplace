@@ -25,12 +25,14 @@ final class InvoicesTest extends MarketplaceKernelTestCase
 {
     use ShopFixtureTrait;
     use BackOfficeFormTrait;
+    use TransmissionSchemaTrait;
 
     private Invoices $invoices;
 
     protected function setUp(): void
     {
         parent::setUp();
+        $this->createTransmissionSchema();
         $this->invoices = self::getContainer()->get(Invoices::class);
     }
 
@@ -297,23 +299,6 @@ final class InvoicesTest extends MarketplaceKernelTestCase
 
         (new InvoiceOnPaymentListener($this->invoices, true))(new OrderPaidEvent($order));
         self::assertSame($invoice, $this->invoices->of($order), 'a second confirmation issues nothing more');
-    }
-
-    /** The token an admin action's form posts, in the signed-in session. */
-    private function actionToken(string $method): string
-    {
-        $session = self::getContainer()->get('session.factory')->createSession();
-        $session->setId((string) reset($this->cookies));
-        $session->start();
-        $request = Request::create('/admin');
-        $request->setSession($session);
-        $stack = self::getContainer()->get('request_stack');
-        $stack->push($request);
-        $token = self::getContainer()->get('security.csrf.token_manager')->getToken(\Base\Admin\Attribute\CrudAction::tokenId($method))->getValue();
-        $stack->pop();
-        $session->save();
-
-        return $token;
     }
 
     public function testTheBackOfficeIssuesListsAndCreditsThem(): void

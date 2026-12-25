@@ -51,13 +51,19 @@ class OrderCrudController extends AbstractMarketplaceCrudController
      */
     public function configureActions(Actions $actions): Actions
     {
-        // An order paid (or waiting for its transfer) has its invoice issued here, once.
+        // An order whose money came (Order::isPaid() says "placed", pending ones too) has its invoice issued here, once;
+        // one that waits for a transfer, only by saying so.
         $issue = Action::new('issueInvoice', '@marketplace.invoice.admin.issue', 'fa-solid fa-file-invoice')
             ->linkToCrudAction('issueInvoice')
-            ->displayIf(fn (Order $order) => $order->isPaid() && null === $this->invoices->of($order));
+            ->displayIf(fn (Order $order) => null !== $order->getPaidAt() && null === $this->invoices->of($order));
+        $unpaid = Action::new('issueInvoiceBeforePayment', '@marketplace.invoice.admin.issue_unpaid', 'fa-solid fa-file-invoice')
+            ->linkToCrudAction('issueInvoiceBeforePayment')
+            ->askConfirmation('@marketplace.invoice.admin.issue_unpaid_confirm')
+            ->displayIf(fn (Order $order) => $order->isPaid() && null === $order->getPaidAt() && !$order->isCancelled() && null === $this->invoices->of($order));
 
         return parent::configureActions($actions)->disable(Action::NEW, Action::EDIT)
-            ->add(Actions::PAGE_DETAIL, $issue)->add(Actions::PAGE_INDEX, $issue);
+            ->add(Actions::PAGE_DETAIL, $issue)->add(Actions::PAGE_INDEX, $issue)
+            ->add(Actions::PAGE_DETAIL, $unpaid)->add(Actions::PAGE_INDEX, $unpaid);
     }
 
     /**

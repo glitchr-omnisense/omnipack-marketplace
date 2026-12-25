@@ -10,7 +10,7 @@ use Base\Marketplace\Service\Invoices;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-/** An order paid (or waiting for its transfer) has its invoice issued here, once. */
+/** An order whose money came has its invoice issued here, once; one that waits for it, by IssueInvoiceBeforePayment. */
 #[CrudAction('/{entityId}/invoice', crud: OrderCrudController::class)]
 final class IssueInvoice extends AbstractCrudAction
 {
@@ -23,6 +23,9 @@ final class IssueInvoice extends AbstractCrudAction
         /** @var Order $order */
         $order = $this->findEntity($entityId);
         try {
+            if (null === $order->getPaidAt()) {
+                throw new \LogicException($this->translator->trans('@marketplace.invoice.admin.unpaid_order', ['{reference}' => (string) $order->getReference()]));
+            }
             $invoice = $this->invoices->issue($order);
             $this->addFlash('success', $this->translator->trans('@marketplace.invoice.admin.issued', ['{number}' => $invoice->getNumber()]));
         } catch (\LogicException $e) {

@@ -74,7 +74,7 @@ trait QuoteFixtureTrait
         self::getContainer()->get(\Base\Marketplace\Service\Pricing::class)->reset();
     }
 
-    /** A payment method on this gateway: "dev" pays on the spot, "virement" (the harness's transfer) waits for the money. */
+    /** A payment method on this gateway: "dev" pays on the spot, "manual" (a transfer, the counter) waits for the money. */
     private function payment(string $gateway = 'dev'): PaymentMethod
     {
         $method = new PaymentMethod();

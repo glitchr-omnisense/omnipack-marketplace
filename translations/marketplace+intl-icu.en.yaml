@@ -492,6 +492,10 @@ invoice:
     credit_linked_text: "Here is credit note {number} from {seller}, {total} incl. VAT, at the link below."
   admin:
     issue: "Issue the invoice"
+    issue_unpaid: "Invoice before payment"
+    issue_unpaid_confirm: "This order's payment has not arrived. Issue its invoice all the same? It says the amount due and its due date; an issued invoice does not change."
+    unpaid_order: "the payment of order {reference} has not arrived. \"Invoice before payment\" issues it without waiting."
+    cancelled_order: "order {reference} is cancelled."
     issued: "Invoice {number} issued."
     download: "Invoice (PDF)"
     send: "Send"

@@ -509,6 +509,10 @@ invoice:
     credit_linked_text: "Voici l'avoir {number} de {seller}, d'un montant de {total} TTC, au lien ci-dessous."
   admin:
     issue: "Émettre la facture"
+    issue_unpaid: "Facturer avant paiement"
+    issue_unpaid_confirm: "Le paiement de cette commande n'est pas arrivé. Émettre quand même sa facture ? Elle portera la somme à régler et son échéance ; une facture émise ne se modifie pas."
+    unpaid_order: "le paiement de la commande {reference} n'est pas arrivé. « Facturer avant paiement » l'émet sans l'attendre."
+    cancelled_order: "la commande {reference} est annulée."
     issued: "Facture {number} émise."
     download: "Facture (PDF)"
     send: "Envoyer"

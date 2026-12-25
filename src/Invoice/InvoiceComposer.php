@@ -5,6 +5,7 @@ namespace Base\Marketplace\Invoice;
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Entity\Order\OrderItem;
+use Base\Marketplace\Entity\Order\Transaction;
 use Base\Marketplace\Entity\Store;
 use Base\Marketplace\Model\VatCustomerInterface;
 use Base\Marketplace\Pricing\ExportExemption;
@@ -180,7 +181,7 @@ final class InvoiceComposer
         $totalHt = array_sum(array_column($vat, 'base'));
         $totalVat = array_sum(array_column($vat, 'vat'));
         $total = $totalHt + $totalVat;
-        $paid = min($order->getTotalPaid(), $total);
+        $paid = min(self::received($order), $total);
 
         return ['lines' => $lines, 'totals' => [
             'lines' => array_sum(array_column($lines, 'total')),
@@ -316,6 +317,19 @@ final class InvoiceComposer
         }
 
         return $this->translator->trans($text, $parameters, null, $locale);
+    }
+
+    /**
+     * The money that came: the order's payments once it is paid, else those of them that are - an order waiting for
+     * its transfer has a payment of its whole amount, which is announced, not received.
+     */
+    private static function received(Order $order): int
+    {
+        if (null !== $order->getPaidAt()) {
+            return $order->getTotalPaid();
+        }
+
+        return array_sum($order->getTransactions()->filter(static fn (Transaction $t) => $t->isPaid())->map(static fn (Transaction $t) => (int) $t->getTotalAmount())->getValues());
     }
 
     /** The VAT rate of a line, in percent: the shop's for its product, else what the order's amounts say. */

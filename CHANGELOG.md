@@ -47,6 +47,11 @@
   before. The postcode and the city typed on a quote are read as such; a quote without an address no longer prints
   "-" as one. The invoice names the company of the quote (SIRET, VAT number) where the customer's account names none,
   and prints the address' complement, which it left out.
+- "Issue the invoice" and `marketplace.invoice.auto_issue` go by the money received (`Order::getPaidAt()`), no longer
+  by `Order::isPaid()`, true of any order placed: a transfer that never came had its invoice, saying it was paid. An
+  order still waiting for its money is invoiced by an action of its own, "Invoice before payment"
+  (`Controller\Admin\Order\IssueInvoiceBeforePayment`, which asks first): the invoice says all that is due, and is
+  marked paid when the money comes, with or without omnisense/omnibill.
 
 ## [4.0.1]
 

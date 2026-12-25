@@ -56,7 +56,8 @@ $creditNote = $invoices->credit($invoice, 'Colis retourné');   // A-2026-000003
     (`late_penalties`);
   - then the seller's own mentions (`mentions`).
 - **Its state** is issued, then sent (`send()`, or `markSent()`), paid, or cancelled by a credit
-  note. The invoice of an order already paid is born paid.
+  note. The invoice of an order already paid is born paid; one issued before the payment says all
+  that is due, and is marked paid when the money comes (`EventListener\InvoiceOnPaymentListener`).
 
 **An issued invoice does not change.** Any update of it is refused, on every persistence, except its state
 (`Invoice::MUTABLE`, `EntitySubscriber\IssuedInvoices`). A correction is a credit note (`credit()`), which cancels the whole invoice:
@@ -425,7 +426,7 @@ report, on the first real deposit, says it.
 # config/packages/marketplace.yaml
 marketplace:
     invoice:
-        auto_issue: false        # true: issued when the order is paid (OrderPaidEvent)
+        auto_issue: false        # true: issued when the order's money is there (OrderPaidEvent)
         prefix: F                # F-2026-000001
         credit_prefix: A         # A-2026-000001
         digits: 6
@@ -458,7 +459,9 @@ marketplace:
   - anyone holding its signed link can open it too (`Invoices::signedUrl()`, the link the e-mail
     carries).
 - **The back office:**
-  - the orders' screen has "Issue the invoice" for an order paid without one;
+  - the orders' screen has "Issue the invoice" for an order whose money came (`Order::getPaidAt()`) and
+    that has none, and "Invoice before payment", which asks first, for one still waiting for its
+    transfer: its invoice says what is to be paid and by when;
   - the invoices' screen (`InvoiceCrudController`) shows the PDF and lets staff send it, mark it
     paid, or cancel it with a credit note. Nothing is edited there.
 - **The command line:** `bin/console marketplace:invoice:issue <reference>...` issues those orders'

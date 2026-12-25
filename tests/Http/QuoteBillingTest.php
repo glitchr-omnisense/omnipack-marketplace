@@ -99,6 +99,7 @@ final class QuoteBillingTest extends MarketplaceKernelTestCase
         self::assertStringContainsString('12 rue des Tonneliers', $page);
 
         // The next quote of the same client: the address is offered again.
+        $order = $this->kept($order);
         $this->store = $order->getStore();
         $again = $this->accepted($this->sentQuote(new QuoteLine(null, 1, 9000, 1, 'Dépose')), $order->getCustomer());
         self::assertSame('67000', $this->fields((string) $this->open('/panier/'.$again->getId().'/commander')->getContent())['zip']);
