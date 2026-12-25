@@ -29,8 +29,16 @@ trait BackOfficeFormTrait
         $admin = $this->user('creator');
         $admin->setRoles(['ROLE_SUPERADMIN']);
         $this->entityManager->flush();
+        $this->signIn($admin);
+    }
+
+    /** Any member, by a session as after a real sign-in. */
+    private function signIn(\Base\Entity\User $user): void
+    {
+        $_SERVER['REMOTE_ADDR'] ??= '127.0.0.1';
+        $_SERVER['HTTP_USER_AGENT'] ??= 'phpunit';
         $session = self::getContainer()->get('session.factory')->createSession();
-        $session->set('_security_main', serialize(new UsernamePasswordToken($admin, 'main', $admin->getRoles())));
+        $session->set('_security_main', serialize(new UsernamePasswordToken($user, 'main', $user->getRoles())));
         $session->save();
         $this->cookies = [$session->getName() => $session->getId()];
     }

@@ -18,6 +18,11 @@
   (`20261020 + $attempt`, five different references within a second). An attempt that crossed a second left an
   order drawn in the next one, whose reference the next attempt, seeded alike, set again by reflection: its flush
   failed on the unique column, now and then.
+- `MarketplaceVoter`: the owner of a store was refused (403) the edition of its quotes, listed in front of them. A
+  record's store is now known for a quote (its own, its first product's, else `marketplace.quotes.store`: where its
+  order is made), an order and what hangs on it (invoices, payments, shipments, pickups, subscriptions, lines) and a
+  product's options. A discount or a fee without a scope, a quote no store is known of, hold in every store: who owns
+  them all may change them - on a site with one shop, its owner, locked out of them once saved.
 
 ## [4.0.1]
 

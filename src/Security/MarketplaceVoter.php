@@ -2,8 +2,20 @@
 
 namespace Base\Marketplace\Security;
 
+use Base\Marketplace\Entity\Invoice;
+use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Entity\Order\OrderItem;
+use Base\Marketplace\Entity\Order\Pickup;
+use Base\Marketplace\Entity\Order\Shipment;
+use Base\Marketplace\Entity\Order\Subscription;
+use Base\Marketplace\Entity\Order\SupplyJob;
+use Base\Marketplace\Entity\Order\Transaction;
 use Base\Marketplace\Entity\Product;
+use Base\Marketplace\Entity\Product\OptionGroup;
 use Base\Marketplace\Entity\Product\Taxon;
+use Base\Marketplace\Entity\Quote;
+use Base\Marketplace\Entity\Sales\Discount;
+use Base\Marketplace\Entity\Sales\Fee;
 use Base\Marketplace\Entity\Store;
 use Base\Database\UnitOfWorks;
 use Base\Contract\UnitOfWork;
@@ -24,9 +36,13 @@ use Symfony\Contracts\Service\ResetInterface;
  * - MARKETPLACE_PRICING (change VAT, taxes, prices, discounts, a store's VAT
  *   regime): the creators, and the shops' owners - their business, their
  *   prices, and theirs only: asked about a record, an owner is granted it
- *   when it belongs to one of their stores (a product, a store, a tax, fee
- *   or discount scoped to it). What every shop shares - a region's VAT, the
- *   exchange rates - stays the creators'.
+ *   when it belongs to one of their stores (a product and its options, a
+ *   store, a quote, an order and what hangs on it - its invoices, payments,
+ *   shipments -, a tax, fee or discount scoped to it). A fee or a discount
+ *   without a scope, a quote no store is known of, hold in every store: its
+ *   owner is who owns them all - the one shop of a site that has one. What
+ *   every shop shares - a region's VAT, the exchange rates - stays the
+ *   creators'.
  *
  * Nobody else, whatever other back-office rights they hold. The marketplace's
  * CRUDs carry MARKETPLACE_VIEW as their entity permission (MarketplaceAdminTrait);
@@ -46,6 +62,7 @@ final class MarketplaceVoter extends Voter implements ResetInterface
         private readonly AccessDecisionManagerInterface $accessDecisionManager,
         private readonly UnitOfWork $unitOfWork,
         #[Autowire('%marketplace.admin_role%')] private readonly string $creators = 'ROLE_SUPERADMIN',
+        #[Autowire('%marketplace.quotes.store%')] private readonly ?string $quotesStore = null,
     ) {
     }
 
@@ -77,23 +94,39 @@ final class MarketplaceVoter extends Voter implements ResetInterface
 
         // A record: its own stores' owners only.
         if (self::PRICING === $attribute && \is_object($subject)) {
-            foreach ($this->storesOf($subject) as $store) {
+            $stores = $this->storesOf($subject);
+            foreach ($stores as $store) {
                 if ($store->getOwners()->exists(fn ($key, $owner) => $owner->getId() === $id)) {
                     return true;
                 }
             }
 
-            return false;
+            return !$stores && $this->isEveryStores($subject) && $this->ownsEveryStore($id);
         }
 
         return $this->owners[$id] ??= 0 < UnitOfWorks::repositories($this->unitOfWork)->of(Store::class)->count(['owners.id' => $id]);
     }
 
+    /** No store named, so it holds in all of them: a discount or a fee without a scope, a quote whose store nobody chose. */
+    private function isEveryStores(object $subject): bool
+    {
+        return $subject instanceof Quote || (($subject instanceof Discount || $subject instanceof Fee) && 0 === \count($subject->getScopes()));
+    }
+
+    private function ownsEveryStore(mixed $id): bool
+    {
+        $stores = UnitOfWorks::repositories($this->unitOfWork)->of(Store::class);
+        $owned = $stores->count(['owners.id' => $id]);
+
+        return 0 < $owned && $owned === $stores->count([]);
+    }
+
     /**
-     * The stores a record belongs to: a store itself, a product's, and for a
-     * tax, a fee or a discount those its scopes name (a store, a product's,
-     * a taxon's). None - a region's VAT, an exchange rate - means every
-     * shop's.
+     * The stores a record belongs to: a store itself, a product's, a
+     * quote's, an order's - its invoices, payments and shipments with it -,
+     * and for a tax, a fee or a discount those its scopes name (a store, a
+     * product's, a taxon's). None - a region's VAT, an exchange rate - means
+     * every shop's.
      *
      * @return Store[]
      */
@@ -104,6 +137,21 @@ final class MarketplaceVoter extends Voter implements ResetInterface
         }
         if ($subject instanceof Product || $subject instanceof Taxon) {
             return array_filter([$subject->getStore()]);
+        }
+        if ($subject instanceof OptionGroup) {
+            return array_filter([$subject->getProduct()?->getStore()]);
+        }
+        if ($subject instanceof Quote) {
+            return array_filter([$this->storeOfQuote($subject)]);
+        }
+        $order = match (true) {
+            $subject instanceof Order => $subject,
+            $subject instanceof Invoice, $subject instanceof OrderItem, $subject instanceof Pickup, $subject instanceof Shipment,
+            $subject instanceof Subscription, $subject instanceof SupplyJob, $subject instanceof Transaction => $subject->getOrder(),
+            default => null,
+        };
+        if ($order) {
+            return array_filter([$order->getStore()]);
         }
         if (!method_exists($subject, 'getScopes')) {
             return [];
@@ -128,5 +176,20 @@ final class MarketplaceVoter extends Voter implements ResetInterface
         }
 
         return $stores;
+    }
+
+    /** The store its order will be made in (Service\QuoteToOrder::storeOf()): its own, its first product's, else marketplace.quotes.store. */
+    private function storeOfQuote(Quote $quote): ?Store
+    {
+        if ($quote->getStore()) {
+            return $quote->getStore();
+        }
+        foreach ($quote->getLines() as $line) {
+            if ($store = $line->getProduct()?->getStore()) {
+                return $store;
+            }
+        }
+
+        return $this->quotesStore ? UnitOfWorks::repositories($this->unitOfWork)->of(Store::class)->findOneBy(['slug' => $this->quotesStore]) : null;
     }
 }
