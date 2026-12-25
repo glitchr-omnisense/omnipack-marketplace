@@ -8,6 +8,7 @@ use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Invoice\FacturX;
 use Base\Marketplace\Invoice\InvoiceComposer;
 use Base\Marketplace\Invoice\InvoiceNumbering;
+use Base\Marketplace\Invoice\SellerIdentity;
 use Base\Marketplace\Model\InvoiceSource;
 use Base\Marketplace\Invoice\Transmission\InvoiceTransmission;
 use Base\Marketplace\Repository\InvoiceRepository;
@@ -78,20 +79,21 @@ class Invoices
      * its payment (a cart is not invoiced). An order whose invoice was
      * cancelled by a credit note may be invoiced again.
      *
-     * @throws \LogicException for a cart, or an order that has its invoice
+     * @throws \LogicException for a cart, an order that has its invoice, or a seller whose identity is incomplete
      */
     public function issue(Order $order, ?\DateTimeImmutable $at = null): Invoice
     {
         if (!$order->isPaid()) {
-            throw new \LogicException(sprintf('The order %s is a cart: it is not invoiced.', $order->getReference()));
+            throw new \LogicException($this->trans('cart_order', ['{reference}' => (string) $order->getReference()]));
         }
         if ($existing = $this->of($order)) {
-            throw new \LogicException(sprintf('The order %s has its invoice: %s.', $order->getReference(), $existing->getNumber()));
+            throw new \LogicException($this->trans('invoiced_order', ['{reference}' => (string) $order->getReference(), '{number}' => (string) $existing->getNumber()]));
         }
         $at ??= new \DateTimeImmutable();
         $seller = $this->composer->seller($order);
         $buyer = $this->buyer($order);
         ['lines' => $lines, 'totals' => $totals] = $this->composer->amounts($order);
+        $this->identified($seller, $totals);
         $soldAt = null !== $order->getPaidAt() ? \DateTimeImmutable::createFromInterface($order->getPaidAt()) : null;
         $dueAt = $totals['due'] > 0 ? $at->modify(sprintf('+%d days', $this->paymentDays)) : $at;
         $mentions = $this->composer->mentions($order, $buyer, $totals, $at, $dueAt);
@@ -108,6 +110,34 @@ class Invoices
 
             return $invoice;
         });
+    }
+
+    /**
+     * An invoice is frozen the day it is issued: not with a blank where its seller should be.
+     *
+     * @param array<string, mixed> $seller
+     * @param array<string, mixed> $totals
+     *
+     * @throws \LogicException what is to be supplied, and where
+     */
+    private function identified(array $seller, array $totals): void
+    {
+        $missing = [];
+        foreach (SellerIdentity::missing($seller, $totals) as $field => $value) {
+            $label = $this->trans('seller.'.(\in_array($field, ['name', 'street', 'postcode', 'city', 'vat_number', 'siren', 'siret'], true) ? $field : 'other'), ['{field}' => $field]);
+            $missing[] = '' === $value ? $label : sprintf('%s (%s)', $label, $value);
+        }
+        if ($missing) {
+            throw new \LogicException($this->trans('seller_missing', ['{fields}' => implode(', ', $missing)]));
+        }
+    }
+
+    /** @param array<string, string> $parameters */
+    private function trans(string $key, array $parameters): string
+    {
+        $key = '@marketplace.invoice.admin.'.$key;
+
+        return $this->translator?->trans($key, $parameters) ?? $key.' '.implode(' ', $parameters);
     }
 
     /**
@@ -167,7 +197,7 @@ class Invoices
      *
      * @param (\Closure(Invoice): void)|null $issued
      *
-     * @throws \LogicException an invoice that comes to nothing
+     * @throws \LogicException an invoice that comes to nothing, or a seller whose identity is incomplete
      */
     public function issueFor(InvoiceSource $source, ?\DateTimeImmutable $at = null, ?\Closure $issued = null): Invoice
     {
@@ -176,6 +206,7 @@ class Invoices
         if ([] === $invoice['lines'] || ($invoice['totals']['total'] ?? 0) <= 0) {
             throw new \LogicException('Nothing to invoice: the invoice has no line, or comes to nothing.');
         }
+        $this->identified($invoice['seller'], $invoice['totals']);
 
         return $this->numbering->issue($this->prefix, $at, function (int $sequence, string $number, int $year) use ($source, $invoice, $at, $issued) {
             $document = new Invoice(
@@ -240,8 +271,12 @@ class Invoices
      */
     public function reissue(Invoice $invoice, ?string $reason = null, ?\DateTimeImmutable $at = null): array
     {
-        $creditNote = $this->credit($invoice, $reason, $at);
         $order = $invoice->getOrder();
+        // Before the credit note: refused after it, the order would be left without an invoice.
+        if (null !== $order) {
+            $this->identified($this->composer->seller($order), $this->composer->amounts($order)['totals']);
+        }
+        $creditNote = $this->credit($invoice, $reason, $at);
 
         return ['credit_note' => $creditNote, 'invoice' => null !== $order ? $this->issue($order, $at) : null];
     }

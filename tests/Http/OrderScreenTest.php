@@ -2,6 +2,7 @@
 
 namespace Tests\Base\Marketplace\Http;
 
+use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Entity\Order\Address\BillingAddress;
 use Base\Marketplace\Entity\Order\Method\ShippingMethod;
@@ -162,6 +163,36 @@ final class OrderScreenTest extends MarketplaceKernelTestCase
         self::assertStringContainsString('Enseigne lumineuse 1 200,50 € 1 1 200,50 €', $page);
         self::assertStringContainsString('Pose sur place 350,00 € 2 700,00 €', $page);
         self::assertStringContainsString('1 900,50 €', $page, 'its total');
+    }
+
+    /** A blank left where the seller's VAT number goes is not frozen on an invoice: said, and no number taken. */
+    public function testAnInvoiceIsNotIssuedWithTheSellersVatNumberStillToSupply(): void
+    {
+        $this->signInToTheBackOffice('fr');
+        $first = $this->paidOrder($this->user('buyer'), [[$this->goods(), 1]]);
+        $issued = self::getContainer()->get(Invoices::class)->issue($first);
+        $order = $this->paidOrder($this->user('buyer'), [[$this->goods(), 1]]);
+        $this->store()->setVatNumber('[N° TVA à fournir]');
+        $this->entityManager->flush();
+
+        self::assertNotNull($this->press($order, 'invoice'));
+        $page = $this->text($this->open('/admin/orders'));
+        self::assertStringContainsString('le numéro de TVA ([N° TVA à fournir])', $page, 'what is missing');
+        self::assertNull(self::getContainer()->get(Invoices::class)->of($this->kept($order)));
+
+        // Neither is the first one cancelled for a new one that could not be issued.
+        $invoices = self::getContainer()->get(Invoices::class);
+        try {
+            $invoices->reissue($this->entityManager->find(Invoice::class, $issued->getId()));
+            self::fail('refused');
+        } catch (\LogicException) {
+        }
+        self::assertNotNull($invoices->of($this->kept($first)), 'its invoice still stands');
+
+        $order = $this->kept($order);
+        $order->getStore()->setVatNumber('FR40123456789');
+        $this->entityManager->flush();
+        self::assertSame($issued->getSequence() + 1, $invoices->issue($order)->getSequence(), 'the next number: none was lost');
     }
 
     /** The screens of a French back office are in French. */

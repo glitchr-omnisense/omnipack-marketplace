@@ -33,6 +33,11 @@ $creditNote = $invoices->credit($invoice, 'Colis retourné');   // A-2026-000003
 - **Its seller and buyer** are copied onto it the day it is issued, and kept as they were then:
   - the seller is `marketplace.invoice.seller` (name, legal form, capital, address, SIREN, SIRET, RCS,
     VAT number), with the store's own VAT number taking precedence;
+  - an invoice is refused (`\LogicException`, said in the back office and in the log of `auto_issue`)
+    while the seller lacks a name, an address, or a VAT number where VAT is charged, reversed or
+    exempt for an export; while its number is not one; and while any field is a blank left for later
+    (`[VAT number to supply]`, `à compléter`). No number is taken, and `reissue()` is refused before
+    its credit note;
   - the buyer is the customer: their company name or name, the billing address, their SIREN and
     SIRET when their User has them (`getSiren()`, `getSiret()`), and their VAT number
     (`VatCustomerInterface`). The delivery address is copied too when it differs from the billing one.

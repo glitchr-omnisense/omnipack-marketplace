@@ -93,6 +93,12 @@
   first one is the product's in the shop). No screen offered them. The shop's pages print the address the site's image
   service gives a stored picture; they printed its path on the server, which no browser could open. A product's page
   names its availability in words.
+- An invoice is no longer issued with a seller visibly missing, frozen on it for good: no name or address, no VAT
+  number where one is required, a value that is not a VAT number, or a blank left for later (`[VAT number to supply]`).
+  `Invoices::issue()`, `issueFor()` and `reissue()` - before its credit note - refuse it and say what to supply and
+  where; no number is taken. A seller under the franchise needs no VAT number. **To check before updating**: a site
+  whose `marketplace.invoice.seller` has no address, or whose stores charge VAT without a number, issues no invoice
+  until they are supplied.
 
 ## [4.0.1]
 
