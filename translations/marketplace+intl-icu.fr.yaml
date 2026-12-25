@@ -252,6 +252,8 @@ quote:
   declined: "Cotation {reference} déclinée."
   expired: "Cette cotation n'est plus valable : demandez-nous-en une nouvelle."
   login: "<a href=\"{login}\">Connectez-vous</a> avec l'adresse de la demande pour l'accepter."
+  unconfirmed: "Ce devis a été fait pour {email} : <a href=\"{verify}\">confirmez cette adresse</a>, celle de votre compte, pour l'accepter."
+  not_yours: "Ce devis a été fait pour une autre adresse que celle de votre compte."
   state:
     requested: "Demandée"
     draft: "En préparation"

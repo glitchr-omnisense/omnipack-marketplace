@@ -223,6 +223,8 @@ quote:
   declined: "お見積もり {reference} を辞退しました。"
   expired: "このお見積もりは有効期限が切れています。改めてご依頼ください。"
   login: "承諾するには、ご依頼時のメールアドレスで<a href=\"{login}\">ログイン</a>してください。"
+  unconfirmed: "このお見積もりは {email} 宛てです。承諾するには、アカウントの<a href=\"{verify}\">メールアドレスをご確認ください</a>。"
+  not_yours: "このお見積もりは、お客様のアカウントとは別のメールアドレス宛てです。"
   state:
     requested: "依頼済み"
     draft: "作成中"

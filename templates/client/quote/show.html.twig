@@ -55,7 +55,9 @@
     {% endif %}
 
     {% if quote.acceptable or awaiting_payment %}
-        {% if is_granted('ROLE_USER') %}
+        {% if not_mine ?? null %}
+            <p class="marketplace-note">{{ ('@marketplace.quote.' ~ not_mine)|trans({'{verify}': path('security_verifyEmail'), '{email}': quote.email|e})|raw }}</p>
+        {% elseif is_granted('ROLE_USER') %}
         <div class="marketplace-quote-actions">
             <form method="post" action="{{ path('marketplace_quote_accept', {token: quote.token}) }}">
                 <input type="hidden" name="_token" value="{{ csrf_token('marketplace_quote_' ~ quote.id) }}">

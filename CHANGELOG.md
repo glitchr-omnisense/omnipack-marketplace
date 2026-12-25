@@ -35,6 +35,11 @@
   shop went into it. `Cart::update()`, `Cart::remove()` and `Pricing::applyCoupon()` refuse it (`cart.error.quoted`),
   `Cart::of()` no longer finds it (a cart of its own is opened beside it), and its page shows neither quantity,
   removal nor code. A line whose product is in no store no longer links to a page that does not exist.
+- A quote sent to an e-mail address belongs to the account that has confirmed this address
+  (`Base\Entity\User::isVerified()`): an account opened with somebody else's address, never confirmed, listed,
+  accepted and declined their quotes (`QuoteRepositoryTrait::findForClient()`, `Client\QuoteController`). The private
+  link of the e-mail opens the quote as before; signed in with the address not confirmed yet, or with another one,
+  its page says so in place of buttons that would be refused. A client set on the quote is unchanged.
 
 ## [4.0.1]
 

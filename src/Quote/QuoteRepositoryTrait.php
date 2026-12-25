@@ -48,15 +48,20 @@ trait QuoteRepositoryTrait
         });
     }
 
-    /** @return list<AbstractQuote> the client's, or those sent to their e-mail */
+    /**
+     * The client's, and those sent to their e-mail - once the account has
+     * confirmed it: anybody may open one with somebody else's address.
+     *
+     * @return list<AbstractQuote>
+     */
     public function findForClient(User $user): array
     {
-        return $this->findBy([
-            Group::of(Parser::SEPARATOR_OR,
-                Criterion::of('client', Key::of($user)),
-                Criterion::of('email', (string) $user->getEmail()),
-            ),
-        ], ['createdAt' => 'DESC']);
+        $theirs = [Criterion::of('client', Key::of($user))];
+        if ($user->isVerified() && '' !== (string) $user->getEmail()) {
+            $theirs[] = Criterion::of('email', (string) $user->getEmail());
+        }
+
+        return $this->findBy([Group::of(Parser::SEPARATOR_OR, ...$theirs)], ['createdAt' => 'DESC']);
     }
 
     /** @return array<string, list<AbstractQuote>> the quotes by status, in the pipeline's order */

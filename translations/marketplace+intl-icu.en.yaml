@@ -235,6 +235,8 @@ quote:
   declined: "Quotation {reference} declined."
   expired: "This quotation is no longer valid: ask us for a new one."
   login: "<a href=\"{login}\">Sign in</a> with the address of the request to accept it."
+  unconfirmed: "This quotation was made for {email}: <a href=\"{verify}\">confirm this address</a>, your account's, to accept it."
+  not_yours: "This quotation was made for another address than your account's."
   state:
     requested: "Requested"
     draft: "Being written"

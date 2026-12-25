@@ -180,6 +180,8 @@ class QuoteController extends AbstractController
             // Accepting it is signing it (omnisense/omnisign), and where its latest signature stands.
             'signing' => $this->signing(),
             'signature' => $this->signatures?->latest($quote),
+            // Signed in, and not whom it was made for: why, in place of buttons that would be refused.
+            'not_mine' => $this->getUser() && !$this->isMine($quote) ? ($this->isUnconfirmed($quote) ? 'unconfirmed' : 'not_yours') : null,
         ]);
     }
 
@@ -188,7 +190,9 @@ class QuoteController extends AbstractController
     public function Accept(Request $request, string $token, QuoteToOrder $quoteToOrder): Response
     {
         $quote = $this->find($token);
-        $this->assertMine($request, $quote);
+        if ($refused = $this->unlessMine($request, $quote)) {
+            return $refused;
+        }
 
         // Signed in the page first: accepted once the provider says the signature is completed (Signed()).
         if ($this->signing() && $quote->isAcceptable()) {
@@ -269,7 +273,9 @@ class QuoteController extends AbstractController
     public function Decline(Request $request, string $token): Response
     {
         $quote = $this->find($token);
-        $this->assertMine($request, $quote);
+        if ($refused = $this->unlessMine($request, $quote)) {
+            return $refused;
+        }
         if ($quote->getStatus()->isOpenToClient()) {
             $quote->setStatus(QuoteStatus::DECLINED);
             $this->unitOfWork->flush();
@@ -301,21 +307,47 @@ class QuoteController extends AbstractController
         return $quote;
     }
 
-    private function assertMine(Request $request, Quote $quote): void
+    /** Null for its client; back to the quote for an account that has still to confirm its address; refused for anybody else. */
+    private function unlessMine(Request $request, Quote $quote): ?Response
     {
         if (!$this->isCsrfTokenValid('marketplace_quote_'.$quote->getId(), (string) $request->request->get('_token'))) {
             throw $this->createAccessDeniedException('Invalid token.');
         }
-        if (!$this->isMine($quote)) {
-            throw $this->createAccessDeniedException('This quote was made for someone else.');
+        if ($this->isMine($quote)) {
+            return null;
         }
+        if ($this->isUnconfirmed($quote)) {
+            // The page says it, with the way to do it.
+            return $this->redirectToRoute('marketplace_quote', ['token' => $quote->getToken()]);
+        }
+        throw $this->createAccessDeniedException('This quote was made for someone else.');
     }
 
+    /**
+     * Its client's - or, made for an address before its reader had an account, the account's that confirmed this
+     * address: anybody may sign up with somebody else's.
+     */
     private function isMine(Quote $quote): bool
     {
         $user = $this->getUser();
+        if ($quote->getClient()) {
+            return $quote->getClient()->getId() === $user?->getId();
+        }
 
-        return $quote->getClient() ? $quote->getClient()->getId() === $user?->getId() : 0 === strcasecmp($quote->getEmail(), (string) $user?->getEmail());
+        return $this->hasItsAddress($quote) && $user->isVerified();
+    }
+
+    /** Made for this account's address, which it has not confirmed yet. */
+    private function isUnconfirmed(Quote $quote): bool
+    {
+        return !$quote->getClient() && $this->hasItsAddress($quote) && !$this->getUser()->isVerified();
+    }
+
+    private function hasItsAddress(Quote $quote): bool
+    {
+        $user = $this->getUser();
+
+        return $user instanceof User && '' !== (string) $user->getEmail() && 0 === strcasecmp($quote->getEmail(), (string) $user->getEmail());
     }
 
     /** Whether accepting a quote is signing it: omnisense/omnisign, and marketplace.quotes.signature. */
