@@ -1,0 +1,8 @@
+{# An address of an order, on its lines; the country alone (a quote that names none) is no address. #}
+{%- set address = field.value -%}
+{%- if address is null or not (address.streetAddress or address.city) -%}
+    <span class="badge-muted">—</span>
+{%- else -%}
+    {%- set affix = address.affix -%}
+    {{- [address.name, address.streetAddress, affix, [address.zipCode, address.city]|filter(v => v)|join(' '), address.country ? address.country|country_name(app.request.locale), address.phone]|filter(v => v)|map(v => v|e)|join('<br>')|raw -}}
+{%- endif -%}

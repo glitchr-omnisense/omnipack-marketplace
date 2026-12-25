@@ -1,0 +1,6 @@
+{# An order's invoices and credit notes: each a link to its document, and where it stands. Variables: field.formattedValue ([{invoice, state}, ...]). #}
+{%- for item in field.formattedValue|default([]) -%}
+    <a href="{{ path('marketplace_invoice', {number: item.invoice.number}) }}" target="_blank" data-turbo="false" data-transparent="false"><i class="fa-solid fa-file-pdf"></i> {{ (item.invoice.isCreditNote() ? '@marketplace.invoice.credit_note' : '@marketplace.invoice.invoice')|trans }} {{ item.invoice.number }}</a> · {{ item.state }}{{ not loop.last ? '<br>' }}
+{%- else -%}
+    <span class="badge-muted">—</span>
+{%- endfor -%}

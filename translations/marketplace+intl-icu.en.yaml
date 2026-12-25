@@ -518,6 +518,11 @@ invoice:
     reissued: "Credit note {credit} issued for {invoice}, new invoice {new}: to send."
     lifecycle: "On the platform"
     invoices: "Invoices"
+    state:
+      issued: "Issued"
+      sent: "Sent"
+      paid: "Paid"
+      cancelled: "Cancelled"
     # What a person answers about what the platform cannot settle (an answer lost after it left).
     status_unknown: "outcome unknown: check on the platform"
     status_taken: "Received by the platform"
@@ -580,6 +585,22 @@ admin:
     from_help: "Left empty: the lowest of the variants."
     amount: "Amount"
     refund_fee: "Refund fee"
+    total: "Total"
+  order:
+    payment: "Payment"
+    paid: "Paid"
+    awaited: "Awaiting payment"
+    not_placed: "Not ordered yet"
+    never_paid: "never paid"
+    lines: "Items"
+    carts: "Carts"
+    updated_at: "Last change {date, date, medium}, {date, time, short}"
+  shipping:
+    carrier: "Carrier: {carrier} · {count, plural, =0 {no setting filled in} one {# setting filled in} other {# settings filled in}} (omnibus.{slug})"
+    no_carrier: "No carrier: the tracking number is typed by hand, or the client collects the order."
+  payment:
+    installed: "Paid through \"{gateway}\", installed · {count, plural, =0 {no setting filled in} one {# setting filled in} other {# settings filled in}} (marketplace.gateways.{slug})"
+    missing: "Paid through \"{gateway}\", not installed: this payment method is not offered to the clients."
   field:
     actions: "Effects"
     availability: "Availability"
@@ -611,6 +632,7 @@ admin:
     icon: "Icon"
     image: "Image"
     individual_use: "Individual use (not combinable)"
+    images: "Pictures"
     issued_at: "Issued"
     items: "Items"
     label: "Label"

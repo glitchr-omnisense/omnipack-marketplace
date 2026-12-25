@@ -5,6 +5,15 @@ marketplace:
   product:
     _singular: "produit"
     _plural: "produits"
+    option_group:
+      _singular: "groupe d'options"
+      _plural: "groupes d'options"
+    option:
+      _singular: "option"
+      _plural: "options"
+    image:
+      _singular: "image"
+      _plural: "images"
     feature:
       _singular: "caractéristique"
       _plural: "caractéristiques"
@@ -28,6 +37,9 @@ marketplace:
   quote:
     _singular: "cotation"
     _plural: "cotations"
+    quote_line:
+      _singular: "ligne"
+      _plural: "lignes"
   # Base\Marketplace\Entity\Invoice: the invoices and credit notes (Service\Invoices, /admin/invoices).
   invoice:
     _singular: "facture"
@@ -35,6 +47,9 @@ marketplace:
   order:
     _singular: "commande"
     _plural: "commandes"
+    order_item:
+      _singular: "article"
+      _plural: "articles"
     shipment:
       _singular: "expédition"
       _plural: "expéditions"

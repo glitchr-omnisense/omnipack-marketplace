@@ -5,6 +5,15 @@ marketplace:
   product:
     _singular: "商品"
     _plural: "商品"
+    option_group:
+      _singular: "オプショングループ"
+      _plural: "オプショングループ"
+    option:
+      _singular: "オプション"
+      _plural: "オプション"
+    image:
+      _singular: "画像"
+      _plural: "画像"
     attribute_set:
       _singular: "属性セット"
       _plural: "属性セット"
@@ -14,9 +23,15 @@ marketplace:
   quote:
     _singular: "お見積もり"
     _plural: "お見積もり"
+    quote_line:
+      _singular: "明細"
+      _plural: "明細"
   order:
     _singular: "注文"
     _plural: "注文"
+    order_item:
+      _singular: "商品"
+      _plural: "商品"
     method:
       paymentMethod:
         _singular: "支払い方法"

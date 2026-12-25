@@ -9,12 +9,16 @@ use Base\Admin\Filter\Filters;
 use Base\Field\AssociationField;
 use Base\Field\DateTimeField;
 use Base\Field\IdField;
+use Base\Field\SelectField;
 use Base\Field\TextField;
+use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Form\PriceType;
 use Base\Marketplace\Service\Invoices;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Base\Admin\Filter\Filter;
 use Base\Database\Repository\Finder\Criterion;
 use Base\Database\Repository\Finder\Parser;
@@ -27,11 +31,31 @@ use Base\Marketplace\Enum\OrderState;
 class OrderCrudController extends AbstractMarketplaceCrudController
 {
     private Invoices $invoices;
+    private ?TranslatorInterface $translator = null;
 
     #[Required]
-    public function setInvoiceServices(Invoices $invoices): void
+    public function setInvoiceServices(Invoices $invoices, ?TranslatorInterface $translator = null): void
     {
         $this->invoices = $invoices;
+        $this->translator = $translator;
+    }
+
+    private function trans(string $key, array $parameters = []): string
+    {
+        return $this->translator?->trans($key, $parameters) ?? $key;
+    }
+
+    /** @return array<string, string> label => state, as the shop's pages name them */
+    private static function states(): array
+    {
+        $states = [];
+        foreach (array_filter((new \ReflectionClass(OrderState::class))->getConstants(), 'is_string') as $state) {
+            if (str_starts_with($state, 'ORDER_')) {
+                $states['@marketplace.state.'.strtolower($state)] = $state;
+            }
+        }
+
+        return $states;
     }
 
     public static function getEntityFqcn(): string
@@ -82,7 +106,7 @@ class OrderCrudController extends AbstractMarketplaceCrudController
 
     public function configureRecordNote(object $entity): ?string
     {
-        return $entity->getUpdatedAt() ? 'Last change: '.$entity->getUpdatedAt()->format('Y-m-d H:i').' UTC' : null;
+        return $entity->getUpdatedAt() ? $this->trans('@marketplace.admin.order.updated_at', ['date' => $entity->getUpdatedAt()]) : null;
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -94,7 +118,7 @@ class OrderCrudController extends AbstractMarketplaceCrudController
         $isCart = static fn (mixed $value): bool => '1' === $value || 'true' === $value || true === $value;
 
         return $filters
-            ->add(Filter::new('cart', 'Cart')->asBoolean()
+            ->add(Filter::new('cart', '@marketplace.admin.order.carts')->asBoolean()
                 ->matchWith(static fn (mixed $value) => $isCart($value)
                     ? Criterion::of('state', OrderState::CART.'%', Parser::OPTION_PARTIAL)
                     : Criterion::of('state', OrderState::CART.'%', Parser::OPTION_NOT_EQUAL, Parser::OPTION_PARTIAL)))
@@ -107,19 +131,30 @@ class OrderCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('reference', '@marketplace.admin.field.reference')->setColumns(4)->setDisabled();
         yield AssociationField::new('store', '@marketplace.admin.field.store')->setColumns(4)->setDisabled();
         yield AssociationField::new('customer', '@marketplace.admin.field.customer')->setColumns(4)->setDisabled();
-        yield TextField::new('state', '@marketplace.admin.field.state')->setColumns(3)->hideOnForm();
-        yield AssociationField::new('paymentMethod', '@marketplace.admin.field.payment_method')->setColumns(3)->setDisabled();
+        yield SelectField::new('state', '@marketplace.admin.field.state')->setChoices(self::states())->setColumns(3)->hideOnForm();
+        yield PriceType::field('netPrice', '@marketplace.admin.price.total')->setSortable(false)->onlyOnIndex();
+        // Placed is not paid: whether the money came, and how much is awaited.
+        yield TextField::new('payment', '@marketplace.admin.order.payment')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/payment.html.twig');
         yield DateTimeField::new('createdAt', '@marketplace.admin.field.created_at')->setColumns(3)->setDisabled();
-        yield DateTimeField::new('paidAt', '@marketplace.admin.field.paid_at')->setColumns(3)->setDisabled();
-        yield AssociationField::new('region', '@marketplace.admin.field.region')->setColumns(3)->hideOnIndex();
-        yield AssociationField::new('shippingMethod', '@marketplace.admin.field.shipping_method')->setRequired(false)->setColumns(3)->hideOnIndex();
-        yield AssociationField::new('transactions', '@marketplace.admin.field.transactions')->renderAsCount()->hideOnIndex();
-        yield AssociationField::new('shipments', '@marketplace.admin.field.shipments')->renderAsCount()->hideOnIndex();
+        yield AssociationField::new('paymentMethod', '@marketplace.admin.field.payment_method')->setColumns(3)->setDisabled()->onlyOnIndex();
+        yield DateTimeField::new('paidAt', '@marketplace.admin.field.paid_at')->setColumns(3)->setDisabled()->hideOnDetail();
+        yield TextField::new('quoteReference', '@marketplace.quote.pdf.title')->onlyOnDetail();
+        yield TextField::new('items', '@marketplace.admin.order.lines')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/order_lines.html.twig');
         // The buyers' files for its lines (the artwork of a printed item): downloads.
-        yield TextField::new('attachments', '@marketplace.attachment.line')->hideOnIndex()->hideOnForm()
+        yield TextField::new('attachments', '@marketplace.attachment.line')->onlyOnDetail()
             ->setTemplatePath('@Marketplace/admin/field/attachments.html.twig');
-        // Its invoices, each where it stands - on its gateway too (omnisense/omnibill): "F-2026-000041 · sent · Déposée (afnor)".
-        yield TextField::new('invoices', '@marketplace.invoice.admin.invoices')->hideOnIndex()->hideOnForm()
-            ->formatValue(fn ($value, Order $order) => implode("\n", array_map(fn ($invoice) => implode(' · ', array_filter([$invoice->getNumber(), $invoice->getState(), $this->invoices->lifecycle($invoice), $this->invoices->guidance($invoice)])), $this->invoices->repository()->ofOrder($order))) ?: '—');
+        yield TextField::new('billingAddress', '@marketplace.billing.address')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/address.html.twig');
+        yield TextField::new('shippingAddress', '@marketplace.shipping.address')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/address.html.twig');
+        yield AssociationField::new('shippingMethod', '@marketplace.admin.field.shipping_method')->setRequired(false)->setColumns(3)->hideOnIndex();
+        yield AssociationField::new('shipments', '@marketplace.admin.field.shipments')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/shipments.html.twig');
+        yield AssociationField::new('region', '@marketplace.admin.field.region')->setColumns(3)->hideOnIndex();
+        // Its invoices, each a link to its document and where it stands - on its gateway too (omnisense/omnibill):
+        // "Facture F-2026-000041 · Envoyée · Déposée (afnor)".
+        yield TextField::new('invoices', '@marketplace.invoice.admin.invoices')->onlyOnDetail()
+            ->setTemplatePath('@Marketplace/admin/field/invoices.html.twig')
+            ->formatValue(fn ($value, Order $order) => array_map(fn (Invoice $invoice) => [
+                'invoice' => $invoice,
+                'state' => implode(' · ', array_filter([$this->trans('@marketplace.invoice.admin.state.'.$invoice->getState()), $this->invoices->lifecycle($invoice), $this->invoices->guidance($invoice)])),
+            ], $this->invoices->repository()->ofOrder($order)));
     }
 }

@@ -32,7 +32,7 @@ final class ShippingMethodFormWithoutScriptTest extends MarketplaceKernelTestCas
      */
     private function typed(string $slug, array $typed = []): array
     {
-        return $typed + ['label' => 'Colis suivi', 'slug' => $slug, 'typeRate' => 'RATE_FLAT', 'unitPrice' => '6,90', 'deliveryTime' => '2', 'shippingDelay' => '1'];
+        return $typed + ['label' => 'Colis suivi', 'slug' => $slug, 'typeRate' => ['choice' => 'RATE_FLAT'], 'unitPrice' => '6,90', 'deliveryTime' => '2', 'shippingDelay' => '1'];
     }
 
     private function kept(string $slug): ?ShippingMethod

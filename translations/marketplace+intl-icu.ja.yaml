@@ -423,6 +423,22 @@ admin:
     from_help: "空欄の場合は、バリエーションの最安値を表示します。"
     amount: "金額"
     refund_fee: "返金手数料"
+    total: "合計"
+  order:
+    payment: "お支払い"
+    paid: "支払い済み"
+    awaited: "お支払い待ち"
+    not_placed: "未注文"
+    never_paid: "未払い"
+    lines: "商品"
+    carts: "カート"
+    updated_at: "更新日時 {date, date, medium} {date, time, short}"
+  shipping:
+    carrier: "配送業者：{carrier} · 設定済み {count, plural, other {#件}}（omnibus.{slug}）"
+    no_carrier: "配送業者なし：追跡番号は手入力、または店頭でのお渡しです。"
+  payment:
+    installed: "決済：{gateway}（導入済み）· 設定済み {count, plural, other {#件}}（marketplace.gateways.{slug}）"
+    missing: "決済：{gateway}（未導入）。このお支払い方法はお客様に表示されません。"
   field:
     actions: "効果"
     availability: "提供状況"
@@ -454,6 +470,7 @@ admin:
     icon: "アイコン"
     image: "画像"
     individual_use: "単独利用（併用不可）"
+    images: "写真"
     issued_at: "発行日"
     items: "明細"
     label: "ラベル"

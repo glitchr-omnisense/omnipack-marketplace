@@ -1,0 +1,17 @@
+{# Where the money of an order stands: received (its date), awaited (how much), given back - and what each payment says. Variables: entity (the order). #}
+{%- set due = include('@Marketplace/client/_price.html.twig', {amount: entity.netPrice, currency: entity.currency, price_tax: false}, with_context = false) -%}
+{%- if entity.isRefunded() -%}
+    <span class="badge">{{ '@marketplace.state.order_refund'|trans }}</span>
+{%- elseif entity.paidAt -%}
+    <span class="badge badge-tone" style="--badge-tone: var(--admin-success)">{{ '@marketplace.admin.order.paid'|trans }}</span> {{ due }} · {{ entity.paidAt|date('d/m/Y H:i') }}
+{%- elseif not entity.isPaid() -%}
+    <span class="badge-muted">{{ '@marketplace.admin.order.not_placed'|trans }}</span>
+{%- elseif entity.isCancelled() -%}
+    <span class="badge">{{ '@marketplace.state.order_cancel'|trans }}</span> {{ '@marketplace.admin.order.never_paid'|trans }}
+{%- else -%}
+    <span class="badge badge-tone" style="--badge-tone: var(--admin-warning)">{{ '@marketplace.admin.order.awaited'|trans }}</span> {{ due }}
+{%- endif -%}
+{%- if entity.isPaid() and entity.paymentMethod %} · {{ entity.paymentMethod.label ?? entity.paymentMethod.slug }}{% endif -%}
+{%- for payment in entity.transactions -%}
+    <br><small>{{ ('@enums.payment_state.' ~ payment.state|lower ~ '._singular')|trans }} · {% include '@Marketplace/client/_price.html.twig' with {amount: payment.totalAmount, currency: payment.currencyCode ?? entity.currency, price_tax: false} only %}{% if payment.number %} · <code>{{ payment.number }}</code>{% endif %}{% if payment.createdAt %} · {{ payment.createdAt|date('d/m/Y H:i') }}{% endif %}</small>
+{%- endfor -%}

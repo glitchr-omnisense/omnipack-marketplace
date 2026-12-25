@@ -18,7 +18,7 @@ trait BackOfficeFormTrait
     private array $cookies = [];
 
     /** Signed in as a creator of the marketplace, by a session as after a real sign-in. */
-    private function signInToTheBackOffice(): void
+    private function signInToTheBackOffice(string $locale = 'en'): void
     {
         if (!class_exists('Base\\Admin\\Controller\\AbstractCrudController')) {
             self::markTestSkipped('Needs omnibase/admin.');
@@ -28,8 +28,18 @@ trait BackOfficeFormTrait
 
         $admin = $this->user('creator');
         $admin->setRoles(['ROLE_SUPERADMIN']);
+        $admin->setLocale($locale);
         $this->entityManager->flush();
         $this->signIn($admin);
+    }
+
+    /** What a page says, as it reads: its main part without tags, each blank one space. */
+    private function text(Response $response): string
+    {
+        $html = (string) preg_replace('~<(style|script)\b.*?</\1>~s', '', (string) $response->getContent());
+        $html = preg_match('~<main\b.*</main>~s', $html, $main) ? $main[0] : $html;
+
+        return trim((string) preg_replace('/[\s\x{00a0}\x{202f}]+/u', ' ', html_entity_decode(strip_tags((string) preg_replace('~<(td|th|br|div|dt|dd|p|option)\b~', ' $0', $html)))));
     }
 
     /** Any member, by a session as after a real sign-in. */

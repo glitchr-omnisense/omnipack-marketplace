@@ -14,6 +14,8 @@ use Base\Entity\Layout\Attribute\Adapter\Common\AbstractScopeAdapter;
 use Base\Field\AttributeField;
 use Base\Field\ImageField;
 use Base\Marketplace\Payment\PaymentGatewayRegistry;
+use Symfony\Contracts\Service\Attribute\Required;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Admin CRUD for the payment methods offered at checkout. The gateway is the
@@ -22,6 +24,14 @@ use Base\Marketplace\Payment\PaymentGatewayRegistry;
  */
 class PaymentMethodCrudController extends AbstractMarketplaceCrudController
 {
+    private ?TranslatorInterface $translator = null;
+
+    #[Required]
+    public function setTranslator(?TranslatorInterface $translator = null): void
+    {
+        $this->translator = $translator;
+    }
+
     public function __construct(private readonly PaymentGatewayRegistry $gateways)
     {
     }
@@ -47,13 +57,9 @@ class PaymentMethodCrudController extends AbstractMarketplaceCrudController
     {
         $settings = \count(array_filter($entity->getGatewayParameters()));
 
-        return sprintf(
-            'Gateway "%s" %s · %d setting(s) under marketplace.gateways.%s',
-            $entity->getGatewayFactory(),
-            null !== $this->gateways->for($entity) ? 'installed' : 'not installed',
-            $settings,
-            str_replace('-', '_', (string) $entity->getSlug()),
-        );
+        return $this->translator?->trans('@marketplace.admin.payment.'.(null !== $this->gateways->for($entity) ? 'installed' : 'missing'), [
+            'gateway' => $entity->getGatewayFactory(), 'count' => $settings, 'slug' => str_replace('-', '_', (string) $entity->getSlug()),
+        ]);
     }
 
     public function configureFields(string $pageName): iterable

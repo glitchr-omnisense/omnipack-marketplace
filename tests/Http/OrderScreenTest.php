@@ -3,6 +3,9 @@
 namespace Tests\Base\Marketplace\Http;
 
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Entity\Order\Address\BillingAddress;
+use Base\Marketplace\Entity\Order\Method\ShippingMethod;
+use Base\Marketplace\Entity\Quote\QuoteLine;
 use Base\Marketplace\Event\OrderPaidEvent;
 use Base\Marketplace\EventListener\InvoiceOnPaymentListener;
 use Base\Marketplace\Service\Checkout;
@@ -116,5 +119,77 @@ final class OrderScreenTest extends MarketplaceKernelTestCase
         self::assertNull($this->press($order, 'invoice-before-payment'));
         self::assertNotNull($this->press($order, 'invoice'));
         self::assertNotNull(self::getContainer()->get(Invoices::class)->of($this->kept($order)));
+    }
+
+    /** Its page says what is ordered, by whom, to where, whether the money came, and leads to its invoice. */
+    public function testAnOrderIsReadOnItsPage(): void
+    {
+        $this->signInToTheBackOffice('fr');
+        $order = $this->awaited();
+        $address = new BillingAddress('Camille Durand');
+        $address->setStreetAddress('12 rue des Tanneurs')->setZipCode('67000')->setCity('Strasbourg')->setCountry('FR');
+        $order->setBillingAddress($address);
+        $this->entityManager->flush();
+
+        $page = $this->text($this->open('/admin/orders/'.$order->getId()));
+        self::assertStringContainsString('panneau 300,00 € 2 600,00 €', $page, 'its line: the price of one, how many, the amount');
+        self::assertStringContainsString('Camille Durand 12 rue des Tanneurs 67000 Strasbourg France', $page);
+        self::assertStringContainsString('En attente de paiement 600,00 €', $page, 'placed, and not paid');
+        self::assertDoesNotMatchRegularExpression('/ORDER_|PAYMENT_|Last change|UTC/', $page);
+
+        $order = $this->kept($order);
+        self::getContainer()->get(Checkout::class)->confirm($order, $order->getTransactions()->first());
+        $invoice = self::getContainer()->get(Invoices::class)->issue($order);
+        $response = $this->open('/admin/orders/'.$order->getId());
+        $page = $this->text($response);
+        self::assertStringContainsString('Payée 600,00 €', $page);
+        self::assertStringNotContainsString('En attente de paiement', $page);
+        self::assertStringContainsString('href="/factures/'.$invoice->getNumber().'"', (string) $response->getContent(), 'its invoice is one click away');
+        self::assertStringContainsString('Facture '.$invoice->getNumber(), $page);
+
+        $list = $this->text($this->open('/admin/orders'));
+        self::assertStringContainsString('600,00 €', $list, 'the list has its total');
+        self::assertDoesNotMatchRegularExpression('/ORDER_|PAYMENT_/', $list);
+    }
+
+    public function testAQuoteIsReadOnItsPage(): void
+    {
+        $this->signInToTheBackOffice('fr');
+        $quote = $this->sentQuote(new QuoteLine(null, 1, 120050, 1, 'Enseigne lumineuse'), new QuoteLine(null, 2, 35000, 1, 'Pose sur place'));
+
+        $page = $this->text($this->open('/admin/quotes/'.$quote->getId()));
+
+        self::assertStringContainsString('Enseigne lumineuse 1 200,50 € 1 1 200,50 €', $page);
+        self::assertStringContainsString('Pose sur place 350,00 € 2 700,00 €', $page);
+        self::assertStringContainsString('1 900,50 €', $page, 'its total');
+    }
+
+    /** The screens of a French back office are in French. */
+    public function testTheBackOfficesNotesAndStatesAreInTheReadersLanguage(): void
+    {
+        $this->signInToTheBackOffice('fr');
+        $order = $this->paidOrder($this->user('buyer'), [[$this->goods(), 1]]);
+        $order->getTransactions()->first()->setNumber('T-'.$order->getId());
+        self::getContainer()->get(Invoices::class)->issue($order);
+        $payment = $this->payment('manual');
+        $method = new ShippingMethod();
+        $method->setLabel('Retrait');
+        $method->setSlug('retrait-'.bin2hex(random_bytes(3)));
+        $method->setTypeRate('RATE_FLAT');
+        $method->setUnitPrice(0);
+        $method->setDeliveryTime(0);
+        $method->setShippingDelay(0);
+        $this->entityManager->persist($method);
+        $this->entityManager->flush();
+
+        foreach (['/admin/payment-methods/'.$payment->getSlug().'/edit' => 'Paiement par « manual »', '/admin/shipping-methods/'.$method->getSlug().'/edit' => 'Sans transporteur', '/admin/shipping-methods' => 'prix fixe par commande', '/admin/invoices' => 'Émise', '/admin/transactions' => null] as $path => $said) {
+            $response = $this->open($path);
+            self::assertSame(200, $response->getStatusCode(), $path.': '.$this->said($response));
+            $page = $this->text($response);
+            if (null !== $said) {
+                self::assertStringContainsString($said, $page, $path);
+            }
+            self::assertDoesNotMatchRegularExpression('/no carrier|not installed|Gateway "|\bissued\b|PAYMENT_|RATE_|taux fixe/', $page, $path);
+        }
     }
 }

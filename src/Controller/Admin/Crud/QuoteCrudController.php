@@ -130,9 +130,10 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('attachments', '@marketplace.quote.attachments')->hideOnForm()->hideOnIndex()
             ->setTemplatePath('@Marketplace/admin/field/attachments.html.twig');
         yield TextareaField::new('message', '@marketplace.quote.message')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.message_help');
-        yield CollectionField::new('lines', '@marketplace.quote.lines')->setEntryType(QuoteLineType::class)->allowAdd()->allowDelete()->hideOnIndex()
+        yield CollectionField::new('lines', '@marketplace.quote.lines')->setEntryType(QuoteLineType::class)->allowAdd()->allowDelete()->onlyOnForms()
             ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true]);
-        yield PriceType::field('total', '@marketplace.quote.total_ht')->hideOnForm();
+        yield TextField::new('lines', '@marketplace.quote.lines')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/quote_lines.html.twig');
+        yield PriceType::field('total', '@marketplace.quote.total_ht')->onlyOnIndex();
         yield DateTimeField::new('createdAt', '@marketplace.admin.field.created_at')->onlyOnIndex();
     }
 

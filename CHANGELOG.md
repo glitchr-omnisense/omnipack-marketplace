@@ -73,6 +73,11 @@
   ("(cents)") are still there for it.
 - A payment method's refund fee is chosen among the shop's fees: it was asked as
   a number, which the form could not take.
+- An order's page in the back office shows what was ordered - its lines, quantities and amounts, the discount, the
+  shipping, the VAT -, the invoicing and delivery addresses, the parcels, and where its money stands: received and
+  when, or awaited and how much, each payment below. Its invoices are links to their documents. It printed
+  "ORDER_CONFIRM", a number of payments, and no line at all. The orders' list has a column for the total; a quote's
+  page lists its lines and its total.
 
 ## [4.0.1]
 

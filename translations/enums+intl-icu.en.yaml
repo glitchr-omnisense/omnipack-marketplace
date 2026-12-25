@@ -160,11 +160,11 @@ barcode:
 
 shipping_rate:
   rate_flat:
-    _singular: "flat rate"
-    _plural: "flat rates"
+    _singular: "one price per order"
+    _plural: "one price per order"
   rate_international:
-    _singular: "international rate"
-    _plural: "international rates"
+    _singular: "one price, abroad"
+    _plural: "one price, abroad"
   rate_priority:
-    _singular: "priority"
-    _plural: "priority rates"
+    _singular: "one price per item shipped"
+    _plural: "one price per item shipped"

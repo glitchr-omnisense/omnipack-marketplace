@@ -1,0 +1,7 @@
+{# An order's parcels: each tracking number, a link where the shipping method has a tracking URL. Variables: field.value. #}
+{%- for shipment in field.value|default([]) -%}
+    {%- set url = marketplace_tracking_url(shipment.method, shipment.number) -%}
+    {%- if url -%}<a href="{{ url }}" rel="noopener" target="_blank">{{ shipment.number }}</a>{%- else -%}<code>{{ shipment.number }}</code>{%- endif -%}{{ not loop.last ? '<br>' }}
+{%- else -%}
+    <span class="badge-muted">—</span>
+{%- endfor -%}

@@ -157,11 +157,11 @@ barcode:
 
 shipping_rate:
   rate_flat:
-    _singular: "taux fixe"
-    _plural: "taux fixe"
+    _singular: "prix fixe par commande"
+    _plural: "prix fixes par commande"
   rate_international:
-    _singular: "international"
-    _plural: "internationaux"
+    _singular: "prix fixe à l'international"
+    _plural: "prix fixes à l'international"
   rate_priority:
-    _singular: "prioritaire"
-    _plural: "prioritaires"
+    _singular: "prix par article expédié"
+    _plural: "prix par article expédié"

@@ -8,13 +8,16 @@ use Base\Admin\Config\Crud;
 use Base\Admin\Filter\Filters;
 use Base\Field\DateTimeField;
 use Base\Field\IdField;
+use Base\Field\SelectField;
 use Base\Field\TextField;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
 use Base\Marketplace\Entity\Invoice;
+use Base\Marketplace\Form\PriceType;
 use Base\Marketplace\Service\Invoices;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Service\Attribute\Required;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * The shop's invoices and credit notes: read, never edited - an issued
@@ -36,11 +39,13 @@ use Symfony\Contracts\Service\Attribute\Required;
 class InvoiceCrudController extends AbstractMarketplaceCrudController
 {
     private Invoices $invoices;
+    private ?TranslatorInterface $translator = null;
 
     #[Required]
-    public function setInvoiceServices(Invoices $invoices): void
+    public function setInvoiceServices(Invoices $invoices, ?TranslatorInterface $translator = null): void
     {
         $this->invoices = $invoices;
+        $this->translator = $translator;
     }
 
     public static function getEntityFqcn(): string
@@ -113,10 +118,15 @@ class InvoiceCrudController extends AbstractMarketplaceCrudController
     {
         yield IdField::new('id')->onlyOnIndex();
         yield TextField::new('number', '@marketplace.admin.field.number')->setColumns(3);
-        yield TextField::new('type', '@marketplace.admin.field.type')->setColumns(2);
-        // With omnisense/omnibill, where it stands on the gateway it went through: "sent · Encaissée (email)".
+        yield SelectField::new('type', '@marketplace.admin.field.type')->setColumns(2)->setChoices(['@marketplace.invoice.invoice' => Invoice::TYPE_INVOICE, '@marketplace.invoice.credit_note' => Invoice::TYPE_CREDIT_NOTE]);
+        yield PriceType::field('total', '@marketplace.admin.price.total')->setSortable(false);
+        // With omnisense/omnibill, where it stands on the gateway it went through: "Envoyée · Encaissée (email)".
         yield TextField::new('state', '@marketplace.admin.field.state')->setColumns(2)
-            ->formatValue(fn (?string $state, Invoice $invoice) => null !== $this->invoices->gateway() && null !== ($lifecycle = $this->invoices->lifecycle($invoice)) ? $state.' · '.$lifecycle : $state);
+            ->formatValue(function (?string $state, Invoice $invoice): string {
+                $label = $this->translator?->trans('@marketplace.invoice.admin.state.'.$state) ?? (string) $state;
+
+                return null !== $this->invoices->gateway() && null !== ($lifecycle = $this->invoices->lifecycle($invoice)) ? $label.' · '.$lifecycle : $label;
+            });
         yield TextField::new('orderReference', '@marketplace.admin.field.order_reference')->setRequired(false)->setColumns(3);
         yield DateTimeField::new('issuedAt', '@marketplace.admin.field.issued_at')->setColumns(2);
         yield DateTimeField::new('sentAt', '@marketplace.admin.field.sent_at')->setRequired(false)->hideOnIndex();
