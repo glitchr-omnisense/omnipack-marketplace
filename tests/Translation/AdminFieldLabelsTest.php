@@ -18,12 +18,15 @@ class AdminFieldLabelsTest extends TestCase
     /** Names that are the same in every language. */
     private const SAME_EVERYWHERE = ['SIRET', 'Incoterm'];
 
+    /** Labels of fields that changed ("(cents)"), kept for the sites whose own screens name them. */
+    private const KEPT_FOR_SITES = ['refund_fee', 'total_amount', 'transactions', 'unit_price'];
+
     /** @return list<array{string, string, ?string}> controller, property, label */
     private function fields(): array
     {
         $fields = [];
         foreach (glob(\dirname(__DIR__, 2).'/src/Controller/Admin/Crud/*.php') as $file) {
-            preg_match_all('/(?:\w+Field)::new\(\s*\'([\w.]+)\'(?:\s*,\s*\'([^\']*)\')?\s*\)/', file_get_contents($file), $found, \PREG_SET_ORDER);
+            preg_match_all('/(?:\w+Field::new|(?:Price|Pictures)Type::field)\(\s*\'([\w.]+)\'(?:\s*,\s*\'([^\']*)\')?\s*\)/', file_get_contents($file), $found, \PREG_SET_ORDER);
             foreach ($found as $field) {
                 $fields[] = [basename($file, '.php'), $field[1], $field[2] ?? null];
             }
@@ -71,7 +74,7 @@ class AdminFieldLabelsTest extends TestCase
                 self::assertArrayHasKey($key, $labels, "$language: admin.field.$key (".$where[0].')');
                 self::assertNotSame('', trim((string) $labels[$key]));
             }
-            self::assertSame([], array_diff(array_keys($labels), array_keys($used)), "$language: texts no field uses");
+            self::assertSame([], array_diff(array_keys($labels), array_keys($used), self::KEPT_FOR_SITES), "$language: texts no field uses");
         }
     }
 }

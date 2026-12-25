@@ -154,7 +154,7 @@ class QuoteSignatures
 
         return new SignatureRequest(
             $title,
-            [new Document('quote', new File($pdf, sprintf('cotation-%s.pdf', $quote->getReference())))],
+            [new Document('quote', new File($pdf, sprintf('devis-%s.pdf', $quote->getReference())))],
             [$signer],
             [new Field('client', 'quote', page: self::pages($pdf), x: self::BOX['x'], y: self::BOX['y'], width: self::BOX['width'], height: self::BOX['height'])],
             embedded: true,

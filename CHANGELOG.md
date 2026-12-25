@@ -11,6 +11,13 @@
 - `symfony/browser-kit` in `require-dev`. Symfony 8.2 keeps the mailer's message logger, which the Mailer assertions
   (`getMailerMessages()`) read, only beside the profiler or the test client, and the test client only with
   BrowserKit: a kernel booted in this checkout (`Base\Testing\PackageKernel`, `framework.test` on) keeps them.
+- The default texts of the quotes fit any trade: in French "devis" in place of "cotation", "départ usine" of "départ
+  chai", a quantity and a unit price in place of lots (also in English and Japanese), without a wine merchant's
+  examples in the request form; a line sold by several prints what its price is for ("18,00 € / 12"). The files are
+  named `devis-<reference>.pdf` and `devis-signe-<reference>.pdf`. No key is gone: a site that wants the former words
+  writes them in its own `translations/marketplace+intl-icu.fr.yaml` (`quote.*`, `product.lot`, `product.quote`,
+  `cart.error.minimum`, `shipping.error.out_of_zone`). The addresses `/cotation` (`marketplace.quotes.path`) and
+  `/mes-cotations` have not changed.
 
 ### Fixed
 

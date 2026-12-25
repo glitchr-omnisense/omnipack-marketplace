@@ -35,8 +35,8 @@ marketplace:
     _singular: "marque"
     _plural: "marques"
   quote:
-    _singular: "cotation"
-    _plural: "cotations"
+    _singular: "devis"
+    _plural: "devis"
     quote_line:
       _singular: "ligne"
       _plural: "lignes"

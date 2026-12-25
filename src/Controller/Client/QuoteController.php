@@ -260,7 +260,7 @@ class QuoteController extends AbstractController
         if (null === $content) {
             throw $this->createNotFoundException('Not signed yet.');
         }
-        $name = sprintf('%s-%s.pdf', 'preuve' === $kind ? 'preuve-signature' : 'cotation-signee', $quote->getReference());
+        $name = sprintf('%s-%s.pdf', 'preuve' === $kind ? 'preuve-signature' : 'devis-signe', $quote->getReference());
         $response = new Response($content, 200, ['Content-Type' => 'application/pdf', 'X-Content-Type-Options' => 'nosniff']);
         $response->headers->set('Content-Disposition', HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $name, preg_replace('/[^A-Za-z0-9._-]+/', '_', $name)));
         $response->setPrivate();

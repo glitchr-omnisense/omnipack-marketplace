@@ -14,17 +14,24 @@ order: 34
    export, import, domestic), an `Incoterm` (EXW, FCA, FOB, CIF, DAP, DDP) and
    its place, the country, the volumes, a date, their words.
    `marketplace.quotes.recipient` is told by mail.
-2. The seller prices it in the back office (Boutique › Cotations, and the
-   pipeline `marketplace_admin_quotes`): lines - a product of the catalogue or
-   a free line (the transport, a label for the importer) - by the lot
-   (`quantity` lots of `lotSize` units at `lotPrice`, typed in euros and kept in cents), a discount, a
-   date; "Envoyer" mails the client their link (`/cotation/<token>`).
-3. The client accepts it, signed in with the address of the request:
-   `Service\QuoteToOrder` makes an order at the quote's prices (each lot
-   shared out in units when it divides to the cent, the discount in each
-   price, a free line a one-off product in no store), delivered where the
-   quote says, waiting to be paid like any other - a transfer (the
-   `manual` gateway), a card.
+2. The seller - staff, or the owner of the quote's store - prices it in the
+   back office (Boutique › Devis, and the pipeline
+   `marketplace_admin_quotes`): lines - a product of the catalogue or a free
+   line (the transport, a fitting) -, `quantity` at `lotPrice`, typed in euros
+   and kept in cents (`lotSize` over 1: sold by several, the price is the
+   pack's), a discount, a date; "Envoyer" mails the client their link
+   (`/cotation/<token>`).
+3. The client accepts it, signed in with the address of the request, once
+   their account has confirmed it (`User::isVerified()`): the link opens for
+   anybody who holds it, but an account opened with somebody else's address
+   accepts nothing. `Service\QuoteToOrder` makes an order of the quote's money
+   to the cent: each pack shared out in units when it divides to the cent, the
+   discount shared between the lines, a free line a one-off product in no
+   store, taxed at the rate of the order's. The order is a cart its client
+   pays as it is, or leaves: no quantity, no removal, no code, nothing added.
+   The checkout asks whom to invoice (the quote's address and company already
+   written in), then it is paid like any other - a transfer (the `manual`
+   gateway), a card.
 4. Paid, the quote is marked paid with the order's reference
    (`EventListener\QuotePaidListener`).
 
@@ -88,6 +95,11 @@ marketplace:
 quote's page together (`/devis`, `/devis/<token>`) - the route names do not
 change. omnipack/forge keeps `/devis` for a studio's quotes: leave
 `cotation` where both are installed.
+
+The bundle's texts say "devis" and "prix unitaire": words any trade reads. A
+site of another habit - a wine merchant's "cotation", "lots" and "départ
+chai" - writes its own in `translations/marketplace+intl-icu.fr.yaml`
+(`quote.*`, `product.lot`, `product.quote`).
 
 The request takes a **phone number** (`Quote::$phone`) and **files** - a
 logo, a photo of the shopfront, a plan (PDF, images, AI, SVG...) - kept out

@@ -20,7 +20,7 @@
     {% for line in entity.lines %}
         <tr>
             <td>{{ line.label ?: line.product }}</td>
-            <td class="field-money">{% include price with {amount: line.lotPrice, currency: entity.currency, price_tax: false} only %}</td>
+            <td class="field-money">{% include price with {amount: line.lotPrice, currency: entity.currency, price_tax: false} only %}{% if line.lotSize > 1 %} / {{ line.lotSize }}{% endif %}</td>
             <td class="field-number">{{ line.quantity }}{% if line.lotSize > 1 %} × {{ line.lotSize }}{% endif %}</td>
             <td class="field-money">{% include price with {amount: line.amount, currency: entity.currency, price_tax: false} only %}</td>
         </tr>

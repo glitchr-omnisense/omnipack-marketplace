@@ -94,7 +94,7 @@
         <tr>
             <td><span class="text-inverse">{{ line.label ?: line.product }}</span></td>
             <td class="text-center">{{ line.quantity }}{% if line.lotSize > 1 %} × {{ line.lotSize }}{% endif %}</td>
-            <td class="text-right">{{ line.lotPrice|invoice_money(money) }}</td>
+            <td class="text-right">{{ line.lotPrice|invoice_money(money) }}{% if line.lotSize > 1 %} / {{ line.lotSize }}{% endif %}</td>
             <td class="text-right">{{ line.amount|invoice_money(money) }}</td>
         </tr>
     {% endfor %}

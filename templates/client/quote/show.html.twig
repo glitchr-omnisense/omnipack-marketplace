@@ -31,7 +31,7 @@
             <tr>
                 <td>{{ line.label ?: line.product }}</td>
                 <td>{{ line.quantity }}{% if line.lotSize > 1 %} × {{ line.lotSize }}{% endif %}</td>
-                <td>{% include '@Marketplace/client/_price.html.twig' with {amount: line.lotPrice, currency: quote.currency} %}</td>
+                <td>{% include '@Marketplace/client/_price.html.twig' with {amount: line.lotPrice, currency: quote.currency} %}{% if line.lotSize > 1 %} / {{ line.lotSize }}{% endif %}</td>
                 <td>{% include '@Marketplace/client/_price.html.twig' with {amount: line.amount, currency: quote.currency} %}</td>
             </tr>
         {% endfor %}
