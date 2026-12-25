@@ -148,11 +148,11 @@ class QuoteToOrder
         }
 
         $address = new ShippingAddress($quote->getCompanyName() ?? $quote->getContactName());
-        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $quote->getDeliveryAddress()))));
-        $address->setStreetAddress($lines[0] ?? ($quote->getPlace() ?? '-'));
-        $address->setAffix($lines[1] ?? null);
-        $address->setZipCode('');
-        $address->setCity($quote->getPlace() ?? ($lines[2] ?? ''));
+        [$street, $affix, $zipCode, $city] = $this->deliveryOf($quote);
+        $address->setStreetAddress($street);
+        $address->setAffix($affix);
+        $address->setZipCode($zipCode);
+        $address->setCity($city);
         $address->setCountry($quote->getCountry() ?? 'FR');
         $address->setOrder($order);
         $order->setShippingAddress($address);
@@ -162,6 +162,35 @@ class QuoteToOrder
         $this->pricing?->reprice($order);
 
         return $order;
+    }
+
+    /**
+     * Where it goes, read in the lines the client typed: the street, what completes it, and - from the line that has
+     * them, "67000 Strasbourg" - the postcode and the city. All empty when the quote names no address: a fitting at the
+     * workshop goes nowhere, its order's address only says the country.
+     *
+     * @return array{string, ?string, string, string}
+     */
+    private function deliveryOf(Quote $quote): array
+    {
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $quote->getDeliveryAddress()))));
+        $zipCode = $city = '';
+        foreach ($lines as $i => $line) {
+            if (preg_match('/^(?:[A-Z]{1,3}[ -])?(\d{4,5})\s+(\D.*)$/u', $line, $found)) {
+                [, $zipCode, $city] = $found;
+                unset($lines[$i]);
+                break;
+            }
+        }
+        $lines = array_values($lines);
+        $place = (string) $quote->getPlace();
+
+        return [
+            mb_substr($lines[0] ?? $place, 0, 255),
+            isset($lines[1]) ? mb_substr($lines[1], 0, 255) : null,
+            $zipCode,
+            mb_substr('' !== $city ? $city : ('' !== $place ? $place : ($lines[2] ?? '')), 0, 255),
+        ];
     }
 
     /** A free line (the transport, a label): a product of its own, in no store, never listed. */

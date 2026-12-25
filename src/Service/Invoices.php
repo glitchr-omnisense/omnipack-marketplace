@@ -4,6 +4,7 @@ namespace Base\Marketplace\Service;
 
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Invoice\FacturX;
 use Base\Marketplace\Invoice\InvoiceComposer;
 use Base\Marketplace\Invoice\InvoiceNumbering;
@@ -89,7 +90,7 @@ class Invoices
         }
         $at ??= new \DateTimeImmutable();
         $seller = $this->composer->seller($order);
-        $buyer = $this->composer->buyer($order);
+        $buyer = $this->buyer($order);
         ['lines' => $lines, 'totals' => $totals] = $this->composer->amounts($order);
         $soldAt = null !== $order->getPaidAt() ? \DateTimeImmutable::createFromInterface($order->getPaidAt()) : null;
         $dueAt = $totals['due'] > 0 ? $at->modify(sprintf('+%d days', $this->paymentDays)) : $at;
@@ -107,6 +108,29 @@ class Invoices
 
             return $invoice;
         });
+    }
+
+    /**
+     * Its buyer - for an order made from a quote, with the company the quote names (its SIRET or its VAT number),
+     * which the customer's account may know nothing of: an invoice to a business says who it is.
+     *
+     * @return array<string, mixed>
+     */
+    private function buyer(Order $order): array
+    {
+        $buyer = $this->composer->buyer($order);
+        $quote = $order->isQuoted() ? UnitOfWorks::repositories($this->unitOfWork)->of(Quote::class)->findOneBy(['reference' => $order->getQuoteReference()]) : null;
+        if (!$quote instanceof Quote) {
+            return $buyer;
+        }
+        $siret = $quote->getSiret() ?: null;
+        $buyer['company'] = $buyer['company'] || null !== $quote->getCompanyName();
+        $buyer['siret'] ??= $siret;
+        $buyer['siren'] ??= null !== $siret ? substr($siret, 0, 9) : null;
+        $buyer['vat_number'] ??= $quote->getVatNumber() ?: null;
+        $buyer['business'] = $buyer['company'] || null !== $buyer['siren'] || null !== $buyer['siret'] || null !== $buyer['vat_number'];
+
+        return $buyer;
     }
 
     /**

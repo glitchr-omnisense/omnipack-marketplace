@@ -131,6 +131,12 @@ shipping:
     tracking: "The tracking number is required."
     state: "This order is not ready to leave."
     out_of_zone: "The shop does not deliver to this country: ask us for a quotation and we arrange the shipping."
+billing:
+  address: "Invoicing address"
+  field:
+    name: "Name or company"
+  error:
+    address: "Part of the invoicing address is missing: the invoice needs it."
 age_gate:
   title: "Before you enter"
   question: "This site presents alcoholic drinks. Are you {age} or older?"

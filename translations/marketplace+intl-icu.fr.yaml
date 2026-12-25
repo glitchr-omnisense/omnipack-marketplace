@@ -148,6 +148,12 @@ shipping:
     tracking: "Il faut le numéro de suivi."
     state: "Cette commande n'est pas prête à partir."
     out_of_zone: "Nous ne livrons pas ce pays depuis la boutique : demandez-nous une cotation, nous organisons l'envoi."
+billing:
+  address: "Adresse de facturation"
+  field:
+    name: "Nom ou société"
+  error:
+    address: "Il manque une partie de l'adresse de facturation : la facture en a besoin."
 age_gate:
   title: "Avant d'entrer"
   question: "Ce site présente des boissons alcoolisées. Avez-vous {age} ans ou plus ?"

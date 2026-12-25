@@ -40,6 +40,13 @@
   accepted and declined their quotes (`QuoteRepositoryTrait::findForClient()`, `Client\QuoteController`). The private
   link of the e-mail opens the quote as before; signed in with the address not confirmed yet, or with another one,
   its page says so in place of buttons that would be refused. A client set on the quote is unchanged.
+- The order of a quote is paid with an invoicing address. Its only address was read in the client's words, without a
+  postcode, and its invoice printed none: the checkout of a quoted order asks whom to invoice (`billing[...]`, kept as
+  the order's `BillingAddress`), with what the quote or the client's last order says already written in; given back
+  with what was typed when a part is missing. A site whose own `checkout.html.twig` has no such fields sells as
+  before. The postcode and the city typed on a quote are read as such; a quote without an address no longer prints
+  "-" as one. The invoice names the company of the quote (SIRET, VAT number) where the customer's account names none,
+  and prints the address' complement, which it left out.
 
 ## [4.0.1]
 

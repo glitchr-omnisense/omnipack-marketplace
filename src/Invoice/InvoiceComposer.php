@@ -105,8 +105,10 @@ final class InvoiceComposer
         ];
         $buyer['business'] = $buyer['company'] || null !== $buyer['siren'] || null !== $buyer['siret'] || null !== $buyer['vat_number'];
         // The delivery address, when it is not the buyer's: a mention required since 2026-09-01.
-        if ($delivery && $billing !== $delivery && self::address($delivery) !== $buyer['address']) {
-            $buyer['delivery'] = ['name' => self::call($delivery, 'getName')] + self::address($delivery);
+        $to = $delivery && $billing !== $delivery ? self::address($delivery) : null;
+        // An address with a country alone (an order made from a quote that names none) is no place to deliver to.
+        if (null !== $to && $to !== $buyer['address'] && ([] !== $to['street'] || '' !== $to['city'])) {
+            $buyer['delivery'] = ['name' => self::call($delivery, 'getName')] + $to;
         }
 
         return $buyer;
@@ -407,7 +409,8 @@ final class InvoiceComposer
     private static function address(?object $address): array
     {
         return [
-            'street' => array_values(array_filter([self::call($address, 'getStreetAddress'), self::call($address, 'getAdditional')])),
+            // Its complement as the checkout keeps it (affix), or as an address of omnibase's own has it (additional).
+            'street' => array_values(array_unique(array_filter([self::call($address, 'getStreetAddress'), self::call($address, 'getAffix'), self::call($address, 'getAdditional')]))),
             'postcode' => (string) self::call($address, 'getZipCode'),
             'city' => (string) self::call($address, 'getCity'),
             'country' => strtoupper((string) (self::call($address, 'getCountry') ?? '')),

@@ -13,7 +13,16 @@
     {% if invoices %}<p class="marketplace-order-invoices">{% for invoice in invoices %}<a href="{{ path('marketplace_invoice', {number: invoice.number, download: 1}) }}"><i class="fa-solid fa-file-pdf"></i> {{ (invoice.isCreditNote() ? '@marketplace.invoice.credit_note' : '@marketplace.invoice.invoice')|trans }} {{ invoice.number }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
     {% include '@Marketplace/client/_totals.html.twig' with {order: order} %}
 
-    {% if order.shippingAddress %}
+    {% if order.billingAddress %}
+    <div class="marketplace-shipping">
+        <div>
+            <b>{{ '@marketplace.billing.address'|trans }}</b><br>
+            {{ order.billingAddress.name }}<br>{{ order.billingAddress.streetAddress }}{% if order.billingAddress.affix %}<br>{{ order.billingAddress.affix }}{% endif %}<br>{{ order.billingAddress.zipCode }} {{ order.billingAddress.city }} · {{ order.billingAddress.country }}
+        </div>
+    </div>
+    {% endif %}
+    {# An order made from a quote that names no address (a fitting) only knows the country it is for. #}
+    {% if order.shippingAddress and order.shippingAddress.streetAddress %}
     <div class="marketplace-shipping">
         <div>
             <b>{{ '@marketplace.shipping.address'|trans }}</b><br>

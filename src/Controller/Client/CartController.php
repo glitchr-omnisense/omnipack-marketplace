@@ -10,6 +10,7 @@ use Base\Marketplace\Entity\Product;
 use Base\Marketplace\Form\CheckoutConsentType;
 use Base\Marketplace\Model\ConsentStatement;
 use Base\Marketplace\Payment\PaymentResult;
+use Base\Marketplace\Service\Billing;
 use Base\Marketplace\Service\Cart;
 use Base\Marketplace\Service\CartException;
 use Base\Marketplace\Service\Checkout;
@@ -93,7 +94,7 @@ class CartController extends AbstractController
     }
 
     #[Route('/panier/{order}/commander', name: 'marketplace_checkout', requirements: ['order' => '\d+'])]
-    public function Checkout(Request $request, int $order, Pricing $pricing, Shipping $shipping, Consents $consents): Response
+    public function Checkout(Request $request, int $order, Pricing $pricing, Shipping $shipping, Consents $consents, Billing $billing): Response
     {
         $cart = UnitOfWorks::repositories($this->unitOfWork)->of(Order::class)->find($order);
         if (!$cart instanceof Order) {
@@ -119,13 +120,20 @@ class CartController extends AbstractController
                 // Submitted whatever was posted: a box left unticked is not posted at all.
                 $consent->submit($request->request->all('consent'));
                 if (!$consent->isValid()) {
-                    return $this->page($cart, $methods, $shipping, $consent, $statements, Response::HTTP_UNPROCESSABLE_ENTITY);
+                    return $this->page($cart, $methods, $shipping, $billing, $consent, $statements, $request);
                 }
             }
             $method = UnitOfWorks::repositories($this->unitOfWork)->of(PaymentMethod::class)->find($request->request->getInt('method'));
             if (!$method instanceof PaymentMethod || !in_array($method, $methods, true)) {
                 $this->addFlash('error', $this->translator->trans('@marketplace.checkout.error.method'));
                 return $this->redirectToRoute('marketplace_checkout', ['order' => $cart->getId()]);
+            }
+
+            // Asked where the page has the fields: a site's own checkout template from before them still sells.
+            if ($billing->isAsked($cart) && $request->request->has('billing') && ($error = $billing->apply($cart, $request->request->all('billing')))) {
+                $this->addFlash('error', $this->translator->trans('@marketplace.'.$error));
+
+                return $this->page($cart, $methods, $shipping, $billing, $consent, $statements, $request);
             }
 
             if ($shipping->needsShipping($cart)) {
@@ -170,14 +178,15 @@ class CartController extends AbstractController
         $pricing->reprice($cart);
         $this->unitOfWork->flush();
 
-        return $this->page($cart, $methods, $shipping, $consent, $statements);
+        return $this->page($cart, $methods, $shipping, $billing, $consent, $statements);
     }
 
     /**
      * @param PaymentMethod[]        $methods
      * @param list<ConsentStatement> $statements
+     * @param Request|null           $refused    what was posted and is given back, something wrong or missing in it
      */
-    private function page(Order $cart, array $methods, Shipping $shipping, ?FormInterface $consent, array $statements, int $status = Response::HTTP_OK): Response
+    private function page(Order $cart, array $methods, Shipping $shipping, Billing $billing, ?FormInterface $consent, array $statements, ?Request $refused = null): Response
     {
         return $this->render('@Marketplace/client/checkout.html.twig', [
             'order' => $cart,
@@ -185,9 +194,11 @@ class CartController extends AbstractController
             'needs_shipping' => $shipping->needsShipping($cart),
             'shipping_options' => $shipping->optionsFor($cart),
             'address' => $shipping->addressOf($cart),
+            'needs_billing' => $billing->isAsked($cart),
+            'billing' => $refused?->request->has('billing') ? Billing::typed($refused->request->all('billing')) : $billing->addressOf($cart),
             'consent' => $consent?->createView(),
             'consent_statements' => $statements,
-        ], new Response(null, $status));
+        ], new Response(null, $refused ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     /** @param list<ConsentStatement> $statements */

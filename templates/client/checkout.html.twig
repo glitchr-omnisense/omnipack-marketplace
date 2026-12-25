@@ -42,6 +42,19 @@
         {% endfor %}
         {% endif %}
 
+        {# A quote's order goes where its quote says: only whom to invoice is asked (Service\Billing). #}
+        {% if needs_billing ?? false %}
+        <h2>{{ '@marketplace.billing.address'|trans }}</h2>
+        <div class="marketplace-address">
+            <label class="wide">{{ '@marketplace.billing.field.name'|trans }}<input type="text" name="billing[name]" value="{{ billing.name }}" required maxlength="128" autocomplete="billing organization"></label>
+            <label class="wide">{{ '@marketplace.shipping.field.street'|trans }}<input type="text" name="billing[street]" value="{{ billing.street }}" required maxlength="255" autocomplete="billing address-line1"></label>
+            <label class="wide">{{ '@marketplace.shipping.field.additional'|trans }}<input type="text" name="billing[additional]" value="{{ billing.additional }}" maxlength="255" autocomplete="billing address-line2"></label>
+            <label>{{ '@marketplace.shipping.field.zip'|trans }}<input type="text" name="billing[zip]" value="{{ billing.zip }}" required maxlength="16" autocomplete="billing postal-code"></label>
+            <label>{{ '@marketplace.shipping.field.city'|trans }}<input type="text" name="billing[city]" value="{{ billing.city }}" required maxlength="128" autocomplete="billing address-level2"></label>
+            <label>{{ '@marketplace.shipping.field.country'|trans }}<input type="text" name="billing[country]" value="{{ billing.country }}" required maxlength="2" autocomplete="billing country"></label>
+        </div>
+        {% endif %}
+
         <h2>{{ '@marketplace.checkout.pay_with'|trans }}</h2>
         {% for method in methods %}
             <label class="marketplace-method">
