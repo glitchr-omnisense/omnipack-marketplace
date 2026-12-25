@@ -82,6 +82,10 @@
   shipping method ("one price per order", "one price per item shipped") read in the reader's language in the back
   office, in place of constants and of English sentences.
 - The orders to ship can be read and filled in on a phone: an address was cut at its first line.
+- A product's form has its pictures: those it has, each with a box to take it away, and a file input for more (the
+  first one is the product's in the shop). No screen offered them. The shop's pages print the address the site's image
+  service gives a stored picture; they printed its path on the server, which no browser could open. A product's page
+  names its availability in words.
 
 ## [4.0.1]
 

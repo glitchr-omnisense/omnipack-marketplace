@@ -417,6 +417,10 @@ vat_number:
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
   price_invalid: "金額は「19.90」のように入力してください。"
+  pictures:
+    add: "写真を追加"
+    remove: "削除"
+    help: "最初の写真が商品のメイン画像になります。追加した写真は最後に並びます。"
   price:
     unit: "価格（税抜）"
     from: "表示する開始価格（税抜）"

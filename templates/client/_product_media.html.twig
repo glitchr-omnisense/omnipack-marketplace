@@ -1,7 +1,9 @@
 {# A product's picture. Override to draw products that are not photographs (avatar items, say). #}
 {% set image = product.image is defined ? product.image : null %}
-{% if image %}
-    <img src="{{ asset(image.source ?? '') }}" alt="{{ product.title }}" loading="lazy">
+{#- A stored file (Base\Entity\Layout\Image) is served by the site's image service: its source is a path of the storage, no address. #}
+{% set picture = image ? (image.sourceFile is defined ? image.source|thumbnail(1000, 1000) : asset(image.source ?? '')) : null %}
+{% if picture %}
+    <img src="{{ picture }}" alt="{{ product.title }}" loading="lazy">
 {% else %}
     <span class="marketplace-media-placeholder"><i class="fa-solid fa-box-open"></i></span>
 {% endif %}

@@ -596,6 +596,10 @@ invoice:
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
   price_invalid: "Un montant se tape avec ses centimes s'il en a : 19,90."
+  pictures:
+    add: "Ajouter des photos"
+    remove: "Supprimer"
+    help: "La première est la photo principale du produit. Une photo ajoutée vient après les autres."
   price:
     unit: "Prix HT"
     from: "Prix HT « à partir de »"

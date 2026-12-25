@@ -1,0 +1,6 @@
+{# A product's pictures, in their order. Variables: field.value. #}
+{%- for picture in field.value|default([]) -%}
+    <img src="{{ picture.source|thumbnail(320, 320) }}" alt="" loading="lazy" style="width:7rem;height:7rem;object-fit:cover;border-radius:6px;margin:0 .5rem .5rem 0">
+{%- else -%}
+    <span class="badge-muted">—</span>
+{%- endfor -%}

@@ -15,6 +15,8 @@ use Base\Marketplace\Entity\Product;
 use Base\Marketplace\Entity\Product\Feature;
 use Base\Marketplace\Entity\Sales\Channel;
 use Base\Marketplace\Entity\Store;
+use Base\Marketplace\Enum\ProductAvailability;
+use Base\Marketplace\Form\PicturesType;
 use Base\Marketplace\Form\PriceType;
 
 /**
@@ -45,6 +47,14 @@ class ProductCrudController extends AbstractMarketplaceCrudController
         return $filters->add('parent');
     }
 
+    /** @return array<string, string> label => availability, for the pages that read it (the form has the enum's own) */
+    private static function availabilities(): array
+    {
+        $values = ProductAvailability::getPermittedValues();
+
+        return array_combine(array_map(static fn (string $value) => '@enums.product_availability.'.strtolower($value).'._singular', $values), $values);
+    }
+
     public function configureFields(string $pageName): iterable
     {
         yield IdField::new('id')->onlyOnIndex();
@@ -61,7 +71,9 @@ class ProductCrudController extends AbstractMarketplaceCrudController
         // A starting price shown as "from" (what is priced on request); empty: the lowest of the variants.
         yield PriceType::field('priceFrom', '@marketplace.admin.price.from')->setHelp('@marketplace.admin.price.from_help')->setColumns(3)->setRequired(false)->hideOnIndex();
         yield IntegerField::new('stock', '@marketplace.admin.field.stock')->setRequired(false)->setColumns(3);
-        yield SelectField::new('availability', '@marketplace.admin.field.availability')->setColumns(3)->hideOnIndex();
+        yield SelectField::new('availability', '@marketplace.admin.field.availability')->setChoices(self::availabilities())->setColumns(3)->hideOnIndex();
+        // Its pictures, in their order: the first one is the product's on the shop's pages.
+        yield PicturesType::field('images', '@marketplace.admin.field.images')->setColumns(12)->hideOnIndex();
         yield SelectField::new('channels', '@marketplace.admin.field.channels')->setClass(Channel::class)->allowMultipleChoices()->setRequired(false)->setColumns(6)->hideOnIndex();
         // features are the thread's tags (Product::$features aliases the column)
         yield SelectField::new('tags', '@marketplace.admin.field.features')->setClass(Feature::class)->allowMultipleChoices()->setRequired(false)->setColumns(6)->hideOnIndex();

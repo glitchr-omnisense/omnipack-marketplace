@@ -579,6 +579,10 @@ invoice:
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
   price_invalid: "An amount is typed with its cents when it has some: 19.90."
+  pictures:
+    add: "Add pictures"
+    remove: "Remove"
+    help: "The first one is the product’s main picture. A picture added goes after the others."
   price:
     unit: "Price excl. VAT"
     from: "Price excl. VAT, \"from\""
