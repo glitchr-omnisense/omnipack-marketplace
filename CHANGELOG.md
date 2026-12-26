@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+### Before updating
+
+No schema change, and no key of the texts or of the configuration is gone. `public/css/marketplace.css` changed: run
+`assets:install`. What a shop will see change:
+
+- **No invoice without its seller.** Issuing one is refused while `marketplace.invoice.seller`, or the store, names no
+  name, no address, no city (the few countries without one apart), or no VAT number where VAT is charged, and while a
+  value is a blank left for later (`[VAT number to supply]`). With `auto_issue` a paid order then has no invoice until
+  they are supplied, and none is issued by itself afterwards: the back office's orders and invoices name those waiting,
+  each is issued from its page. To check first: the seller's block, and the VAT number of each store.
+- **Prices are typed as they are read** - 19,90, no longer 1990 - on the back office's screens of the products, the
+  options, the shipping methods and the quotes' lines, and on every screen that inherits their fields without declaring
+  its own (omnipack/restaurant's dishes and menus, omnipack/classroom's resources, omnipack/forge's licences and hour
+  packs, an application's own). What is stored has not changed. Tell who types them: 1990 is now 1,990.00. A negative
+  price is refused, an option's apart.
+- **The delivery's charge is VAT included on every page**, as invoices already counted it. The totals paid are the same;
+  the total before VAT and the VAT of an order with a delivery are not, on its pages and in its mail. A shop that typed
+  its charges before VAT charges that much too little: it types them again, VAT included.
+- **An accepted or paid quote is locked**: neither edited nor deleted. "Withdraw the quote" cancels its waiting order with
+  it. A quote's status is chosen in a list.
+- **Among several stores, an owner sees theirs only**: orders, quotes, invoices, payments, parcels and the list to ship.
+  Nothing changes for who owns all of them or none, nor where the application sets its own `setEntityPermission()`.
+- **The quotes' words** fit any trade ("devis", "prix unitaire", "départ usine") in place of a wine merchant's; the files
+  are named `devis-<reference>.pdf`. The former words are written back in the application's own translations (below).
+- **An invoice's discounted line** prints the price agreed for one and the discount, also when an invoice already issued
+  is printed again. Its amounts have not changed.
+- **A template of the application's own hides what changed in the bundle's.** To compare, where one stands in for it:
+  `client/_totals`, `client/_vat`, `client/cart`, `client/checkout` (whom to invoice for a quote's order), `client/order`,
+  `client/quote/index` and `show` (giving up an accepted quote), `quote/quote.pdf`, `invoice/invoice.pdf`,
+  `email/order_confirmation`, `email/quote_sent`, `admin/shipping_queue` (its forms: a parcel without a number).
+- **A member who changes their e-mail address** must lose their confirmation (`verify(false)`) in an application that lets
+  them: quotes are given to the account that confirmed the address they were sent to.
+
 ### Changed
 
 - `Controller\Client\PaymentController` takes its event dispatcher as

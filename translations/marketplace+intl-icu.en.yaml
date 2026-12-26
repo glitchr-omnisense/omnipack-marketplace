@@ -324,7 +324,7 @@ quote:
     locked: "{reference} is accepted: its lines, discount and prices are its order's, they no longer change. To change it, withdraw it first."
     withdraw: "Withdraw the quote"
     withdraw_confirm: "Withdraw this accepted quote? Its waiting order is cancelled with it and the client can no longer pay it. The site does not tell them: write to them."
-    withdrawn: "{reference} is withdrawn, its waiting order cancelled. Tell {email}: the site does not. The quote may be taken up and sent again."
+    withdrawn: "{reference} is withdrawn, its waiting order cancelled. Tell {email}: the site does not. To take it up: its status set back to \"Being written\", it is sent again."
     withdraw_refused: "{reference} can no longer be withdrawn: its order is paid or already handled."
     withdraw_invoiced: "{reference} has an invoice: make a credit note of it first, then withdraw the quote."
     save_and_send: "Save and send"

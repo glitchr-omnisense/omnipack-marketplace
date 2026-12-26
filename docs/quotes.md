@@ -19,7 +19,9 @@ order: 34
    `marketplace_admin_quotes`): lines - a product of the catalogue or a free
    line (the transport, a fitting) -, `quantity` at `lotPrice`, typed in euros
    and kept in cents (`lotSize` over 1: sold by several, the price is the
-   pack's), a discount, a date; "Envoyer" mails the client their link
+   pack's; beside a product, a price and a label left empty are the
+   product's once saved; a line given away is typed 0), a discount, a date;
+   "Envoyer" mails the client their link
    (`/cotation/<token>`).
 3. The client accepts it, signed in with the address of the request, once
    their account has confirmed it (`User::isVerified()`): the link opens for
@@ -53,9 +55,10 @@ opens (nor saves, left open while the client accepted), it is not deleted, and
 the pipeline opens its sheet. One action is left, "Withdraw the quote"
 (`Controller\Admin\Quote\Withdraw`, permission `MARKETPLACE_PRICING` on the
 quote): the waiting order and its payments are cancelled with it, the quote
-reads as declined and may be taken up and sent again. Refused once the order
-is paid, and while an invoice of it stands (a credit note first). The site
-does not tell the client: the page says so to the seller.
+reads as declined and may be taken up: its status set back to draft, it is
+sent again. Refused once the order is paid, and while an invoice of it stands
+(a credit note first). The site does not tell the client: the page says so to
+the seller.
 
 The client gives it up the same way, whole, from the quote's page - reached
 from the basket - as long as they have not placed its order:

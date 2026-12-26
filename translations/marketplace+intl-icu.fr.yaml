@@ -341,7 +341,7 @@ quote:
     locked: "{reference} est accepté : ses lignes, sa remise et ses prix sont ceux de la commande, ils ne changent plus. Pour le modifier, retirez-le d'abord."
     withdraw: "Retirer le devis"
     withdraw_confirm: "Retirer ce devis accepté ? Sa commande en attente est annulée avec lui et le client ne peut plus la payer. Le site ne le prévient pas : écrivez-lui."
-    withdrawn: "{reference} est retiré, sa commande en attente annulée. Prévenez {email} : le site ne le fait pas. Le devis peut être repris et envoyé à nouveau."
+    withdrawn: "{reference} est retiré, sa commande en attente annulée. Prévenez {email} : le site ne le fait pas. Pour le reprendre : son état remis à « En préparation », il s'envoie à nouveau."
     withdraw_refused: "{reference} ne peut plus être retiré : sa commande est payée ou déjà traitée."
     withdraw_invoiced: "{reference} a une facture : faites-en d'abord un avoir, puis retirez le devis."
     save_and_send: "Enregistrer et envoyer"
