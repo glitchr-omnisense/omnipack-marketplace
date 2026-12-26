@@ -309,6 +309,7 @@ quote:
   admin:
     send: "Send"
     sent: "{reference} sent to {email}."
+    not_sent: "The quotation {reference} did not leave: the message to {email} could not be sent ({error}). It stays as it was, and may be sent again."
     empty: "{reference} has nothing to sell: add its lines first."
     answered: "{reference} is no longer to be sent: it is already accepted, paid or declined."
     locked: "{reference} is accepted: its lines, discount and prices are its order's, they no longer change. To change it, withdraw it first."

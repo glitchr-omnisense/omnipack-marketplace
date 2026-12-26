@@ -10,6 +10,7 @@ use Base\Marketplace\Enum\QuoteStatus;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mailer\Event\MessageEvent;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Symfony\Component\Mime\Email;
 use Tests\Base\Marketplace\MarketplaceKernelTestCase;
 use Tests\Base\Marketplace\QuoteFixtureTrait;
@@ -88,6 +89,27 @@ final class QuoteSendingTest extends MarketplaceKernelTestCase
         self::assertSame(120050, $quote->getTotal());
         self::assertSame(QuoteStatus::SENT, $quote->getStatus());
         self::assertTrue($quote->isAcceptable());
+    }
+
+    /** The mail that does not leave: the quote is not said sent, and the seller reads why. */
+    public function testAQuoteWhoseMailFailsIsNotSent(): void
+    {
+        $quote = $this->requested()->setValidUntil(null);
+        $this->entityManager->flush();
+        self::getContainer()->get('event_dispatcher')->addListener(MessageEvent::class, static function (): void {
+            throw new TransportException('Connection refused by smtp.example.org');
+        }, 50);
+
+        $response = $this->saveAndSend($quote, ['lines' => [0 => ['lotPrice' => '1200,50']]]);
+        self::assertSame(302, $response->getStatusCode(), $this->said($response));
+
+        $page = $this->text($this->open('/admin/quotes'));
+        self::assertStringContainsString("n'est pas parti", $page);
+        self::assertStringContainsString('Connection refused by smtp.example.org', $page);
+        $quote = $this->reread($quote);
+        self::assertSame(QuoteStatus::REQUESTED, $quote->getStatus());
+        self::assertNull($quote->getValidUntil());
+        self::assertSame(120050, $quote->getTotal(), 'what was typed is kept');
     }
 
     public function testANewLineStartsWithOneUnitSoldByOne(): void

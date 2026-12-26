@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- A quote whose mail could not leave was marked sent all the same, on an error page. The mail goes first; when it fails
+  the quote stays as it was and the seller reads why.
 - An account whose address is not confirmed was told "No quotation yet" while one waited for it. The page of its quotes
   says to confirm the address, and the link of the confirmation's mail leads back to the quote, not to the profile.
 - The seller's identity asked of an invoice refuses blanks, not names: "Todo Vino SL", "Rua Todo o Mundo 3" or

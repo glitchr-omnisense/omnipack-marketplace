@@ -326,6 +326,7 @@ quote:
   admin:
     send: "Envoyer"
     sent: "{reference} envoyé à {email}."
+    not_sent: "Le devis {reference} n'est pas parti : le message à {email} n'a pas pu être envoyé ({error}). Il reste tel qu'il était ; il peut être renvoyé."
     empty: "{reference} n'a rien à vendre : ajoutez ses lignes d'abord."
     answered: "{reference} n'est plus à envoyer : il est déjà accepté, payé ou refusé."
     locked: "{reference} est accepté : ses lignes, sa remise et ses prix sont ceux de la commande, ils ne changent plus. Pour le modifier, retirez-le d'abord."
