@@ -306,6 +306,9 @@ quote:
     lot_price_help: "The price of one unit; sold by several, the price of the pack. Empty: the product's price in the catalogue. Given away: 0."
     price_missing: "A price is missing: a line given away is typed 0."
     label_help: "Empty: the name of the product chosen."
+    vat: "VAT {rate}"
+    vat_saved: "VAT of the lines saved: {lines}."
+    untaxed: "Without VAT: {lines}. No rate applies to them, though the store charges VAT. A free line follows the store's rate; to check before sending."
     lot_price_short: "Unit price excl. VAT"
     amount: "Amount excl. VAT"
   admin:

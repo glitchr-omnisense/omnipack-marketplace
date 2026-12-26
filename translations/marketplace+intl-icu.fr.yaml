@@ -323,6 +323,9 @@ quote:
     lot_price_help: "Le prix d'une unité ; vendu par plusieurs, le prix de l'ensemble. Vide : le prix du produit au catalogue. Offert : 0."
     price_missing: "Il manque un prix : une ligne offerte se tape 0."
     label_help: "Vide : le nom du produit choisi."
+    vat: "TVA {rate}"
+    vat_saved: "TVA des lignes enregistrées : {lines}."
+    untaxed: "Sans TVA : {lines}. Aucun taux ne s'y applique, alors que la boutique facture la TVA. Une ligne libre suit le taux de la boutique ; à vérifier avant l'envoi."
     lot_price_short: "Prix unitaire HT"
     amount: "Montant HT"
   admin:

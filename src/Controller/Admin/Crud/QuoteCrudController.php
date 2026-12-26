@@ -32,6 +32,7 @@ use Base\Marketplace\Form\QuoteLineType;
 use Base\Marketplace\Repository\QuoteRepository;
 use Base\Marketplace\Security\MarketplaceVoter;
 use Base\Marketplace\Service\QuoteSending;
+use Base\Marketplace\Service\QuoteVat;
 use Base\Marketplace\Service\QuoteWithdrawal;
 use Base\Contract\UnitOfWork;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
@@ -60,6 +61,7 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
     private TranslatorInterface $translator;
     private QuoteRepository $quotes;
     private QuoteSending $sending;
+    private QuoteVat $vat;
 
     private ?\Base\Marketplace\Quote\Signature\QuoteSignatures $signatures = null;
 
@@ -75,6 +77,13 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
     public function setQuoteSending(QuoteSending $sending): void
     {
         $this->sending = $sending;
+    }
+
+    /** @internal */
+    #[Required]
+    public function setQuoteVat(QuoteVat $vat): void
+    {
+        $this->vat = $vat;
     }
 
     #[Required]
@@ -213,12 +222,29 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('attachments', '@marketplace.quote.attachments')->hideOnForm()->hideOnIndex()
             ->setTemplatePath('@Marketplace/admin/field/attachments.html.twig');
         yield TextareaField::new('message', '@marketplace.quote.message')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.message_help');
-        yield CollectionField::new('lines', '@marketplace.quote.lines')->setEntryType(QuoteLineType::class)->allowAdd()->allowDelete()->onlyOnForms()
+        yield CollectionField::new('lines', '@marketplace.quote.lines')->setHelp(Crud::PAGE_EDIT === $pageName ? $this->vatHelp() : '')->setEntryType(QuoteLineType::class)->allowAdd()->allowDelete()->onlyOnForms()
             // A line added starts as a QuoteLine does, one unit sold by one: its fields came empty, and required.
             ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true, 'prototype_data' => new QuoteLine()]);
-        yield TextField::new('lines', '@marketplace.quote.lines')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/quote_lines.html.twig');
+        yield TextField::new('lines', '@marketplace.quote.lines')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/quote_lines.html.twig')
+            ->formatValue(fn ($value, Quote $quote) => ['vat' => $this->vat->of($quote), 'untaxed' => $this->vat->untaxed($quote)]);
         yield PriceType::field('total', '@marketplace.quote.total_ht')->onlyOnIndex();
         yield DateTimeField::new('createdAt', '@marketplace.admin.field.created_at')->onlyOnIndex();
+    }
+
+    /** What VAT the lines will bear, as they were saved: a free line without any is said before the quote is sent. */
+    private function vatHelp(): string
+    {
+        $quote = $this->adminContext->getEntity();
+        if (!$quote instanceof Quote || $quote->getLines()->isEmpty() || null === $vat = $this->vat->of($quote)) {
+            return '';
+        }
+        $percent = new \NumberFormatter($this->translator->getLocale(), \NumberFormatter::PERCENT);
+        $percent->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 2);
+        $lines = array_map(static fn (QuoteLine $line, float $rate) => $line.' '.$percent->format($rate), array_values($quote->getLines()->toArray()), $vat['rates']);
+        $untaxed = $this->vat->untaxed($quote);
+
+        return $this->translator->trans('@marketplace.quote.line.vat_saved', ['{lines}' => implode(', ', $lines)])
+            .($untaxed ? ' '.$this->translator->trans('@marketplace.quote.line.untaxed', ['{lines}' => implode(', ', $untaxed)]) : '');
     }
 
     public function createEntity(string $entityFqcn): object

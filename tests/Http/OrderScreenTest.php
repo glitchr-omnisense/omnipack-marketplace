@@ -6,6 +6,7 @@ use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Entity\Order\Address\BillingAddress;
 use Base\Marketplace\Entity\Order\Method\ShippingMethod;
+use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Entity\Quote\QuoteLine;
 use Base\Marketplace\Event\OrderPaidEvent;
 use Base\Marketplace\EventListener\InvoiceOnPaymentListener;
@@ -161,9 +162,43 @@ final class OrderScreenTest extends MarketplaceKernelTestCase
 
         $page = $this->text($this->open('/admin/quotes/'.$quote->getId()));
 
-        self::assertStringContainsString('Enseigne lumineuse 1 200,50 € 1 1 200,50 €', $page);
-        self::assertStringContainsString('Pose sur place 350,00 € 2 700,00 €', $page);
+        self::assertStringContainsString('Enseigne lumineuse TVA 0 % 1 200,50 € 1 1 200,50 €', $page);
+        self::assertStringContainsString('Pose sur place TVA 0 % 350,00 € 2 700,00 €', $page);
         self::assertStringContainsString('1 900,50 €', $page, 'its total');
+    }
+
+    /** The VAT its lines will bear is read before it is sent: a free line has its store's rate, which may have none. */
+    public function testAQuoteSaysTheVatOfItsLines(): void
+    {
+        $this->signInToTheBackOffice('fr');
+        $sign = $this->goods('enseigne', 10000);
+        $this->vatAt(0.1, $sign);
+        $quote = $this->sentQuote(new QuoteLine($sign, 1, 10000), new QuoteLine(null, 1, 5000, 1, 'Livraison'));
+        $path = '/admin/quotes/'.$quote->getId();
+
+        $page = $this->text($this->open($path));
+        self::assertStringContainsString('enseigne TVA 10 %', $page);
+        self::assertStringContainsString('Livraison TVA 0 %', $page);
+        self::assertStringContainsString('Sans TVA : Livraison.', $page);
+        $html = html_entity_decode((string) $this->open($path.'/edit')->getContent());
+        self::assertMatchesRegularExpression('/TVA des lignes enregistrées : enseigne 10\s%, Livraison 0\s%\. Sans TVA : Livraison\./u', $html, 'and where it is written');
+
+        // The store has a rate of its own.
+        $this->vatAt(0.2);
+        $page = $this->text($this->open($path));
+        self::assertStringContainsString('enseigne TVA 10 %', $page, 'the closest one');
+        self::assertStringContainsString('Livraison TVA 20 %', $page);
+        self::assertStringNotContainsString('Sans TVA', $page);
+
+        // Or charges none: nothing to warn of. Nor of an export.
+        foreach ([fn (Quote $quote) => $quote->getStore()->setChargesVat(false), fn (Quote $quote) => $quote->setCountry('JP')->getStore()->setChargesVat(true)] as $exempt) {
+            $this->entityManager->clear();
+            $exempt($this->entityManager->find(Quote::class, $quote->getId()));
+            $this->entityManager->flush();
+            $page = $this->text($this->open($path));
+            self::assertStringContainsString('Livraison TVA 0 %', $page);
+            self::assertStringNotContainsString('Sans TVA', $page);
+        }
     }
 
     /** A blank left where the seller's VAT number goes is not frozen on an invoice: said, and no number taken. */

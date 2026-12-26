@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- A quote's free line bears no VAT when the shop's rates are only on its products, and nothing said so before the
+  invoice. The quote's page and form give each line's rate, and name the lines without VAT of a store that charges it.
 - The invoice printed a discounted line at a unit price nobody had been told (270.00 for a price of 300.00 less 10 %).
   It prints the price agreed for one, and the discount under the line's label. The amounts have not changed, nor has the
   Factur-X; an invoice already issued is printed so too.

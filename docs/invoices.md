@@ -53,6 +53,9 @@ $creditNote = $invoices->credit($invoice, 'Colis retourné');   // A-2026-000003
     VAT in the order. They are amounts the buyer paid VAT included. Each one is split between the
     rates of the lines, in proportion to their bases: an accessory charge follows the rate of what
     it accompanies.
+  - The VAT is counted line by line, each rounded to the cent, then added up: on thirty small lines it
+    may be a few cents away from the rate applied to their sum. The order, its pages and its invoice
+    count it the same way.
   - The invoice's total is exactly what the order cost.
   - The VAT breakdown by rate, the total before VAT, the VAT, the total, what was paid and what
     remains due are all kept on the invoice.

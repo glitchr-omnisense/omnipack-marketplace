@@ -32,7 +32,9 @@ order: 34
    `Service\QuoteToOrder` makes an order of the quote's money
    to the cent: each pack shared out in units when it divides to the cent, the
    discount shared between the lines, a free line a one-off product in no
-   store, taxed at the rate of the order's. The order is a cart its client
+   store, taxed at the rate of the order's - none, when the rates are only on
+   the products: the quote's page and form say the VAT of each line, and
+   which have none. The order is a cart its client
    pays as it is, or leaves: no quantity, no removal, no code, nothing added.
    The checkout asks whom to invoice (the quote's address and company already
    written in), then it is paid like any other - a transfer (the `manual`

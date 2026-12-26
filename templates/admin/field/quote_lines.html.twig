@@ -1,5 +1,6 @@
-{# A quote's lines and its total before VAT, as its client reads them (client/quote/show.html.twig). Variables: entity (the quote). #}
+{# A quote's lines and its total before VAT, as its client reads them (client/quote/show.html.twig), each with the VAT it will bear. Variables: entity (the quote), field.formattedValue ({vat, untaxed}: Service\QuoteVat). #}
 {%- set price = '@Marketplace/client/_price.html.twig' -%}
+{%- set vat = field.formattedValue.vat ?? null -%}
 {%- if entity.lines is empty -%}
     <span class="badge-muted">—</span>
 {%- else -%}
@@ -12,6 +13,7 @@
     .marketplace-lines tfoot th { font-weight: 400; text-align: right; }
     .marketplace-lines tfoot tr.is-total th, .marketplace-lines tfoot tr.is-total td { font-weight: 600; }
     .marketplace-lines tbody td:first-child { overflow-wrap: anywhere; }
+    .marketplace-lines-note { margin: .5rem 0 0; font-size: var(--admin-fs-sm); color: var(--admin-warning); }
     .marketplace-lines s { color: var(--admin-muted); margin-right: .35em; }
 </style>
 <table class="marketplace-lines">
@@ -19,7 +21,7 @@
     <tbody>
     {% for line in entity.lines %}
         <tr>
-            <td>{{ line.label ?: line.product }}</td>
+            <td>{{ line.label ?: line.product }}{% if vat %}<br><small>{{ '@marketplace.quote.line.vat'|trans({'{rate}': ((vat.rates[loop.index0] ?? 0) * 100)|invoice_rate(app.request.locale)}) }}</small>{% endif %}</td>
             <td class="field-money">{% include price with {amount: line.lotPrice, currency: entity.currency, price_tax: false} only %}{% if line.lotSize > 1 %} / {{ line.lotSize }}{% endif %}</td>
             <td class="field-number">{{ line.quantity }}{% if line.lotSize > 1 %} × {{ line.lotSize }}{% endif %}</td>
             <td class="field-money">{% include price with {amount: line.amount, currency: entity.currency, price_tax: false} only %}</td>
@@ -31,4 +33,5 @@
         <tr class="is-total"><th colspan="3">{{ '@marketplace.quote.total_ht'|trans }}</th><td class="field-money">{% include price with {amount: entity.total, currency: entity.currency, price_tax: false} only %}</td></tr>
     </tfoot>
 </table>
+{% if field.formattedValue.untaxed ?? [] %}<p class="marketplace-lines-note">{{ '@marketplace.quote.line.untaxed'|trans({'{lines}': field.formattedValue.untaxed|join(', ')}) }}</p>{% endif %}
 {%- endif -%}
