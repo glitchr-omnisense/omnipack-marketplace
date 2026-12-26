@@ -6,6 +6,7 @@ use Base\Admin\Context\AdminContext;
 use Base\Admin\Menu\MenuBuilder;
 use Base\Admin\Router\AdminUrlGenerator;
 use Base\Marketplace\Controller\Admin\Crud\QuoteCrudController;
+use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Enum\QuoteStatus;
 use Base\Marketplace\Repository\QuoteRepository;
 use Base\Marketplace\Security\MarketplaceVoter;
@@ -41,11 +42,13 @@ class QuotePipelineController extends AbstractController
             $this->adminContext->setUserMenu($this->menuBuilder->buildUserMenuDefault($this->getUser()));
         }
 
+        // The CRUD of the quotes: the application's where it extends this bundle's, which is then not registered.
+        $crud = QuoteCrudController::getCrudControllerFqcn(Quote::class) ?? QuoteCrudController::class;
         $columns = $this->quotes->pipeline();
         $links = [];
         foreach ($columns as $quotes) {
             foreach ($quotes as $quote) {
-                $links[$quote->getId()] = $this->adminUrlGenerator->setController(QuoteCrudController::class)->setAction('edit')->setEntityId($quote->getId())->generateUrl();
+                $links[$quote->getId()] = $this->adminUrlGenerator->setController($crud)->setAction('edit')->setEntityId($quote->getId())->generateUrl();
             }
         }
 
@@ -54,7 +57,7 @@ class QuotePipelineController extends AbstractController
             'columns' => $columns,
             'statuses' => QuoteStatus::pipeline(),
             'links' => $links,
-            'new' => $this->adminUrlGenerator->setController(QuoteCrudController::class)->setAction('new')->generateUrl(),
+            'new' => $this->adminUrlGenerator->setController($crud)->setAction('new')->generateUrl(),
         ]);
     }
 }

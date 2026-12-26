@@ -31,6 +31,8 @@
   day before), and says nothing of the terms where the quote has none ("conditions —"). This e-mail, the request's,
   the invoice's and the order's confirmation are written in the language of their subject, not in the worker's: an
   amount read "€ 1550.45" in a French one.
+- The quotes by status (`/admin/marketplace/quotes`) open the application's own quote screen where it extends this
+  bundle's: the page answered 500, `QuoteCrudController` being no longer the one registered.
 - `OrderReferenceTest::testATakenReferenceIsDrawnAgain()` seeds the generator anew on each attempt
   (`20261020 + $attempt`, five different references within a second). An attempt that crossed a second left an
   order drawn in the next one, whose reference the next attempt, seeded alike, set again by reflection: its flush
