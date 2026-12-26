@@ -104,8 +104,9 @@
 .marketplace-cart { margin-bottom: 1.5rem; }
 .marketplace-cart h2, .marketplace-checkout h2, .marketplace-order h2 { font-size: 17px; margin: 0 0 .6rem; color: var(--marketplace-primary); }
 .marketplace-lines { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--marketplace-line); border-radius: var(--marketplace-radius); overflow: hidden; }
-/* A table only scrolls sideways as a block, and a block table no longer spans its box: narrow screens only. */
-@media (max-width: 640px) { .marketplace-lines { display: block; overflow-x: auto; } }
+/* A table only scrolls sideways as a block, and a block table no longer spans its box: narrow screens only. No width of
+   its own there, but its box's: a host's grid or flex column was widened by it, and the page with it. */
+@media (max-width: 640px) { .marketplace-lines { display: block; overflow-x: auto; box-sizing: border-box; width: 0; min-width: 100%; } }
 .marketplace-lines th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #fff; background: var(--marketplace-primary); padding: .5rem .75rem; }
 .marketplace-lines td { padding: .55rem .75rem; border-top: 1px solid var(--marketplace-line); vertical-align: middle; }
 .marketplace-lines tbody tr:nth-child(even) td { background: var(--marketplace-pale); }
@@ -113,6 +114,14 @@
 .marketplace-lines .num { text-align: right; white-space: nowrap; }
 .marketplace-qty { display: inline-flex; gap: .3rem; align-items: center; }
 .marketplace-qty input { width: 4rem; padding: .25rem .4rem; border: 1px solid var(--marketplace-line); border-radius: 6px; font: inherit; }
+/* A phone's basket: five columns in its width, the total among them. */
+@media (max-width: 640px) {
+    .marketplace-lines th, .marketplace-lines td { padding-left: .4rem; padding-right: .4rem; }
+    .marketplace-lines th { letter-spacing: 0; }
+    .marketplace-qty { flex-wrap: wrap; justify-content: flex-end; }
+    .marketplace-qty input { width: 3rem; }
+    .marketplace-lines .marketplace-btn-danger { padding: .3rem; }
+}
 .marketplace-actions { text-align: right; margin: .75rem 0 0; }
 
 .marketplace-summary { list-style: none; margin: 0 0 1.25rem; padding: 0; border: 1px solid var(--marketplace-line); border-radius: var(--marketplace-radius); background: #fff; }

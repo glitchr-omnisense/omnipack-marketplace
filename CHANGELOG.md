@@ -21,6 +21,9 @@
 
 ### Fixed
 
+- On a phone the basket's table went past the screen, and widened the page of a host laid out as a grid: its columns
+  fit, and what does not scrolls in the table. The order's page in the back office no longer overflows for a line sold
+  with a discount.
 - In Japanese, the invoices (their pages, mails, states and the back office's messages), the quick order, the consents
   asked before paying, the quote's PDF and the names of a third of the records were missing, and read in English.
 - The words a buyer typed for a line (an engraving) lost their line breaks on the order's page in the back office.

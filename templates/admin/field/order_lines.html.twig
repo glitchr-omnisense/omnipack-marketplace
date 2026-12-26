@@ -13,6 +13,7 @@
     {# What the buyer typed for a line (an engraving) keeps its lines: they are what is made. #}
     .marketplace-lines small { white-space: pre-line; }
     .marketplace-lines s { color: var(--admin-muted); margin-right: .35em; }
+    @media (max-width: 720px) { .marketplace-lines s { display: block; margin-right: 0; } }
 </style>
 <table class="marketplace-lines">
     <thead><tr><th>{{ '@marketplace.quote.line.label'|trans }}</th><th>{{ '@marketplace.admin.price.unit'|trans }}</th><th>{{ '@marketplace.cart.quantity'|trans }}</th><th>{{ '@marketplace.quote.line.amount'|trans }}</th></tr></thead>
