@@ -167,7 +167,8 @@ final class PriceFieldTest extends MarketplaceKernelTestCase
         $response = $this->send(['options' => $options], $path);
         self::assertSame(302, $response->getStatusCode(), 'an option may take something off: '.$this->said($response));
 
-        $unfolded = static fn (Response $response): int => preg_match_all('/accordion-collapse collapse\s+show/', (string) $response->getContent());
+        // The entries of the page, not the empty one its "Add an item" copies (data-prototype).
+        $unfolded = static fn (Response $response): int => preg_match_all('/accordion-collapse collapse\s+show/', preg_replace('/data-prototype="[^"]*"/', '', (string) $response->getContent()));
         self::assertSame(0, $unfolded($this->open($path)));
         $options[0]['price'] = 'cinq';
         $response = $this->send(['options' => $options], $path);
