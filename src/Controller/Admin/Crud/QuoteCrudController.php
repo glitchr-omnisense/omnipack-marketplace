@@ -17,6 +17,7 @@ use Base\Field\TextareaField;
 use Base\Field\TextField;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
 use Base\Marketplace\Entity\Quote;
+use Base\Marketplace\Entity\Quote\QuoteLine;
 use Base\Marketplace\Entity\Store;
 use Base\Marketplace\Enum\Incoterm;
 use Base\Marketplace\Enum\QuoteStatus;
@@ -24,8 +25,11 @@ use Base\Marketplace\Enum\TradeDirection;
 use Base\Marketplace\Form\PriceType;
 use Base\Marketplace\Form\QuoteLineType;
 use Base\Marketplace\Repository\QuoteRepository;
+use Base\Marketplace\Service\QuoteSending;
 use Base\Contract\UnitOfWork;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -38,8 +42,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class QuoteCrudController extends AbstractMarketplaceCrudController
 {
+    private const SAVE_AND_SEND = 'saveAndSend';
+
     private TranslatorInterface $translator;
     private QuoteRepository $quotes;
+    private QuoteSending $sending;
 
     private ?\Base\Marketplace\Quote\Signature\QuoteSignatures $signatures = null;
 
@@ -48,6 +55,13 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
     public function setQuoteSignatures(?\Base\Marketplace\Quote\Signature\QuoteSignatures $signatures = null): void
     {
         $this->signatures = $signatures;
+    }
+
+    /** @internal */
+    #[Required]
+    public function setQuoteSending(QuoteSending $sending): void
+    {
+        $this->sending = $sending;
     }
 
     #[Required]
@@ -83,7 +97,16 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
             ->linkToCrudAction('send')
             ->displayIf(fn (Quote $quote) => $quote->getStatus()->isEditable());
 
-        $actions = parent::configureActions($actions)->add(Actions::PAGE_INDEX, $send)->add(Actions::PAGE_DETAIL, $send)->add(Actions::PAGE_EDIT, $send);
+        // On its form, a button of the form: what is typed there is saved, then sent (redirectAfterSubmit()). Posted on
+        // its own it sent the quote as it was last saved, and the prices just typed were lost.
+        $saveAndSend = Action::new(self::SAVE_AND_SEND, '@marketplace.quote.admin.save_and_send', 'fa-solid fa-paper-plane')
+            ->setCssClass('btn btn-secondary action-save')
+            ->setHtmlAttributes(['name' => 'submit_action', 'value' => self::SAVE_AND_SEND])
+            ->renderAsButton()
+            ->linkToCrudAction(Action::EDIT)
+            ->displayIf(fn (Quote $quote) => $quote->getStatus()->isEditable());
+
+        $actions = parent::configureActions($actions)->add(Actions::PAGE_INDEX, $send)->add(Actions::PAGE_DETAIL, $send)->add(Actions::PAGE_EDIT, $saveAndSend);
         // Signed in the page (omnisense/omnisign, marketplace.quotes.signature): the signed quote and its evidence.
         if (null !== $this->signatures) {
             foreach (['document' => 'fa-solid fa-file-signature', 'preuve' => 'fa-solid fa-stamp'] as $kind => $icon) {
@@ -131,7 +154,8 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
             ->setTemplatePath('@Marketplace/admin/field/attachments.html.twig');
         yield TextareaField::new('message', '@marketplace.quote.message')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.message_help');
         yield CollectionField::new('lines', '@marketplace.quote.lines')->setEntryType(QuoteLineType::class)->allowAdd()->allowDelete()->onlyOnForms()
-            ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true]);
+            // A line added starts as a QuoteLine does, one unit sold by one: its fields came empty, and required.
+            ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true, 'prototype_data' => new QuoteLine()]);
         yield TextField::new('lines', '@marketplace.quote.lines')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/quote_lines.html.twig');
         yield PriceType::field('total', '@marketplace.quote.total_ht')->onlyOnIndex();
         yield DateTimeField::new('createdAt', '@marketplace.admin.field.created_at')->onlyOnIndex();
@@ -146,6 +170,16 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
     public function setQuotes(QuoteRepository $quotes): void
     {
         $this->quotes = $quotes;
+    }
+
+    /** Saved, and sent where that is the button pressed: back to the list, where its row says so. */
+    protected function redirectAfterSubmit(Request $request, object $entity): Response
+    {
+        if ($entity instanceof Quote && self::SAVE_AND_SEND === $request->request->getString('submit_action')) {
+            $this->addFlash(...$this->sending->send($entity));
+        }
+
+        return parent::redirectAfterSubmit($request, $entity);
     }
 
     /** Numbered when saved, not when the form opens: two forms open took the same number. */

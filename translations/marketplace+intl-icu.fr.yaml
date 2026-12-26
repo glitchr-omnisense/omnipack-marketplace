@@ -320,6 +320,8 @@ quote:
     send: "Envoyer"
     sent: "{reference} envoyé à {email}."
     empty: "{reference} n'a rien à vendre : ajoutez ses lignes d'abord."
+    answered: "{reference} n'est plus à envoyer : il est déjà accepté, payé ou refusé."
+    save_and_send: "Enregistrer et envoyer"
     pipeline: "Devis"
     pipeline_lead: "Les demandes et les offres, par étape."
     new: "Nouveau devis"
@@ -328,7 +330,7 @@ quote:
     sent_subject: "Votre devis {reference} — {title}"
     sent_action: "Voir le devis"
     hello: "Bonjour {name},"
-    sent_text: "Voici notre offre pour « {title} » : {total} HT, conditions {terms}."
+    sent_text: "Voici notre offre pour « {title} » : {total} HT{with_terms, select, yes {, conditions {terms}} other {}}."
     valid: "Elle est valable jusqu'au {date}. Vous pouvez l'accepter et la régler en ligne depuis le lien ci-dessous."
   error:
     not_acceptable: "Ce devis ne peut plus être accepté."

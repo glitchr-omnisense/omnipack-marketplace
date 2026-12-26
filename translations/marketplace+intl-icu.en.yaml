@@ -303,6 +303,8 @@ quote:
     send: "Send"
     sent: "{reference} sent to {email}."
     empty: "{reference} has nothing to sell: add its lines first."
+    answered: "{reference} is no longer to be sent: it is already accepted, paid or declined."
+    save_and_send: "Save and send"
     pipeline: "Quotations"
     pipeline_lead: "The requests and the offers, by stage."
     new: "New quotation"
@@ -311,7 +313,7 @@ quote:
     sent_subject: "Your quotation {reference} — {title}"
     sent_action: "See the quotation"
     hello: "Hello {name},"
-    sent_text: "Here is our offer for \"{title}\": {total} excl. VAT, terms {terms}."
+    sent_text: "Here is our offer for \"{title}\": {total} excl. VAT{with_terms, select, yes {, terms {terms}} other {}}."
     valid: "It is valid until {date}. You can accept and pay it online from the link below."
   error:
     not_acceptable: "This quotation can no longer be accepted."

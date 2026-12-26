@@ -153,6 +153,7 @@ class QuoteController extends AbstractController
                 $mailer->send((new TemplatedEmail())
                     ->to($this->recipient)
                     ->replyTo(new Address($quote->getEmail(), $quote->getContactName()))
+                    ->locale($this->translator->getLocale())
                     ->subject(sprintf('[%s] %s — %s', $this->translator->trans('@marketplace.quote.mail.requested_tag'), $quote->getReference(), $quote->getTitle()))
                     ->htmlTemplate('@Marketplace/email/quote_requested.html.twig')
                     ->context(['quote' => $quote]));

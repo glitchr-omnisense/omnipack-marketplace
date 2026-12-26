@@ -21,6 +21,16 @@
 
 ### Fixed
 
+- "Send" on a quote's form sent the quote as it was last saved: the prices just typed were lost, and the client got an
+  offer at the former ones. The form's button is now "Save and send" (`submit_action=saveAndSend`), what is typed
+  saved, then sent. A quote already accepted, paid or declined is no longer sent again, and one sent again after its
+  date has a new one (`marketplace.quotes.validity`): its client could not have accepted it.
+- A line added to a quote starts with one unit, sold by one: its two fields came empty and required, and the form could
+  not be saved before they were filled.
+- The e-mail of a quote gives its date as the seller typed it (rendered by a worker in another time zone, it was the
+  day before), and says nothing of the terms where the quote has none ("conditions —"). This e-mail, the request's,
+  the invoice's and the order's confirmation are written in the language of their subject, not in the worker's: an
+  amount read "€ 1550.45" in a French one.
 - `OrderReferenceTest::testATakenReferenceIsDrawnAgain()` seeds the generator anew on each attempt
   (`20261020 + $attempt`, five different references within a second). An attempt that crossed a second left an
   order drawn in the next one, whose reference the next attempt, seeded alike, set again by reflection: its flush

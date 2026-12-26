@@ -450,6 +450,7 @@ class Invoices
         $subject = $this->translator?->trans($invoice->isCreditNote() ? '@marketplace.invoice.mail.credit_subject' : '@marketplace.invoice.mail.subject', ['{number}' => $invoice->getNumber()]) ?? $invoice->getNumber();
         $email = (new TemplatedEmail())
             ->to($to)
+            ->locale($this->translator?->getLocale())
             ->subject($subject)
             ->htmlTemplate('@Marketplace/email/invoice.html.twig')
             ->context(['invoice' => $invoice, 'link' => $this->signedUrl($invoice), 'attached' => self::hasPdf()]);

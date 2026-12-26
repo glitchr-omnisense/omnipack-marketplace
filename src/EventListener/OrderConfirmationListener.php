@@ -52,6 +52,7 @@ final class OrderConfirmationListener
         try {
             $this->mailer->send((new TemplatedEmail())
                 ->to($to)
+                ->locale($this->translator?->getLocale())
                 ->subject($this->translator?->trans('@marketplace.consent.mail.subject', ['{reference}' => (string) $order->getReference()]) ?? (string) $order->getReference())
                 ->htmlTemplate('@Marketplace/email/order_confirmation.html.twig')
                 ->context([

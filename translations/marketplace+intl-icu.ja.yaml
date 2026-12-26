@@ -291,6 +291,8 @@ quote:
     send: "送付する"
     sent: "{reference} を {email} に送付しました。"
     empty: "{reference} には販売する明細がありません。先に明細を追加してください。"
+    answered: "{reference} はすでに承諾、支払い、または辞退されているため、送付できません。"
+    save_and_send: "保存して送付する"
     pipeline: "お見積もり"
     pipeline_lead: "ご依頼とご提案を段階ごとに。"
     new: "新しいお見積もり"
@@ -299,7 +301,7 @@ quote:
     sent_subject: "お見積もり {reference} — {title}"
     sent_action: "お見積もりを見る"
     hello: "{name} 様"
-    sent_text: "「{title}」についてのご提案です：税抜 {total}、条件 {terms}。"
+    sent_text: "「{title}」についてのご提案です：税抜 {total}{with_terms, select, yes {、条件 {terms}} other {}}。"
     valid: "有効期限は {date} です。下のリンクからオンラインで承諾・お支払いいただけます。"
   error:
     not_acceptable: "このお見積もりは承諾できなくなりました。"
