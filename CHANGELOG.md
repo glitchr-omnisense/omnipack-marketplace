@@ -21,6 +21,13 @@
 
 ### Fixed
 
+- A negative price (a product's, a delivery's, a quote line's) is refused on its field; an option may still take
+  something off. In a currency without cents "1,200", "1.200" and "1200.00" are read, and the example of the message is
+  in the currency and the language of the field. In Arabic and in Persian the field refused the amount it had printed
+  itself.
+- A quote line whose price was left empty, or negative, was kept at 0 without a word. Beside a product of the
+  catalogue, an empty price and an empty label are now the product's; on a free line the price is asked for, 0 being
+  typed when it is given away.
 - A quote whose mail could not leave was marked sent all the same, on an error page. The mail goes first; when it fails
   the quote stays as it was and the seller reads why.
 - An account whose address is not confirmed was told "No quotation yet" while one waited for it. The page of its quotes

@@ -291,7 +291,9 @@ quote:
     lot_size: "販売単位（1：1個から）"
     lot_price: "単価（税抜・セント）"
     price: "単価（税抜）"
-    lot_price_help: "1個の価格です。複数個単位で販売する場合は、その単位の価格です。"
+    lot_price_help: "1個の価格です。複数個単位で販売する場合は、その単位の価格です。空欄の場合はカタログの価格になります。無料の場合は 0 と入力してください。"
+    price_missing: "価格が入力されていません。無料の行には 0 と入力してください。"
+    label_help: "空欄の場合は、選んだ商品の名前になります。"
     lot_price_short: "単価（税抜）"
     amount: "金額（税抜）"
   admin:
@@ -434,7 +436,8 @@ vat_number:
 
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
-  price_invalid: "金額は「19.90」のように入力してください。"
+  price_invalid: "金額は「{example}」のように入力してください。"
+  price_negative: "価格を負の値にすることはできません。"
   pictures:
     add: "写真を追加"
     remove: "削除"

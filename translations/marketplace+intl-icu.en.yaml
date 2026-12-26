@@ -303,7 +303,9 @@ quote:
     lot_size: "Sold by (1: by the unit)"
     lot_price: "Unit price excl. VAT (cents)"
     price: "Unit price excl. VAT"
-    lot_price_help: "The price of one unit; sold by several, the price of the pack."
+    lot_price_help: "The price of one unit; sold by several, the price of the pack. Empty: the product's price in the catalogue. Given away: 0."
+    price_missing: "A price is missing: a line given away is typed 0."
+    label_help: "Empty: the name of the product chosen."
     lot_price_short: "Unit price excl. VAT"
     amount: "Amount excl. VAT"
   admin:
@@ -610,7 +612,8 @@ invoice:
 
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
-  price_invalid: "An amount is typed with its cents when it has some: 19.90."
+  price_invalid: "An amount is typed with its cents when it has some: {example}."
+  price_negative: "A price cannot be negative."
   pictures:
     add: "Add pictures"
     remove: "Remove"

@@ -123,6 +123,7 @@ final class QuoteSendingTest extends MarketplaceKernelTestCase
 
         self::assertSame('1', $line->get('quantity')->getViewData());
         self::assertSame('1', $line->get('lotSize')->getViewData());
+        self::assertSame('', $line->get('lotPrice')->getViewData(), 'its price is not known yet');
     }
 
     public function testAQuoteAlreadyAnsweredIsNotSentAgain(): void

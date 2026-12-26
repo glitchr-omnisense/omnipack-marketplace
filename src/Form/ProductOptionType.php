@@ -17,7 +17,7 @@ class ProductOptionType extends AbstractType
     {
         $builder
             ->add('label', TextType::class, ['label' => '@marketplace.options.admin.label'])
-            ->add('price', PriceType::class, ['label' => '@marketplace.options.admin.extra', 'required' => false, 'empty_data' => '0'])
+            ->add('price', PriceType::class, ['label' => '@marketplace.options.admin.extra', 'required' => false, 'empty_data' => '0', 'negative' => true])
             ->add('default', CheckboxType::class, ['label' => '@marketplace.options.admin.default', 'required' => false])
             ->add('available', CheckboxType::class, ['label' => '@marketplace.options.admin.available', 'required' => false])
             ->add('position', IntegerType::class, ['label' => '@marketplace.options.admin.position', 'required' => false, 'empty_data' => '0']);

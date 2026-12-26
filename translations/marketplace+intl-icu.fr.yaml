@@ -320,7 +320,9 @@ quote:
     lot_size: "Vendu par (1 : à l'unité)"
     lot_price: "Prix unitaire HT (centimes)"
     price: "Prix unitaire HT"
-    lot_price_help: "Le prix d'une unité ; vendu par plusieurs, le prix de l'ensemble."
+    lot_price_help: "Le prix d'une unité ; vendu par plusieurs, le prix de l'ensemble. Vide : le prix du produit au catalogue. Offert : 0."
+    price_missing: "Il manque un prix : une ligne offerte se tape 0."
+    label_help: "Vide : le nom du produit choisi."
     lot_price_short: "Prix unitaire HT"
     amount: "Montant HT"
   admin:
@@ -627,7 +629,8 @@ invoice:
 
 # The back office's column and field labels (the CRUD controllers name them: @marketplace.admin.field.*).
 admin:
-  price_invalid: "Un montant se tape avec ses centimes s'il en a : 19,90."
+  price_invalid: "Un montant se tape avec ses centimes s'il en a : {example}."
+  price_negative: "Un prix ne peut pas être négatif."
   pictures:
     add: "Ajouter des photos"
     remove: "Supprimer"
