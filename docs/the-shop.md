@@ -53,7 +53,9 @@ order. Nothing is ever cut below zero.
 Checkout asks for a delivery address and a shipping method only when some
 line is shippable. A shipping method in the order's currency is offered with
 its charge: `RATE_FLAT` costs its unit price once, `RATE_PRIORITY` costs it
-per shipping unit (from the product's weight, or one per item).
+per shipping unit (from the product's weight, or one per item). The page
+gives the order's total with each of them, the one ticked right above the
+button to pay, without a script.
 
 That unit price is **what the customer pays, VAT included**, as an invoice
 treats it: 14.90 typed adds 14.90 to the total, whatever the VAT. The basket,

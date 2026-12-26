@@ -5,6 +5,7 @@ namespace Base\Marketplace\Controller\Client;
 use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Entity\Order\Consent;
 use Base\Marketplace\Entity\Order\Method\PaymentMethod;
+use Base\Marketplace\Entity\Order\Method\ShippingMethod;
 use Base\Marketplace\Entity\Order\OrderItem;
 use Base\Marketplace\Entity\Product;
 use Base\Marketplace\Entity\Store;
@@ -145,7 +146,7 @@ class CartController extends AbstractController
                 // Submitted whatever was posted: a box left unticked is not posted at all.
                 $consent->submit($request->request->all('consent'));
                 if (!$consent->isValid()) {
-                    return $this->page($cart, $methods, $shipping, $billing, $consent, $statements, $request);
+                    return $this->page($cart, $methods, $pricing, $shipping, $billing, $consent, $statements, $request);
                 }
             }
             $method = UnitOfWorks::repositories($this->unitOfWork)->of(PaymentMethod::class)->find($request->request->getInt('method'));
@@ -158,7 +159,7 @@ class CartController extends AbstractController
             if ($billing->isAsked($cart) && $request->request->has('billing') && ($error = $billing->apply($cart, $request->request->all('billing')))) {
                 $this->addFlash('error', $this->translator->trans('@marketplace.'.$error));
 
-                return $this->page($cart, $methods, $shipping, $billing, $consent, $statements, $request);
+                return $this->page($cart, $methods, $pricing, $shipping, $billing, $consent, $statements, $request);
             }
 
             if ($shipping->needsShipping($cart)) {
@@ -203,7 +204,7 @@ class CartController extends AbstractController
         $pricing->reprice($cart);
         $this->unitOfWork->flush();
 
-        return $this->page($cart, $methods, $shipping, $billing, $consent, $statements);
+        return $this->page($cart, $methods, $pricing, $shipping, $billing, $consent, $statements);
     }
 
     /**
@@ -211,19 +212,49 @@ class CartController extends AbstractController
      * @param list<ConsentStatement> $statements
      * @param Request|null           $refused    what was posted and is given back, something wrong or missing in it
      */
-    private function page(Order $cart, array $methods, Shipping $shipping, Billing $billing, ?FormInterface $consent, array $statements, ?Request $refused = null): Response
+    private function page(Order $cart, array $methods, Pricing $pricing, Shipping $shipping, Billing $billing, ?FormInterface $consent, array $statements, ?Request $refused = null): Response
     {
+        $options = $shipping->optionsFor($cart);
+        $needsShipping = $shipping->needsShipping($cart);
+
         return $this->render('@Marketplace/client/checkout.html.twig', [
             'order' => $cart,
             'methods' => $methods,
-            'needs_shipping' => $shipping->needsShipping($cart),
-            'shipping_options' => $shipping->optionsFor($cart),
+            'needs_shipping' => $needsShipping,
+            'shipping_options' => $options,
+            'delivery_totals' => $needsShipping && [] !== $methods ? $this->deliveryTotals($cart, $options, $pricing) : [],
             'address' => $shipping->addressOf($cart),
             'needs_billing' => $billing->isAsked($cart),
             'billing' => $refused?->request->has('billing') ? Billing::typed($refused->request->all('billing')) : $billing->addressOf($cart),
             'consent' => $consent?->createView(),
             'consent_statements' => $statements,
         ], new Response(null, $refused ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
+    }
+
+    /**
+     * What the order comes to with each way to deliver it: the order itself, priced with that one as paying does, then
+     * given back the one it has. The page needs no script to say the total of the one chosen.
+     *
+     * @param array<array{method: ShippingMethod, charge: int}> $options
+     *
+     * @return array<int, string> the lines under the articles, by the method's id
+     */
+    private function deliveryTotals(Order $cart, array $options, Pricing $pricing): array
+    {
+        [$method, $charge] = [$cart->getShippingMethod(), $cart->getShippingCharge()];
+        $totals = [];
+        try {
+            foreach ($options as $option) {
+                $cart->setShippingMethod($option['method'])->setShippingCharge($option['charge']);
+                $pricing->reprice($cart);
+                $totals[(int) $option['method']->getId()] = $this->renderView('@Marketplace/client/_totals.html.twig', ['order' => $cart, 'part' => 'totals']);
+            }
+        } finally {
+            $cart->setShippingMethod($method)->setShippingCharge($charge);
+            $pricing->reprice($cart);
+        }
+
+        return $totals;
     }
 
     /** @param list<ConsentStatement> $statements */

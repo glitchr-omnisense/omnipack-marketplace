@@ -133,6 +133,18 @@
 .marketplace-method { display: flex; align-items: center; gap: .6rem; width: 100%; box-sizing: border-box; padding: .7rem .9rem; border: 1px solid var(--marketplace-line); border-radius: var(--marketplace-radius); background: #fff; cursor: pointer; }
 .marketplace-method:has(input:checked) { border-color: var(--marketplace-accent); background: var(--marketplace-pale); }
 .marketplace-method-label { font-weight: bold; }
+/* What the order comes to with each way to deliver it (client/checkout): the chosen one's alone, right above the button.
+   A browser without :has() shows each one's under it. A host may dress a form's lists as errors: these are not. */
+.marketplace-delivery-total { width: 100%; }
+.marketplace-delivery-total .marketplace-summary { margin: 0; }
+.marketplace-methods .marketplace-delivery-total li { color: inherit; font-size: inherit; font-weight: inherit; }
+.marketplace-methods .marketplace-delivery-total .marketplace-summary-total { font-weight: bold; }
+.marketplace-methods .marketplace-delivery-total .marketplace-summary-discount { color: var(--marketplace-ok); }
+@supports selector(:has(input)) {
+    .marketplace-method:has(input:not(:checked)) + .marketplace-delivery-total { display: none; }
+    .marketplace-delivery-total { order: 1; }
+    .marketplace-delivery-total ~ .marketplace-btn { order: 2; }
+}
 
 .marketplace-state { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: 11px; font-weight: bold; background: var(--marketplace-panel); color: var(--marketplace-primary); vertical-align: middle; }
 .marketplace-state-order_confirm, .marketplace-state-order_confirm_partial, .marketplace-state-order_shipped, .marketplace-state-order_complete, .marketplace-state-order_complete_review, .marketplace-state-order_return_received { background: #e1f3dc; color: var(--marketplace-ok); }

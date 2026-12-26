@@ -29,9 +29,10 @@ No schema change, and no key of the texts or of the configuration is gone. `publ
 - **An invoice's discounted line** prints the price agreed for one and the discount, also when an invoice already issued
   is printed again. Its amounts have not changed.
 - **A template of the application's own hides what changed in the bundle's.** To compare, where one stands in for it:
-  `client/_totals`, `client/_vat`, `client/cart`, `client/checkout` (whom to invoice for a quote's order), `client/order`,
-  `client/quote/index` and `show` (giving up an accepted quote), `quote/quote.pdf`, `invoice/invoice.pdf`,
-  `email/order_confirmation`, `email/quote_sent`, `admin/shipping_queue` (its forms: a parcel without a number).
+  `client/_totals`, `client/_vat`, `client/cart`, `client/checkout` (whom to invoice for a quote's order, the total of
+  each delivery), `client/order`, `client/quote/index` and `show` (giving up an accepted quote), `quote/quote.pdf`,
+  `invoice/invoice.pdf`, `email/order_confirmation`, `email/quote_sent`, `admin/shipping_queue` (its forms: a parcel
+  without a number).
 - **A member who changes their e-mail address** must lose their confirmation (`verify(false)`) in an application that lets
   them: quotes are given to the account that confirmed the address they were sent to.
 
@@ -54,6 +55,10 @@ No schema change, and no key of the texts or of the configuration is gone. `publ
 
 ### Fixed
 
+- The checkout's total left the delivery out, or gave the one of a payment that had not gone through, and the button to
+  pay came right under it. The total shown is now that of the delivery ticked, right above the button, without a
+  script: the order's own computation, what it is charged and invoiced. The delivery ticked is the order's while it is
+  offered, else the first: none was ticked where the shop no longer offered it.
 - A quote line, or an option of a product, refused in the back office came back folded: nothing seemed to happen, the
   message being inside. The form refused comes back with them unfolded.
 - On a phone the basket's table went past the screen, and widened the page of a host laid out as a grid: its columns

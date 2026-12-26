@@ -1,10 +1,14 @@
-{# An order's totals: lines (before VAT), discount and shipping (VAT included, as they are paid), then HT / VAT / TTC or the exemption's mention (_vat). Variables: order. #}
+{# An order's totals: lines (before VAT), discount and shipping (VAT included, as they are paid), then HT / VAT / TTC or the exemption's mention (_vat). Variables: order; part, 'lines' or 'totals' (what is under them) for one of the two alone. #}
+{% set _part = part|default('') %}
 {% set _paid_tax = order.vatCharge > 0 ? 'incl' : false %}
 <ul class="marketplace-summary">
+    {% if _part != 'totals' %}
     {% for line in order.items %}
         <li><span>{{ line.quantity }} × {{ line.product ? line.product.title : line }}</span>
             <span>{% if line.discountCharge > 0 %}<s class="marketplace-was">{% include '@Marketplace/client/_price.html.twig' with {amount: line.grossPrice, currency: order.currency} %}</s> {% endif %}{% include '@Marketplace/client/_price.html.twig' with {amount: line.salePrice, currency: order.currency} %}</span></li>
     {% endfor %}
+    {% endif %}
+    {% if _part != 'lines' %}
     {% if order.discountCharge > 0 %}
         <li class="marketplace-summary-discount"><span>{{ '@marketplace.cart.discount'|trans }}{% for coupon in order.coupons %} <code>{{ coupon.code }}</code>{% endfor %}</span><span>− {% include '@Marketplace/client/_price.html.twig' with {amount: order.discountCharge, currency: order.currency, price_tax: _paid_tax} %}</span></li>
     {% endif %}
@@ -12,4 +16,5 @@
         <li><span>{{ '@marketplace.shipping.title'|trans }} : {{ order.shippingMethod.label }}</span>{% include '@Marketplace/client/_price.html.twig' with {amount: order.shippingCharge, currency: order.currency, price_tax: _paid_tax} %}</li>
     {% endif %}
     {% include '@Marketplace/client/_vat.html.twig' with {order: order, layout: 'list'} only %}
+    {% endif %}
 </ul>

@@ -1,14 +1,16 @@
 {% extends '@Marketplace/client/layout.html.twig' %}
 
 {% set store = order.store %}
+{# What the order comes to with each way to deliver it, by the method's id. Empty: nothing to choose, one total. #}
+{% set _delivery_totals = delivery_totals|default({}) %}
 {% block marketplace_title %}{{ '@marketplace.checkout.title'|trans }}{% endblock %}
 {% block marketplace_crumbs %}<span>›</span> <a href="{{ path('marketplace_cart') }}">{{ '@marketplace.cart.title'|trans }}</a> <span>›</span> <span>{{ '@marketplace.checkout.title'|trans }}</span>{% endblock %}
 
 {% block marketplace_body %}
 <section class="marketplace-checkout">
     <h2>{{ '@marketplace.checkout.review'|trans }}</h2>
-    {% include '@Marketplace/client/_totals.html.twig' with {order: order} %}
-    {% if needs_shipping and not order.shippingMethod %}<p class="marketplace-note">{{ '@marketplace.shipping.plus'|trans }}</p>{% endif %}
+    {% include '@Marketplace/client/_totals.html.twig' with {order: order, part: _delivery_totals ? 'lines' : ''} %}
+    {% if needs_shipping and (_delivery_totals or not order.shippingMethod) %}<p class="marketplace-note">{{ '@marketplace.shipping.plus'|trans }}</p>{% endif %}
 
     {% if methods|length == 0 %}
         <p class="marketplace-empty">{{ '@marketplace.checkout.no_method'|trans }}</p>
@@ -33,12 +35,17 @@
         {% if shipping_options|length == 0 %}
             <p class="marketplace-empty">{{ '@marketplace.shipping.none'|trans }}</p>
         {% endif %}
+        {# The one the order has, when it is still offered; otherwise the first. #}
+        {% set _chosen = order.shippingMethod.id ?? null %}
+        {% set _chosen = _chosen in shipping_options|map(option => option.method.id) ? _chosen : (shipping_options|first).method.id ?? null %}
         {% for option in shipping_options %}
             <label class="marketplace-method">
-                <input type="radio" name="shipping" value="{{ option.method.id }}" {{ (order.shippingMethod and order.shippingMethod.id == option.method.id) or (not order.shippingMethod and loop.first) ? 'checked' }} required>
+                <input type="radio" name="shipping" value="{{ option.method.id }}" {{ _chosen == option.method.id ? 'checked' }} required>
                 <span class="marketplace-method-label">{{ option.method.label }}</span>
                 <span class="marketplace-method-extra">{% include '@Marketplace/client/_price.html.twig' with {amount: option.charge, currency: order.currency, price_tax: order.vatCharge > 0 ? 'incl' : false} %}{% if option.method.deliveryTime %} · {{ '@marketplace.shipping.days'|trans({count: option.method.deliveryTime}) }}{% endif %}</span>
             </label>
+            {# Its total: the stylesheet keeps the chosen one's alone, above the button. #}
+            {% if _delivery_totals[option.method.id] is defined %}<div class="marketplace-delivery-total">{{ _delivery_totals[option.method.id]|raw }}</div>{% endif %}
         {% endfor %}
         {% endif %}
 
