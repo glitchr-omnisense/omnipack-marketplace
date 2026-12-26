@@ -519,6 +519,8 @@ invoice:
     cart_order: "order {reference} is still a cart."
     invoiced_order: "order {reference} has its invoice already, {number}."
     seller_missing: "the seller's identity is incomplete, and an issued invoice does not change any more. To supply first: {fields}. The VAT number is typed on the store's page, the rest in the site's settings (marketplace.invoice.seller)."
+    not_issued: "Paid orders without their invoice, which could not issue itself: {orders}. The seller's identity is incomplete; to supply: {fields}. The VAT number is typed on the store's page, the rest in the site's settings (marketplace.invoice.seller). Then issue these invoices from their orders."
+    no_invoice: "No invoice yet"
     seller:
       name: "the name"
       street: "the address"

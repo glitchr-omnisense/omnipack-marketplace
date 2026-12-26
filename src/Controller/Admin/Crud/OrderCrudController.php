@@ -4,6 +4,7 @@ namespace Base\Marketplace\Controller\Admin\Crud;
 
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
+use Base\Admin\Config\Crud;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
 use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Admin\Filter\Filters;
@@ -26,6 +27,7 @@ use Base\Database\Repository\Finder\Group;
 use Base\Database\Repository\Finder\Key;
 use Base\Database\Repository\Finder\Parser;
 use Base\Marketplace\Enum\OrderState;
+use Base\Marketplace\Invoice\UnissuedInvoices;
 
 /**
  * Admin view of the orders: a list and a detail page. Their state moves
@@ -36,6 +38,7 @@ class OrderCrudController extends AbstractMarketplaceCrudController
     use OwnStoresTrait;
 
     private Invoices $invoices;
+    private UnissuedInvoices $unissued;
     private ?TranslatorInterface $translator = null;
 
     #[Required]
@@ -43,6 +46,13 @@ class OrderCrudController extends AbstractMarketplaceCrudController
     {
         $this->invoices = $invoices;
         $this->translator = $translator;
+    }
+
+    /** @internal */
+    #[Required]
+    public function setUnissuedInvoices(UnissuedInvoices $unissued): void
+    {
+        $this->unissued = $unissued;
     }
 
     private function trans(string $key, array $parameters = []): string
@@ -98,6 +108,16 @@ class OrderCrudController extends AbstractMarketplaceCrudController
         return parent::configureActions($actions)->disable(Action::NEW, Action::EDIT)
             ->add(Actions::PAGE_DETAIL, $issue)->add(Actions::PAGE_INDEX, $issue)
             ->add(Actions::PAGE_DETAIL, $unpaid)->add(Actions::PAGE_INDEX, $unpaid);
+    }
+
+    /** Above the orders: those paid whose invoice did not issue itself, and what the seller has to supply. */
+    protected function renderCrud(string $template, array $parameters): Response
+    {
+        if ('@Admin/crud/index.html.twig' === $template && null !== $warning = $this->unissued->warning($this->ownStoreIds())) {
+            $this->addFlash('warning', $warning);
+        }
+
+        return parent::renderCrud($template, $parameters);
     }
 
     /**
@@ -166,5 +186,8 @@ class OrderCrudController extends AbstractMarketplaceCrudController
                 'invoice' => $invoice,
                 'state' => implode(' · ', array_filter([$this->trans('@marketplace.invoice.admin.state.'.$invoice->getState()), $this->invoices->lifecycle($invoice), $this->invoices->guidance($invoice)])),
             ], $this->invoices->repository()->ofOrder($order)));
+        if (Crud::PAGE_DETAIL === $pageName && ($order = $this->adminContext->getEntity()) instanceof Order && null !== $reason = $this->unissued->reason($order)) {
+            yield TextField::new('invoiceRefused', '@marketplace.invoice.admin.no_invoice')->onlyOnDetail()->setCustomOption('maxLength', 1000)->formatValue(static fn () => $reason);
+        }
     }
 }

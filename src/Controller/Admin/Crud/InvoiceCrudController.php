@@ -14,6 +14,7 @@ use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
 use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Form\PriceType;
+use Base\Marketplace\Invoice\UnissuedInvoices;
 use Base\Marketplace\Service\Invoices;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,6 +43,7 @@ class InvoiceCrudController extends AbstractMarketplaceCrudController
     use OwnStoresTrait;
 
     private Invoices $invoices;
+    private UnissuedInvoices $unissued;
     private ?TranslatorInterface $translator = null;
 
     #[Required]
@@ -49,6 +51,23 @@ class InvoiceCrudController extends AbstractMarketplaceCrudController
     {
         $this->invoices = $invoices;
         $this->translator = $translator;
+    }
+
+    /** @internal */
+    #[Required]
+    public function setUnissuedInvoices(UnissuedInvoices $unissued): void
+    {
+        $this->unissued = $unissued;
+    }
+
+    /** Above the invoices: the orders paid whose own did not issue itself, and what the seller has to supply. */
+    protected function renderCrud(string $template, array $parameters): Response
+    {
+        if ('@Admin/crud/index.html.twig' === $template && null !== $warning = $this->unissued->warning($this->ownStoreIds())) {
+            $this->addFlash('warning', $warning);
+        }
+
+        return parent::renderCrud($template, $parameters);
     }
 
     public static function getEntityFqcn(): string

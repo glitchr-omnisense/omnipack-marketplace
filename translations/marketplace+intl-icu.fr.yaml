@@ -238,7 +238,7 @@ quote:
   reference: "Référence"
   title: "Objet"
   status: "État"
-  status_help: "« Accepté » et « Payé » se posent d'eux-mêmes, quand le client accepte puis règle. Choisis ici à la main, ils ferment le devis sans créer de commande."
+  status_help: "« Accepté » et « Payé » se posent d'eux-mêmes, quand le client accepte puis règle. Posés ici à la main, ils ferment le devis sans créer de commande."
   contact: "Contact"
   company: "Entreprise"
   vat: "N° TVA"
@@ -536,6 +536,8 @@ invoice:
     cart_order: "la commande {reference} est encore un panier."
     invoiced_order: "la commande {reference} a déjà sa facture, {number}."
     seller_missing: "l'identité du vendeur est incomplète, et une facture émise ne se modifie plus. À compléter d'abord : {fields}. Le numéro de TVA se saisit sur la fiche de la boutique, le reste dans les réglages du site (marketplace.invoice.seller)."
+    not_issued: "Commandes payées sans leur facture, qui n'a pas pu s'émettre d'elle-même : {orders}. L'identité du vendeur est incomplète ; à compléter : {fields}. Le numéro de TVA se saisit sur la fiche de la boutique, le reste dans les réglages du site (marketplace.invoice.seller). Émettez ensuite ces factures depuis leurs commandes."
+    no_invoice: "Pas encore de facture"
     seller:
       name: "le nom"
       street: "l'adresse"

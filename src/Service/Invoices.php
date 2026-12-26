@@ -94,9 +94,10 @@ class Invoices
         $buyer = $this->buyer($order);
         ['lines' => $lines, 'totals' => $totals] = $this->composer->amounts($order);
         $this->identified($seller, $totals);
+        [$seller, $words] = SellerIdentity::withoutWords($seller, $totals);
         $soldAt = null !== $order->getPaidAt() ? \DateTimeImmutable::createFromInterface($order->getPaidAt()) : null;
         $dueAt = $totals['due'] > 0 ? $at->modify(sprintf('+%d days', $this->paymentDays)) : $at;
-        $mentions = $this->composer->mentions($order, $buyer, $totals, $at, $dueAt);
+        $mentions = [...(null !== $words ? [$words] : []), ...$this->composer->mentions($order, $buyer, $totals, $at, $dueAt)];
 
         return $this->numbering->issue($this->prefix, $at, function (int $sequence, string $number, int $year) use ($order, $at, $seller, $buyer, $lines, $totals, $mentions, $soldAt, $dueAt) {
             $invoice = new Invoice(
@@ -122,14 +123,41 @@ class Invoices
      */
     private function identified(array $seller, array $totals): void
     {
-        $missing = [];
-        foreach (SellerIdentity::missing($seller, $totals) as $field => $value) {
-            $label = $this->trans('seller.'.(\in_array($field, ['name', 'street', 'postcode', 'city', 'vat_number', 'siren', 'siret'], true) ? $field : 'other'), ['{field}' => $field]);
-            $missing[] = '' === $value ? $label : sprintf('%s (%s)', $label, $value);
-        }
-        if ($missing) {
+        if ($missing = $this->labelled(SellerIdentity::missing($seller, $totals))) {
             throw new \LogicException($this->trans('seller_missing', ['{fields}' => implode(', ', $missing)]));
         }
+    }
+
+    /**
+     * What the seller's identity lacks for the invoice of this order, in words; nothing when it may be issued.
+     *
+     * @internal
+     *
+     * @return list<string>
+     */
+    public function lacking(Order $order): array
+    {
+        $seller = $this->composer->seller($order);
+        // Complete for an invoice that bears VAT, it is for any: the amounts are not computed for nothing.
+        $missing = SellerIdentity::missing($seller, ['vat' => 1]);
+
+        return $missing ? $this->labelled(SellerIdentity::missing($seller, $this->composer->amounts($order)['totals'])) : [];
+    }
+
+    /**
+     * @param array<string, string> $missing
+     *
+     * @return list<string>
+     */
+    private function labelled(array $missing): array
+    {
+        $labels = [];
+        foreach ($missing as $field => $value) {
+            $label = $this->trans('seller.'.(\in_array($field, ['name', 'street', 'postcode', 'city', 'vat_number', 'siren', 'siret'], true) ? $field : 'other'), ['{field}' => $field]);
+            $labels[] = '' === $value ? $label : sprintf('%s (%s)', $label, $value);
+        }
+
+        return $labels;
     }
 
     /** @param array<string, string> $parameters */
@@ -176,13 +204,14 @@ class Invoices
         $totals = $source->totals + ['paid' => 0, 'exemption' => null];
         $totals['due'] ??= ($totals['total'] ?? 0) - $totals['paid'];
         $dueAt = $totals['due'] > 0 ? $at->modify(sprintf('+%d days', $this->paymentDays)) : $at;
+        [$seller, $words] = SellerIdentity::withoutWords($this->composer->sellerFor($source->store, $source->sellerName), $totals);
 
         return [
-            'seller' => $this->composer->sellerFor($source->store, $source->sellerName),
+            'seller' => $seller,
             'buyer' => $source->buyer,
             'lines' => $source->lines,
             'totals' => $totals,
-            'mentions' => $this->composer->mentionsFor($source->buyer, $totals, $dueAt, $source->operation, $source->mentions, $source->paidAt),
+            'mentions' => [...(null !== $words ? [$words] : []), ...$this->composer->mentionsFor($source->buyer, $totals, $dueAt, $source->operation, $source->mentions, $source->paidAt)],
             'sold_at' => $source->soldAt,
             'due_at' => $dueAt,
         ];

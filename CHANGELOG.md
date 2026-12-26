@@ -21,6 +21,14 @@
 
 ### Fixed
 
+- The seller's identity asked of an invoice refuses blanks, not names: "Todo Vino SL", "Rua Todo o Mundo 3" or
+  "Studio [plan B]" were taken for texts left to complete. A seller in Singapore, Monaco, Hong Kong, Macao, Gibraltar
+  or the Vatican needs no city. Where no VAT is charged, words in place of the VAT number ("TVA non applicable, art.
+  293 B du CGI", "N/A") no longer refuse the invoice: they are not written as a number, and become a mention where the
+  invoice states no exemption.
+- An invoice that should have issued itself (`auto_issue`) and was refused for want of the seller's identity was said
+  in the log only: the back office's orders and invoices name the orders waiting and what to supply, and the order's
+  page says why it has no invoice.
 - Where there are several stores, the owner of one could issue the invoices of another's orders, credit them, send its
   quotes, mark its parcels, and read its buyers' addresses. The orders, quotes, invoices, payments and parcels listed,
   opened and acted on are now those of the owner's stores, and a quote is not given to somebody else's. Nothing

@@ -9,6 +9,7 @@ use Base\Marketplace\Entity\Order\Method\ShippingMethod;
 use Base\Marketplace\Entity\Quote\QuoteLine;
 use Base\Marketplace\Event\OrderPaidEvent;
 use Base\Marketplace\EventListener\InvoiceOnPaymentListener;
+use Base\Marketplace\Invoice\UnissuedInvoices;
 use Base\Marketplace\Service\Checkout;
 use Base\Marketplace\Service\Invoices;
 use Symfony\Component\HttpFoundation\Request;
@@ -193,6 +194,33 @@ final class OrderScreenTest extends MarketplaceKernelTestCase
         $order->getStore()->setVatNumber('FR40123456789');
         $this->entityManager->flush();
         self::assertSame($issued->getSequence() + 1, $invoices->issue($order)->getSequence(), 'the next number: none was lost');
+    }
+
+    /** An invoice that should have issued itself and could not: the back office says which, and what to supply. */
+    public function testAnInvoiceThatDidNotIssueItselfIsSaid(): void
+    {
+        $this->signInToTheBackOffice('fr');
+        $unissued = new UnissuedInvoices($this->unitOfWork, self::getContainer()->get(Invoices::class), self::getContainer()->get('translator'), true);
+        self::getContainer()->set(UnissuedInvoices::class, $unissued);
+        $order = $this->paidOrder($this->user('buyer'), [[$this->goods(), 1]]);
+        $awaited = $this->awaited();
+        self::assertNull($unissued->warning(), 'a complete seller: nothing to say');
+        self::assertStringNotContainsString('Pas encore de facture', $this->text($this->open('/admin/orders/'.$order->getId())));
+
+        $order = $this->kept($order);
+        $order->getStore()->setVatNumber('[N° TVA à fournir]');
+        $this->entityManager->flush();
+
+        foreach (['/admin/orders', '/admin/invoices'] as $path) {
+            $page = $this->text($this->open($path));
+            self::assertMatchesRegularExpression('/Commandes payées sans leur facture[^:]*: '.preg_quote($order->getReference(), '/').'\. .*le numéro de TVA \(\[N° TVA à fournir\]\)/', $page, $path);
+        }
+        $page = $this->text($this->open('/admin/orders/'.$order->getId()));
+        self::assertMatchesRegularExpression('/Pas encore de facture .*le numéro de TVA \(\[N° TVA à fournir\]\)/', $page, 'and its own page');
+        self::assertStringNotContainsString('Pas encore de facture', $this->text($this->open('/admin/orders/'.$awaited->getId())), 'whose money has not come: no invoice is due');
+
+        self::assertNull($unissued->warning([0]), 'the owner of another store is not told');
+        self::assertNull((new UnissuedInvoices($this->unitOfWork, self::getContainer()->get(Invoices::class), self::getContainer()->get('translator')))->warning(), 'nor a shop that issues them by hand');
     }
 
     /** The screens of a French back office are in French. */

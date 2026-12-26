@@ -39,6 +39,18 @@ final class SellerIdentityTest extends TestCase
         yield 'an address left for later' => [['street' => ['[Adresse à fournir]']], $taxed, ['street']];
         yield 'no postcode, as in some countries' => [['postcode' => ''], $taxed, []];
         yield 'a SIRET left for later' => [['siret' => '[SIRET]'], $taxed, ['siret']];
+        yield 'names that only look like blanks' => [['name' => 'Todo Vino SL', 'street' => ['Rua Todo o Mundo 3', '[Bâtiment B] 2e étage']], $taxed, []];
+        yield 'a name with brackets' => [['name' => 'Studio [plan B]'], $taxed, []];
+        yield 'a name to supply' => [['name' => 'TODO: legal name'], $taxed, ['name']];
+        yield 'a second address line to supply' => [['street' => ['12 rue des Tanneurs', 'Bâtiment à compléter']], $taxed, ['street']];
+        yield 'a street in English to supply' => [['street' => ['Street to fill in']], $taxed, ['street']];
+        yield 'a town that is its country' => [['city' => '', 'country' => 'SG'], $taxed, []];
+        yield 'a town missing elsewhere' => [['city' => ''], $taxed, ['city']];
+        $untaxed = ['vat' => 0, 'exemption' => null];
+        yield 'the franchise, in words' => [['vat_number' => 'TVA non applicable, art. 293 B du CGI'], $untaxed, []];
+        yield 'none, said so' => [['vat_number' => 'N/A'], ['vat' => 0, 'exemption' => InvoiceComposer::exemption(StoreVatRegime::MENTION)], []];
+        yield 'words where VAT is charged' => [['vat_number' => 'TVA non applicable, art. 293 B du CGI'], $taxed, ['vat_number']];
+        yield 'a number mistyped, no VAT charged' => [['vat_number' => 'FR40 12345678'], $untaxed, ['vat_number']];
     }
 
     /**
@@ -51,5 +63,28 @@ final class SellerIdentityTest extends TestCase
     public function testWhatIsMissing(array $seller, array $totals, array $missing): void
     {
         self::assertSame($missing, array_keys(SellerIdentity::missing($seller + self::SELLER, $totals)));
+    }
+
+    /** What stands in a VAT number's place is not printed, or sent to a platform, as one. */
+    public function testWordsAreNoVatNumber(): void
+    {
+        $untaxed = ['vat' => 0, 'exemption' => null];
+        $franchise = ['vat' => 0, 'exemption' => InvoiceComposer::exemption(StoreVatRegime::MENTION)];
+        $said = 'TVA non applicable, art. 293 B du CGI';
+
+        [$seller, $words] = SellerIdentity::withoutWords(['vat_number' => $said] + self::SELLER, $untaxed);
+        self::assertNull($seller['vat_number']);
+        self::assertSame('Atelier Martin', $seller['name']);
+        self::assertSame($said, $words, 'a mention of the invoice');
+
+        [$seller, $words] = SellerIdentity::withoutWords(['vat_number' => $said] + self::SELLER, $franchise);
+        self::assertNull($seller['vat_number']);
+        self::assertNull($words, 'the invoice says it already');
+
+        [$seller, $words] = SellerIdentity::withoutWords(['vat_number' => 'N/A'] + self::SELLER, $untaxed);
+        self::assertNull($seller['vat_number']);
+        self::assertNull($words, 'which says nothing');
+
+        self::assertSame([self::SELLER, null], SellerIdentity::withoutWords(self::SELLER, $untaxed), 'a number stays');
     }
 }

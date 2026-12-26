@@ -36,8 +36,14 @@ $creditNote = $invoices->credit($invoice, 'Colis retourné');   // A-2026-000003
   - an invoice is refused (`\LogicException`, said in the back office and in the log of `auto_issue`)
     while the seller lacks a name, an address, or a VAT number where VAT is charged, reversed or
     exempt for an export; while its number is not one; and while any field is a blank left for later
-    (`[VAT number to supply]`, `à compléter`). No number is taken, and `reissue()` is refused before
-    its credit note;
+    (`[VAT number to supply]`, `à compléter`, `TODO`). No number is taken, and `reissue()` is refused
+    before its credit note. A town that is its own country (Singapore, Monaco, Hong Kong...) needs no
+    city;
+  - where no VAT is charged, words may stand in place of the number (`TVA non applicable, art. 293 B du
+    CGI`, `N/A`): they are not written as one, on the page or in the Factur-X, and become a mention
+    when the invoice states no exemption of its own;
+  - with `auto_issue`, the back office's orders and invoices say which paid orders have no invoice for
+    this reason, and what the seller has to supply. They are issued from their orders afterwards;
   - the buyer is the customer: their company name or name, the billing address, their SIREN and
     SIRET when their User has them (`getSiren()`, `getSiret()`), and their VAT number
     (`VatCustomerInterface`). The delivery address is copied too when it differs from the billing one.
