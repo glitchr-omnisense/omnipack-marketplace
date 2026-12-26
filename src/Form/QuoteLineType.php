@@ -26,14 +26,17 @@ class QuoteLineType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // Read without opening a help, in the two fields their product fills once saved.
+        $empty = ['placeholder' => '@marketplace.quote.line.from_product'];
         $builder
-            ->add('product', SelectType::class, ['class' => Product::class, 'label' => '@marketplace.quote.line.product', 'required' => false, 'placeholder' => '@marketplace.quote.line.free'])
-            ->add('label', TextType::class, ['label' => '@marketplace.quote.line.label', 'required' => false, 'help' => '@marketplace.quote.line.label_help'])
+            ->add('product', SelectType::class, ['class' => Product::class, 'label' => '@marketplace.quote.line.product', 'required' => false, 'placeholder' => '@marketplace.quote.line.free', 'help' => '@marketplace.quote.line.product_help'])
+            ->add('label', TextType::class, ['label' => '@marketplace.quote.line.label', 'required' => false, 'help' => '@marketplace.quote.line.label_help', 'attr' => $empty])
             ->add('quantity', IntegerType::class, ['label' => '@marketplace.quote.line.quantity', 'attr' => ['min' => 1]])
             ->add('lotSize', IntegerType::class, ['label' => '@marketplace.quote.line.lot_size', 'attr' => ['min' => 1]])
             ->add('lotPrice', PriceType::class, [
                 'label' => '@marketplace.quote.line.price',
                 'help' => '@marketplace.quote.line.lot_price_help',
+                'attr' => $empty + ['inputmode' => 'decimal', 'autocomplete' => 'off'], // PriceType's own
                 'required' => false,
                 // A line just added has no price yet: an empty field, not "0,00".
                 'getter' => static fn (QuoteLine $line): ?int => null === $line->getId() && 0 === $line->getLotPrice() ? null : $line->getLotPrice(),

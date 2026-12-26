@@ -73,6 +73,8 @@ No schema change, and no key of the texts or of the configuration is gone. `publ
   hand-over says so, or its method, without a carrier nor a tracking URL, which delivers in 0 days.
 - The request, the delivery address and the message of a quote were cut at 64 characters, on one line, on its page in the
   back office. They are whole there, line by line.
+- A quote's line says that its label and its price, left empty, are filled from the product when the quote is saved: in
+  the two fields, and in the help of the product. Choosing one seemed to do nothing.
 - A quote line, or an option of a product, refused in the back office came back folded: nothing seemed to happen, the
   message being inside. The form refused comes back with them unfolded.
 - On a phone the basket's table went past the screen, and widened the page of a host laid out as a grid: its columns

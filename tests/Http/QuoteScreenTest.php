@@ -43,4 +43,19 @@ final class QuoteScreenTest extends MarketplaceKernelTestCase
         $this->entityManager->flush();
         self::assertStringContainsString("The client's request — Attachments — Message to the client —", $this->text($this->open('/admin/quotes/'.$quote->getId())));
     }
+
+    /** What is left empty beside a product is the product's once saved: the form says so where it is chosen. */
+    public function testALineSaysWhatItsProductFills(): void
+    {
+        $quote = $this->sentQuote(new QuoteLine($this->goods('panneau', 10000), 1, 10000));
+
+        [$html] = $this->form('/admin/quotes/'.$quote->getId().'/edit');
+
+        self::assertStringContainsString('Left empty, the label and the price are filled from the product when the quote is saved.', $html);
+        // Its help is an icon to open: the two fields, empty, say it themselves.
+        self::assertMatchesRegularExpression('~<input[^>]*name="crud_form\[lines\]\[0\]\[label\]"[^>]*placeholder="The product&\#0?39;s, once saved"~', $html);
+        self::assertSame(1, preg_match('~<input[^>]*name="crud_form\[lines\]\[0\]\[lotPrice\]"[^>]*>~', $html, $price));
+        self::assertMatchesRegularExpression('~placeholder="The product&\#0?39;s, once saved"~', $price[0]);
+        self::assertStringContainsString('inputmode="decimal"', $price[0]);
+    }
 }

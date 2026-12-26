@@ -310,6 +310,8 @@ quote:
     lot_price_help: "The price of one unit; sold by several, the price of the pack. Empty: the product's price in the catalogue. Given away: 0."
     price_missing: "A price is missing: a line given away is typed 0."
     label_help: "Empty: the name of the product chosen."
+    product_help: "Left empty, the label and the price are filled from the product when the quote is saved."
+    from_product: "The product's, once saved"
     vat: "VAT {rate}"
     vat_saved: "VAT of the lines saved: {lines}."
     untaxed: "Without VAT: {lines}. No rate applies to them, though the store charges VAT. A free line follows the store's rate; to check before sending."
