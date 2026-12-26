@@ -108,7 +108,6 @@ final class QuoteSendingTest extends MarketplaceKernelTestCase
         $quote = $this->requested()->setStatus(QuoteStatus::ACCEPTED);
         $this->entityManager->flush();
 
-        $this->form($this->path($quote));
         $response = $this->ask('/admin/quotes/'.$quote->getId().'/send', ['_token' => $this->actionToken('send')]);
         self::assertSame(302, $response->getStatusCode(), $this->said($response));
         self::assertSame([], $this->mailsOf($quote));

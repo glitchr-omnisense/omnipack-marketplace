@@ -68,6 +68,16 @@
                 <input type="hidden" name="_token" value="{{ csrf_token('marketplace_quote_' ~ quote.id) }}">
                 <button class="marketplace-btn" type="submit">{{ '@marketplace.quote.decline'|trans }}</button>
             </form>
+            {% elseif awaiting_payment %}
+            {# Accepted, then not wanted any more: given up whole, its basket with it (Service\QuoteWithdrawal). #}
+            <details class="marketplace-quote-give-up">
+                <summary>{{ '@marketplace.quote.give_up'|trans }}</summary>
+                <form method="post" action="{{ path('marketplace_quote_decline', {token: quote.token}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('marketplace_quote_' ~ quote.id) }}">
+                    <p class="marketplace-note">{{ '@marketplace.quote.give_up_help'|trans }}</p>
+                    <button class="marketplace-btn marketplace-btn-danger" type="submit">{{ '@marketplace.quote.give_up_confirm'|trans }}</button>
+                </form>
+            </details>
             {% endif %}
         </div>
         {% else %}

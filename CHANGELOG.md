@@ -21,6 +21,13 @@
 
 ### Fixed
 
+- An accepted quote no longer changes under its order: the seller could still edit its lines, prices, discount and
+  status, the client paying the order made of the former ones. Its form no longer opens, it is not deleted, and
+  "Withdraw the quote", on its row and its sheet, cancels its waiting order and payments with it - never a paid one,
+  nor one whose invoice stands. Its client gives it up from its page, where its basket stayed for ever; the shop is
+  told by mail.
+- `Checkout::cancel()`: an order cancelled stays cancelled when a payment page left open expires; it went back to being
+  a cart.
 - The delivery's charge is what the customer pays, VAT included, on every page as on the invoice. The basket, the
   checkout, the order's page, the back office and the confirmation counted it in the total before VAT (374.90 where
   the invoice says 372.42) and left its VAT out. The total paid has not changed. The charge is followed by "incl.

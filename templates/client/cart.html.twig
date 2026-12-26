@@ -11,7 +11,7 @@
 <section class="marketplace-cart marketplace-cart-{{ cart.store.slug }}">
     <h2><a href="{{ path('marketplace_store', {slug: cart.store.slug}) }}">{{ cart.store.title }}</a></h2>
     {# The basket of an accepted quote: paid as it is, or left there (Service\Cart). #}
-    {% if cart.isQuoted() %}<p class="marketplace-note">{{ '@marketplace.cart.quoted'|trans({reference: cart.quoteReference}) }}</p>{% endif %}
+    {% if cart.isQuoted() %}<p class="marketplace-note">{{ '@marketplace.cart.quoted'|trans({reference: cart.quoteReference}) }} <a href="{{ path('marketplace_quotes') }}">{{ '@marketplace.quote.mine'|trans }}</a></p>{% endif %}
     <table class="marketplace-lines">
         <thead><tr><th>{{ '@marketplace.cart.product'|trans }}</th><th class="num">{{ '@marketplace.cart.unit'|trans }}</th><th class="num">{{ '@marketplace.cart.quantity'|trans }}</th><th class="num">{{ '@marketplace.cart.total'|trans }}</th><th></th></tr></thead>
         <tbody>

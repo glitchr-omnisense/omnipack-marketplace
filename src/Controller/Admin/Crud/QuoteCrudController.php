@@ -25,7 +25,9 @@ use Base\Marketplace\Enum\TradeDirection;
 use Base\Marketplace\Form\PriceType;
 use Base\Marketplace\Form\QuoteLineType;
 use Base\Marketplace\Repository\QuoteRepository;
+use Base\Marketplace\Security\MarketplaceVoter;
 use Base\Marketplace\Service\QuoteSending;
+use Base\Marketplace\Service\QuoteWithdrawal;
 use Base\Contract\UnitOfWork;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,7 +40,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * catalogue or a free line, by the lot), the terms (which way, the
  * Incoterm and its place, the country), a discount and a date, then
  * "Send" mails the client their link. The pipeline (QuotePipelineController)
- * shows them by status.
+ * shows them by status. Accepted, a quote is only read, or withdrawn with its
+ * waiting order (Controller\Admin\Quote\Withdraw).
  */
 class QuoteCrudController extends AbstractMarketplaceCrudController
 {
@@ -106,7 +109,19 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
             ->linkToCrudAction(Action::EDIT)
             ->displayIf(fn (Quote $quote) => $quote->getStatus()->isEditable());
 
-        $actions = parent::configureActions($actions)->add(Actions::PAGE_INDEX, $send)->add(Actions::PAGE_DETAIL, $send)->add(Actions::PAGE_EDIT, $saveAndSend);
+        // Accepted: its order was made of its lines, the only change left is to undo both.
+        $withdraw = Action::new('withdraw', '@marketplace.quote.admin.withdraw', 'fa-solid fa-ban')
+            ->linkToCrudAction('withdraw')
+            ->askConfirmation('@marketplace.quote.admin.withdraw_confirm')
+            ->displayIf(fn (Quote $quote) => QuoteWithdrawal::isWithdrawable($quote));
+
+        $actions = parent::configureActions($actions)
+            ->add(Actions::PAGE_INDEX, $send)->add(Actions::PAGE_DETAIL, $send)->add(Actions::PAGE_EDIT, $saveAndSend)
+            ->add(Actions::PAGE_INDEX, $withdraw)->add(Actions::PAGE_DETAIL, $withdraw)
+            ->setPermission('withdraw', MarketplaceVoter::PRICING);
+        foreach ([Actions::PAGE_INDEX, Actions::PAGE_DETAIL] as $page) {
+            $actions->update($page, Action::EDIT, fn (Action $edit) => $edit->displayIf(fn (Quote $quote) => !QuoteWithdrawal::isLocked($quote)));
+        }
         // Signed in the page (omnisense/omnisign, marketplace.quotes.signature): the signed quote and its evidence.
         if (null !== $this->signatures) {
             foreach (['document' => 'fa-solid fa-file-signature', 'preuve' => 'fa-solid fa-stamp'] as $kind => $icon) {
@@ -119,6 +134,25 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         return $actions;
     }
 
+    /** Accepted, it is an agreement: read, never changed - not by a form left open while its client accepted either. */
+    public function edit(Request $request, string $entityId): Response
+    {
+        $quote = $this->findEntity($entityId);
+        if (!$quote instanceof Quote || !QuoteWithdrawal::isLocked($quote)) {
+            return parent::edit($request, $entityId);
+        }
+        $this->denyAccessUnlessGrantedToRun($this->getCrudConfig(Crud::PAGE_EDIT, Action::EDIT));
+        $this->denyAccessUnlessGrantedOn(Action::EDIT, $quote);
+        $this->addFlash('warning', $this->translator->trans('@marketplace.quote.admin.locked', ['{reference}' => $quote->getReference()]));
+
+        return $this->redirect($this->crudActionUrl(Action::DETAIL, $quote));
+    }
+
+    public function isDeletable(object $entity): bool
+    {
+        return parent::isDeletable($entity) && !($entity instanceof Quote && QuoteWithdrawal::isLocked($entity));
+    }
+
     public function configureFields(string $pageName): iterable
     {
         yield IdField::new('id')->onlyOnIndex();
@@ -126,6 +160,7 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('title', '@marketplace.quote.title')->setColumns(9);
         yield TextField::new('status', '@marketplace.quote.status')->setColumns(3)
             ->setFormType(EnumType::class)->setFormTypeOptions(['class' => QuoteStatus::class, 'choice_label' => fn (QuoteStatus $s) => '@marketplace.quote.state.'.$s->value])
+            ->setHelp('@marketplace.quote.status_help')
             ->formatValue(fn ($value) => $value instanceof QuoteStatus ? $this->translator->trans('@marketplace.quote.state.'.$value->value) : $value);
         yield TextField::new('contactName', '@marketplace.quote.contact')->setColumns(3);
         yield EmailField::new('email', '@marketplace.admin.field.email')->setColumns(3);

@@ -36,7 +36,25 @@ order: 34
    (`EventListener\QuotePaidListener`).
 
 Statuses (`Enum\QuoteStatus`): requested, draft, sent, accepted, paid,
-declined.
+declined. Accepted and paid set themselves; chosen by hand in the back
+office, they close the quote without making an order.
+
+### Accepted, it no longer changes
+
+Its order was made of its lines, discount and prices: its form no longer
+opens (nor saves, left open while the client accepted), it is not deleted, and
+the pipeline opens its sheet. One action is left, "Withdraw the quote"
+(`Controller\Admin\Quote\Withdraw`, permission `MARKETPLACE_PRICING` on the
+quote): the waiting order and its payments are cancelled with it, the quote
+reads as declined and may be taken up and sent again. Refused once the order
+is paid, and while an invoice of it stands (a credit note first). The site
+does not tell the client: the page says so to the seller.
+
+The client gives it up the same way, whole, from the quote's page - reached
+from the basket - as long as they have not placed its order:
+`marketplace.quotes.recipient` is told by mail. A payment page still open at
+the provider's may be paid after a withdrawal: the money that comes confirms
+the order, and marks the quote paid.
 
 ## Accepting by signing it (omnisense/omnisign)
 

@@ -10,6 +10,7 @@ use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Enum\QuoteStatus;
 use Base\Marketplace\Repository\QuoteRepository;
 use Base\Marketplace\Security\MarketplaceVoter;
+use Base\Marketplace\Service\QuoteWithdrawal;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -19,7 +20,8 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * The quotes as a pipeline, in the back office (it opens in the nest, like
  * every admin page): one column per status - asked, being written, sent,
  * accepted, paid, declined -, each card its client, company, terms, total
- * and how long it has waited, a click away from its form.
+ * and how long it has waited, a click away from its form - from its sheet
+ * once accepted, when it no longer changes.
  */
 #[IsGranted(MarketplaceVoter::VIEW)]
 class QuotePipelineController extends AbstractController
@@ -48,7 +50,7 @@ class QuotePipelineController extends AbstractController
         $links = [];
         foreach ($columns as $quotes) {
             foreach ($quotes as $quote) {
-                $links[$quote->getId()] = $this->adminUrlGenerator->setController($crud)->setAction('edit')->setEntityId($quote->getId())->generateUrl();
+                $links[$quote->getId()] = $this->adminUrlGenerator->setController($crud)->setAction(QuoteWithdrawal::isLocked($quote) ? 'detail' : 'edit')->setEntityId($quote->getId())->generateUrl();
             }
         }
 

@@ -18,6 +18,7 @@ use Base\Marketplace\Service\Attachments;
 use Base\Marketplace\Service\CompanyRegistry;
 use Base\Marketplace\Service\QuoteStatusGuard;
 use Base\Marketplace\Service\QuoteToOrder;
+use Base\Marketplace\Service\QuoteWithdrawal;
 use Base\Marketplace\Service\VatNumbers;
 use Base\Contract\UnitOfWork;
 use Base\Database\UnitOfWorks;
@@ -31,6 +32,7 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -64,6 +66,8 @@ class QuoteController extends AbstractController
         #[Autowire('%marketplace.quotes.attachments%')] private readonly bool $attachments = true,
         #[Autowire('%marketplace.quotes.consent%')] private readonly bool $consent = false,
         private readonly ?QuoteSignatures $signatures = null,
+        private readonly ?QuoteWithdrawal $withdrawal = null,
+        private readonly ?MailerInterface $mailer = null,
     ) {
     }
 
@@ -269,6 +273,7 @@ class QuoteController extends AbstractController
         return $response;
     }
 
+    /** No to an offer - or, once accepted, to its order not paid yet: given up whole, and the seller told, who counted on it. */
     #[Route('/%marketplace.quotes.path%/{token}/refuser', name: 'marketplace_quote_decline', requirements: ['token' => '[A-Za-z0-9_\-]{43}'], methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
     public function Decline(Request $request, string $token): Response
@@ -281,6 +286,20 @@ class QuoteController extends AbstractController
             $quote->setStatus(QuoteStatus::DECLINED);
             $this->unitOfWork->flush();
             $this->addFlash('info', $this->translator->trans('@marketplace.quote.declined', ['{reference}' => $quote->getReference()]));
+        } elseif (null !== $this->withdrawal && QuoteStatusGuard::isAwaitingPayment($quote)) {
+            if (null !== $this->withdrawal->withdraw($quote)) {
+                $this->addFlash('error', $this->translator->trans('@marketplace.quote.give_up_refused', ['{reference}' => $quote->getReference()]));
+
+                return $this->redirectToRoute('marketplace_quote', ['token' => $token]);
+            }
+            $this->addFlash('info', $this->translator->trans('@marketplace.quote.given_up', ['{reference}' => $quote->getReference()]));
+            if ($this->recipient) {
+                $this->mailer?->send((new Email())
+                    ->to($this->recipient)
+                    ->replyTo(new Address($quote->getEmail(), $quote->getContactName()))
+                    ->subject(sprintf('[%s] %s — %s', $this->translator->trans('@marketplace.quote.mail.requested_tag'), $quote->getReference(), $quote->getTitle()))
+                    ->text($this->translator->trans('@marketplace.quote.mail.given_up', ['{reference}' => $quote->getReference(), '{name}' => $quote->getContactName()])));
+            }
         }
 
         return $this->redirectToRoute('marketplace_quotes');

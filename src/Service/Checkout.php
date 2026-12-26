@@ -207,7 +207,8 @@ class Checkout
         // cancelled, a refund would no longer find the card it was paid with.
         if (!$this->isAlreadyPaid($order, $transaction)) {
             $transaction->markAsCancelled();
-            if (!$order->isConfirmed() && !$order->isCompleted() && !$this->isAwaited($order)) {
+            // Nor does an order withdrawn meanwhile come back as a cart (Service\QuoteWithdrawal).
+            if (!$order->isConfirmed() && !$order->isCompleted() && !$order->isCancelled() && !$this->isAwaited($order)) {
                 $order->markAsCart();
             }
             $this->unitOfWork()->flush();
