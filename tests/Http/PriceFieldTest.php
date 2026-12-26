@@ -12,6 +12,7 @@ use Base\Marketplace\Entity\Sales\Fee;
 use Base\Marketplace\Form\PriceType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Base\Marketplace\MarketplaceKernelTestCase;
 use Tests\Base\Marketplace\QuoteFixtureTrait;
 use Tests\Base\Marketplace\ShopFixtureTrait;
@@ -165,6 +166,12 @@ final class PriceFieldTest extends MarketplaceKernelTestCase
         $options[0]['price'] = '-0,50';
         $response = $this->send(['options' => $options], $path);
         self::assertSame(302, $response->getStatusCode(), 'an option may take something off: '.$this->said($response));
+
+        $unfolded = static fn (Response $response): int => preg_match_all('/accordion-collapse collapse\s+show/', (string) $response->getContent());
+        self::assertSame(0, $unfolded($this->open($path)));
+        $options[0]['price'] = 'cinq';
+        $response = $this->send(['options' => $options], $path);
+        self::assertSame([422, 1], [$response->getStatusCode(), $unfolded($response)], 'the option refused is open on what was refused');
     }
 
     /** Beside a product of the catalogue, an empty price and an empty label are the product's; 0 is typed, never understood. */
@@ -185,6 +192,7 @@ final class PriceFieldTest extends MarketplaceKernelTestCase
             $response = $this->send(['lines' => [0 => ['lotPrice' => (string) $typed] + $line]], $path);
             self::assertSame(422, $response->getStatusCode(), $said);
             self::assertStringContainsString($said, $this->text($response));
+            self::assertMatchesRegularExpression('/accordion-collapse collapse\s+show/', (string) $response->getContent(), 'the line is open on what was refused');
             self::assertSame(['Pose', 84556], $kept());
         }
 

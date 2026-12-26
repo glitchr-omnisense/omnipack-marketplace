@@ -46,6 +46,8 @@ class OptionGroupCrudController extends AbstractMarketplaceCrudController
         yield IntegerField::new('maximum', '@marketplace.options.admin.maximum')->setColumns(3)->setRequired(false);
         yield IntegerField::new('position', '@marketplace.options.admin.position')->setColumns(3)->hideOnIndex();
         yield CollectionField::new('options', '@marketplace.options.admin.options')->setEntryType(ProductOptionType::class)
-            ->allowAdd()->allowDelete()->hideOnIndex()->setFormTypeOptions(['by_reference' => false, 'allow_object' => true]);
+            ->allowAdd()->allowDelete()->hideOnIndex()
+            // Refused, the form comes back with its options unfolded: folded, they hid why.
+            ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true, 'entry_collapsed' => !$this->container->get('request_stack')->getCurrentRequest()?->isMethod('POST')]);
     }
 }

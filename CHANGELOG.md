@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- A quote line, or an option of a product, refused in the back office came back folded: nothing seemed to happen, the
+  message being inside. The form refused comes back with them unfolded.
 - On a phone the basket's table went past the screen, and widened the page of a host laid out as a grid: its columns
   fit, and what does not scrolls in the table. The order's page in the back office no longer overflows for a line sold
   with a discount.
