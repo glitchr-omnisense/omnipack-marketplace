@@ -218,6 +218,7 @@ quote:
   requested_text: "Your request {reference} is recorded. We answer you at {email}."
   mine: "My quotations"
   none: "No quotation yet."
+  none_unconfirmed: "Your address {email} is not confirmed yet: <a href=\"{verify}\">confirm it</a> to see the quotations sent to it."
   reference: "Reference"
   title: "Subject"
   status: "Status"

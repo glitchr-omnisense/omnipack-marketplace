@@ -206,6 +206,7 @@ quote:
   requested_text: "ご依頼 {reference} を受け付けました。{email} 宛にご返信いたします。"
   mine: "お見積もり一覧"
   none: "お見積もりはまだありません。"
+  none_unconfirmed: "メールアドレス {email} はまだ確認されていません。このアドレス宛てのお見積もりを表示するには、<a href=\"{verify}\">アドレスをご確認ください</a>。"
   reference: "番号"
   title: "件名"
   status: "状態"

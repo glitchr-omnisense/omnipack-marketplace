@@ -2,6 +2,7 @@
 
 namespace Tests\Base\Marketplace\Http;
 
+use App\Entity\User\Token;
 use Base\Entity\User;
 use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Entity\Quote\QuoteLine;
@@ -65,11 +66,45 @@ final class QuoteClientTest extends MarketplaceKernelTestCase
         $page = $this->open('/mes-cotations');
         self::assertSame(200, $page->getStatusCode());
         self::assertStringNotContainsString($this->quote->getReference(), (string) $page->getContent());
+        self::assertMatchesRegularExpression('~'.preg_quote($this->reader->getEmail(), '~').'.*<a href="[^"]*/verify-email"~', (string) $page->getContent(), 'but why, and what to do');
         self::assertSame([], $this->repository(Quote::class)->findForClient($this->reader));
 
         $this->reader->verify();
         $this->entityManager->flush();
-        self::assertStringContainsString($this->quote->getReference(), (string) $this->open('/mes-cotations')->getContent(), 'confirmed: theirs');
+        $page = (string) $this->open('/mes-cotations')->getContent();
+        self::assertStringContainsString($this->quote->getReference(), $page, 'confirmed: theirs');
+        self::assertStringNotContainsString('/verify-email', $page);
+    }
+
+    /** The link of the confirmation's mail, followed. */
+    private function confirm(): ?string
+    {
+        $token = new Token('verify-email', 3600);
+        $token->setUser($this->reader);
+        $this->entityManager->persist($token);
+        $this->entityManager->flush();
+        $value = $token->get();
+        $this->entityManager->clear();
+        $response = $this->ask('/verify-email/'.$value);
+        self::assertTrue($response->isRedirection(), $this->said($response));
+        $this->entityManager->clear();
+        self::assertTrue($this->entityManager->find(User::class, $this->reader->getId())->isVerified());
+
+        return $response->headers->get('Location');
+    }
+
+    public function testTheAddressConfirmedTheReaderComesBackToTheQuote(): void
+    {
+        self::assertStringEndsWith($this->path(), (string) $this->confirm());
+        self::assertStringContainsString($this->path('/accepter'), (string) $this->open($this->path())->getContent(), 'which may be accepted');
+    }
+
+    public function testAnAddressNoQuoteWaitsForIsConfirmedAsBefore(): void
+    {
+        $this->quote->setStatus(QuoteStatus::DECLINED);
+        $this->entityManager->flush();
+
+        self::assertStringNotContainsString($this->quote->getToken(), (string) $this->confirm());
     }
 
     public function testAnUnconfirmedAddressNeitherAcceptsNorDeclines(): void

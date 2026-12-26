@@ -6,6 +6,8 @@
 {% block marketplace_body %}
 <section class="marketplace-quotes">
     <h2>{{ '@marketplace.quote.mine'|trans }}</h2>
+    {# A quote made for an address waits for its account to confirm it: listed then, and only then. #}
+    {% if not app.user.verified and app.user.email %}<p class="marketplace-note">{{ '@marketplace.quote.none_unconfirmed'|trans({'{verify}': path('security_verifyEmail'), '{email}': app.user.email|e})|raw }}</p>{% endif %}
     {% if quotes is empty %}
         <p>{{ '@marketplace.quote.none'|trans }} <a href="{{ path('marketplace_quote_request') }}">{{ '@marketplace.quote.request_title'|trans }}</a></p>
     {% else %}

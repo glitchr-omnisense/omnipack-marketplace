@@ -24,7 +24,12 @@ order: 34
 3. The client accepts it, signed in with the address of the request, once
    their account has confirmed it (`User::isVerified()`): the link opens for
    anybody who holds it, but an account opened with somebody else's address
-   accepts nothing. `Service\QuoteToOrder` makes an order of the quote's money
+   accepts nothing. An account that has not confirmed its address is told so on
+   its quotes' page, and the link of the confirmation's mail leads back to the
+   quote that waits. The match relies on `isVerified()`: an application where a
+   member changes their own address must withdraw it then (`verify(false)`), or
+   they would read the quotes made for an address that is not theirs.
+   `Service\QuoteToOrder` makes an order of the quote's money
    to the cent: each pack shared out in units when it divides to the cent, the
    discount shared between the lines, a free line a one-off product in no
    store, taxed at the rate of the order's. The order is a cart its client

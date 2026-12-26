@@ -235,6 +235,7 @@ quote:
   requested_text: "Votre demande {reference} est enregistrée. Nous vous répondons à {email}."
   mine: "Mes devis"
   none: "Aucun devis pour l'instant."
+  none_unconfirmed: "Votre adresse {email} n'est pas encore confirmée : <a href=\"{verify}\">confirmez-la</a> pour voir les devis qui y ont été envoyés."
   reference: "Référence"
   title: "Objet"
   status: "État"
