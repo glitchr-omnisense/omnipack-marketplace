@@ -70,6 +70,18 @@ final class QuoteBillingTest extends MarketplaceKernelTestCase
         self::assertSame(['name' => 'Atelier Durand', 'street' => '12 rue des Tonneliers', 'additional' => 'Bâtiment B', 'zip' => '67000', 'city' => 'Strasbourg', 'country' => 'FR'], $this->fields($html));
     }
 
+    /** As on an envelope: the first line is for whom, not the street. */
+    public function testTheNameWrittenAboveTheStreetIsNotTheStreet(): void
+    {
+        $read = fn (Order $order): array => [$order->getShippingAddress()->getStreetAddress(), $order->getShippingAddress()->getAffix(), $order->getShippingAddress()->getZipCode(), $order->getShippingAddress()->getCity()];
+        $contact = $this->order()->getCustomer() ? $this->entityManager->getRepository(\Base\Marketplace\Entity\Quote::class)->findOneBy([])->getContactName() : '';
+
+        self::assertSame(['12 rue des Tonneliers', null, '67000', 'Strasbourg'], $read($this->order("atelier durand\n12 rue des Tonneliers\n67000 Strasbourg", 'Atelier Durand')), 'the company, however it is written');
+        self::assertSame(['12 rue des Tonneliers', $contact, '67000', 'Strasbourg'], $read($this->order("$contact\n12 rue des Tonneliers\n67000 Strasbourg", 'Atelier Durand')), 'somebody of the company completes the address');
+        self::assertSame(['12 rue des Tonneliers', 'Bâtiment B', '67000', 'Strasbourg'], $read($this->order("$contact\n12 rue des Tonneliers\nBâtiment B\n67000 Strasbourg")), 'a person alone');
+        self::assertSame(['Résidence Durand', '12 rue des Tonneliers', '67000', 'Strasbourg'], $read($this->order("Résidence Durand\n12 rue des Tonneliers\n67000 Strasbourg", 'Atelier Durand')), 'another name is left as it was typed');
+    }
+
     public function testAnIncompleteAddressIsNotPaidAndWhatWasTypedStays(): void
     {
         $order = $this->order();

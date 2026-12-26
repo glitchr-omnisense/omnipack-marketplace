@@ -167,7 +167,8 @@ class QuoteToOrder
     /**
      * Where it goes, read in the lines the client typed: from the last one up, the postcode and the city ("67000
      * Strasbourg", or "12 rue des Tonneliers, 67000 Strasbourg" on one line); the first of the others is the street,
-     * the rest what completes it, none left out. All empty when the quote names no address: a fitting at the
+     * the rest what completes it, none left out. The first line often says for whom: the name the parcel is already
+     * addressed to is not repeated, the contact's of a company completes the address. All empty when the quote names no address: a fitting at the
      * workshop goes nowhere, its order's address only says the country.
      *
      * @return array{string, ?string, string, string}
@@ -182,6 +183,12 @@ class QuoteToOrder
                 array_splice($lines, $i, 1, array_filter([$before, $after], static fn (string $part): bool => '' !== $part));
                 break;
             }
+        }
+        $same = static fn (?string $name): bool => null !== $name && '' !== trim($name) && mb_strtolower(trim($name)) === mb_strtolower($lines[0] ?? '');
+        if ($same($quote->getCompanyName() ?? $quote->getContactName())) {
+            array_shift($lines);
+        } elseif (\count($lines) > 1 && $same($quote->getContactName())) {
+            $lines[] = array_shift($lines);
         }
         $place = (string) $quote->getPlace();
         $street = array_shift($lines) ?? $place;

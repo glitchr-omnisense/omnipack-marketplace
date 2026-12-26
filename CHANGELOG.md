@@ -58,6 +58,9 @@ No schema change, and no key of the texts or of the configuration is gone. `publ
 
 ### Fixed
 
+- The name written above the street in a quote's delivery address is not its street. "Atelier Durand / 12 rue des
+  Tonneliers / 67000 Strasbourg" gave an order, and an invoice, to "Atelier Durand, Atelier Durand, 12 rue des
+  Tonneliers". The name the address already bears is left out; the contact's, for a company, completes the address.
 - The checkout's total left the delivery out, or gave the one of a payment that had not gone through, and the button to
   pay came right under it. The total shown is now that of the delivery ticked, right above the button, without a
   script: the order's own computation, what it is charged and invoiced. The delivery ticked is the order's while it is
