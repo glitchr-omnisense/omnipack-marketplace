@@ -3,6 +3,7 @@
 namespace Tests\Base\Marketplace\Http;
 
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Entity\Order\Address\BillingAddress;
 use Base\Marketplace\Entity\Order\Method\ShippingMethod;
 use Base\Marketplace\Entity\Quote\QuoteLine;
 use Base\Marketplace\Enum\ShippingRate;
@@ -131,5 +132,38 @@ final class ShippingQueueTest extends MarketplaceKernelTestCase
         $this->entityManager->flush();
 
         self::assertContains($waiting, self::getContainer()->get(Shipping::class)->queue());
+        self::assertDoesNotMatchRegularExpression('/orders shown of/', $this->text($this->open('/admin/commandes/a-expedier')), 'none is left out');
+    }
+
+    /** Two hundred at most are listed: those left out are not passed over in silence. */
+    public function testAListThatIsCutSaysSo(): void
+    {
+        $first = $this->order();
+        $address = fn () => (new Order\Address\ShippingAddress('Camille Durand'))->setStreetAddress('12 rue des Tonneliers')->setZipCode('67000')->setCity('Strasbourg')->setCountry('FR');
+        for ($n = 0; $n < 201; ++$n) {
+            $order = (new Order($this->store()))->setCustomer($first->getCustomer())->setRegion($this->region);
+            $order->setShippingAddress($address());
+            $order->markAsConfirmed();
+            $this->entityManager->persist($order);
+        }
+        $this->entityManager->flush();
+
+        self::assertMatchesRegularExpression('/200 orders shown of 2\d\d:/', $this->text($this->open('/admin/commandes/a-expedier')));
+    }
+
+    /** The order of a quote that names no address: whom it is for is known, and said to be the billing address. */
+    public function testAnOrderWithoutADeliveryAddressShowsTheBillingOne(): void
+    {
+        $order = $this->accepted($this->sentQuote(new QuoteLine(null, 1, 45000, 1, 'Pose')));
+        $billing = new BillingAddress('Camille Durand');
+        $billing->setStreetAddress('3 quai des Bateliers')->setZipCode('67000')->setCity('Strasbourg')->setCountry('FR');
+        $order->setBillingAddress($billing);
+        self::getContainer()->get(Checkout::class)->settle($order, $this->payment());
+        $this->entityManager->flush();
+
+        $row = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) preg_replace('~<br>~', ' ', (string) $this->row($order)))));
+        self::assertStringContainsString('3 quai des Bateliers 67000 Strasbourg', $row);
+        self::assertStringContainsString('No delivery address: the billing one', $row);
+        self::assertStringNotContainsString('the billing one', (string) $this->row($this->order()));
     }
 }

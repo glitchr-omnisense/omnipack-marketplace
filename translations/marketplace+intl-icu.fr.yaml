@@ -130,6 +130,8 @@ shipping:
   queue: "Commandes à expédier"
   queue_empty: "Rien à expédier pour le moment."
   queue_help: "Les commandes payées à envoyer, à remettre ou à réaliser. Un colis part avec son numéro de suivi, que l'acheteur lit sur sa page de commande ; un retrait ou une pose se marque terminé."
+  queue_cut: "{shown} commandes affichées sur {count} : les plus récentes. Les autres se trouvent dans la liste des commandes, à l'état « Confirmée »."
+  queue_billing: "Sans adresse de livraison : celle de facturation"
   mark_shipped: "Marquer expédiée"
   mark_done: "Marquer terminée"
   shipped: "La commande {reference} est expédiée."

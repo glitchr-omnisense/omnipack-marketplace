@@ -23,6 +23,7 @@
     .shipping-queue td { vertical-align: top; }
     .shipping-queue ul { margin: 0; padding-left: 1.1em; }
     .shipping-queue .datagrid-hint { display: block; font-size: 11px; opacity: 0.65; }
+    .shipping-queue-cut { color: var(--admin-warning); }
     .shipping-queue form + form { margin-top: .4rem; }
     .shipping-queue form { display: flex; gap: .4rem; align-items: center; justify-content: flex-end; }
     .shipping-queue input[type="text"] { font: inherit; color: var(--admin-text); background: var(--admin-bg); border: 1px solid var(--admin-border); border-radius: 6px; padding: .4rem .6rem; min-width: 9rem; width: 12rem; }
@@ -35,6 +36,7 @@
         .shipping-queue form + form { margin-top: 0; }
     }
 </style>
+{% if orders|length < waiting|default(0) %}<p class="shipping-queue-cut">{{ '@marketplace.shipping.queue_cut'|trans({'{shown}': orders|length, '{count}': waiting}) }}</p>{% endif %}
 <div class="card shipping-queue">
     {% if orders is empty %}
         <div class="empty-state">{{ '@marketplace.shipping.queue_empty'|trans }}</div>
@@ -52,6 +54,9 @@
         <tbody>
         {% for order in orders %}
             {% set address = order.shippingAddress %}
+            {# A quote may name no place to deliver: whom it is for is known since it was accepted, and said as what it is. #}
+            {% set billing = not address.streetAddress and not address.city and order.billingAddress and (order.billingAddress.streetAddress or order.billingAddress.city) %}
+            {% if billing %}{% set address = order.billingAddress %}{% endif %}
             <tr>
                 {#- data-label on every cell: the grid restacks as cards under 720px, like the CRUD datagrid. -#}
                 <td data-label="{{ '@marketplace.checkout.title'|trans }}">
@@ -60,7 +65,7 @@
                     <span class="datagrid-hint">{{ order.customer ? order.customer }}{% if order.paidAt %} · {{ order.paidAt|date('d/m/Y H:i') }}{% endif %}{% if order.shippingMethod %} · {{ order.shippingMethod.label }}{% elseif order.isQuoted() %} · {{ '@marketplace.quote.pdf.title'|trans }} {{ order.quoteReference }}{% endif %}</span></div>
                 </td>
                 <td data-label="{{ '@marketplace.shipping.address'|trans }}">
-                    <div>{{ address.name }}{% if address.streetAddress %}<br>{{ address.streetAddress }}{% endif %}{% if address.affix %}<br>{{ address.affix }}{% endif %}<br>{{ [address.zipCode, address.city]|filter(v => v)|join(' ') }}{% if address.zipCode or address.city %} · {% endif %}{{ address.country }}{% if address.phone %}<br>{{ address.phone }}{% endif %}</div>
+                    <div>{{ address.name }}{% if address.streetAddress %}<br>{{ address.streetAddress }}{% endif %}{% if address.affix %}<br>{{ address.affix }}{% endif %}<br>{{ [address.zipCode, address.city]|filter(v => v)|join(' ') }}{% if address.zipCode or address.city %} · {% endif %}{{ address.country }}{% if address.phone %}<br>{{ address.phone }}{% endif %}{% if billing %}<span class="datagrid-hint">{{ '@marketplace.shipping.queue_billing'|trans }}</span>{% endif %}</div>
                 </td>
                 <td data-label="{{ '@marketplace.cart.product'|trans }}">
                     <ul>{% for line in order.items %}<li>{{ line.quantity }} × {{ line.product ? line.product.title : line }}</li>{% endfor %}</ul>

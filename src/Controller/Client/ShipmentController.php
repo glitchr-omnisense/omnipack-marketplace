@@ -6,9 +6,14 @@ use Base\Admin\Context\AdminContext;
 use Base\Admin\EventSubscriber\NestHeaderSubscriber;
 use Base\Admin\Menu\MenuBuilder;
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Enum\OrderState;
 use Base\Marketplace\Security\OwnStores;
 use Base\Marketplace\Service\Shipping;
 use Base\Contract\UnitOfWork;
+use Base\Database\Repository\Finder\Criterion;
+use Base\Database\Repository\Finder\Group;
+use Base\Database\Repository\Finder\Key;
+use Base\Database\Repository\Finder\Parser;
 use Base\Database\UnitOfWorks;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -58,12 +63,27 @@ class ShipmentController extends AbstractController
         $response = $this->render('@Marketplace/admin/shipping_queue.html.twig', [
             'admin_context' => $this->adminContext,
             'orders' => $orders,
+            'waiting' => $this->waiting($own),
         ]);
         // Set here rather than left to the subscriber, which knows the
         // admin's own routes (admin_*) and not this one.
         $response->headers->set(NestHeaderSubscriber::HEADER, 'overlay');
 
         return $response;
+    }
+
+    /** How many orders wait, listed (Shipping::queue() reads the latest) or not. */
+    private function waiting(?array $stores): int
+    {
+        $criteria = [
+            Group::of(Parser::SEPARATOR_AND, Criterion::of('state', OrderState::CONFIRM)),
+            Group::of(Parser::SEPARATOR_AND, Criterion::of('shippingAddress', Key::of(null), Parser::OPTION_NOT_EQUAL)),
+        ];
+        if (null !== $stores) {
+            $criteria[] = Group::of(Parser::SEPARATOR_AND, Criterion::of('store', Key::of($stores)));
+        }
+
+        return UnitOfWorks::repositories($this->unitOfWork)->of(Order::class)->count($criteria);
     }
 
     /** The queue's address before it moved into the back office: bookmarks and old links still land. */

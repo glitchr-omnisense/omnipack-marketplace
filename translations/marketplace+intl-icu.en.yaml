@@ -114,6 +114,8 @@ shipping:
   queue: "Orders to ship"
   queue_empty: "Nothing to ship right now."
   queue_help: "The paid orders to send, to hand over or to carry out. A parcel leaves with its tracking number, which its buyer reads on the order page; a pickup or a fitting is marked done."
+  queue_cut: "{shown} orders shown of {count}: the latest. The others are in the list of orders, in the state “Confirmed”."
+  queue_billing: "No delivery address: the billing one"
   mark_shipped: "Mark as shipped"
   mark_done: "Mark done"
   shipped: "Order {reference} is shipped."
