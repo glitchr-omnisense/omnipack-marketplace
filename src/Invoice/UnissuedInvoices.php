@@ -60,7 +60,8 @@ class UnissuedInvoices
             }
         }
 
-        return $orders ? $this->translator->trans('@marketplace.invoice.admin.not_issued', ['{orders}' => implode(', ', $orders), '{fields}' => implode(', ', $lacking)]) : null;
+        // A flash is printed as HTML: what was typed in the seller's fields is text.
+        return $orders ? $this->translator->trans('@marketplace.invoice.admin.not_issued', ['{orders}' => implode(', ', $orders), '{fields}' => htmlspecialchars(implode(', ', $lacking), \ENT_NOQUOTES)]) : null;
     }
 
     /** Why a paid order has no invoice; null when it has one, or may have it. */

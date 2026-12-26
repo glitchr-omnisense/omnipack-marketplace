@@ -114,7 +114,7 @@ class OrderCrudController extends AbstractMarketplaceCrudController
     protected function renderCrud(string $template, array $parameters): Response
     {
         if ('@Admin/crud/index.html.twig' === $template && null !== $warning = $this->unissued->warning($this->ownStoreIds())) {
-            $this->addFlash('warning', $warning);
+            $this->addFlash('danger', $warning); // stays until it is closed
         }
 
         return parent::renderCrud($template, $parameters);

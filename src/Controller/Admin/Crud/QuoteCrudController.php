@@ -231,7 +231,17 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield DateTimeField::new('createdAt', '@marketplace.admin.field.created_at')->onlyOnIndex();
     }
 
-    /** What VAT the lines will bear, as they were saved: a free line without any is said before the quote is sent. */
+    /** The lines without VAT are said when the quote is written, before it is sent. */
+    protected function renderCrud(string $template, array $parameters): Response
+    {
+        if ('@Admin/crud/edit.html.twig' === $template && ($parameters['entity'] ?? null) instanceof Quote && $untaxed = $this->vat->untaxed($parameters['entity'])) {
+            $this->addFlash('warning', $this->translator->trans('@marketplace.quote.line.untaxed', ['{lines}' => htmlspecialchars(implode(', ', $untaxed), \ENT_NOQUOTES)]));
+        }
+
+        return parent::renderCrud($template, $parameters);
+    }
+
+    /** What VAT the lines will bear, as they were saved. */
     private function vatHelp(): string
     {
         $quote = $this->adminContext->getEntity();
@@ -241,10 +251,8 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         $percent = new \NumberFormatter($this->translator->getLocale(), \NumberFormatter::PERCENT);
         $percent->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, 2);
         $lines = array_map(static fn (QuoteLine $line, float $rate) => $line.' '.$percent->format($rate), array_values($quote->getLines()->toArray()), $vat['rates']);
-        $untaxed = $this->vat->untaxed($quote);
 
-        return $this->translator->trans('@marketplace.quote.line.vat_saved', ['{lines}' => implode(', ', $lines)])
-            .($untaxed ? ' '.$this->translator->trans('@marketplace.quote.line.untaxed', ['{lines}' => implode(', ', $untaxed)]) : '');
+        return $this->translator->trans('@marketplace.quote.line.vat_saved', ['{lines}' => implode(', ', $lines)]);
     }
 
     public function createEntity(string $entityFqcn): object

@@ -188,7 +188,8 @@ final class OrderScreenTest extends MarketplaceKernelTestCase
         self::assertStringContainsString('Livraison TVA 0 %', $page);
         self::assertStringContainsString('Sans TVA : Livraison.', $page);
         $html = html_entity_decode((string) $this->open($path.'/edit')->getContent());
-        self::assertMatchesRegularExpression('/TVA des lignes enregistrées : enseigne 10\s%, Livraison 0\s%\. Sans TVA : Livraison\./u', $html, 'and where it is written');
+        self::assertMatchesRegularExpression('/TVA des lignes enregistrées : enseigne 10\s%, Livraison 0\s%\./u', $html, 'and where it is written');
+        self::assertStringContainsString('Sans TVA : Livraison.', $html);
 
         // The store has a rate of its own.
         $this->vatAt(0.2);

@@ -63,7 +63,7 @@ class QuoteSending
             $quote->setStatus($status)->setValidUntil($date);
             $this->logger?->error('The quote {reference} could not be sent: {error}', ['reference' => $quote->getReference(), 'error' => $e->getMessage(), 'exception' => $e]);
 
-            return ['danger', $this->say('admin.not_sent', ['{reference}' => $quote->getReference(), '{email}' => $quote->getEmail(), '{error}' => $e->getMessage()])];
+            return ['danger', $this->say('admin.not_sent', ['{reference}' => $quote->getReference(), '{email}' => $quote->getEmail(), '{error}' => htmlspecialchars($e->getMessage(), \ENT_NOQUOTES)])]; // printed as HTML
         }
         $this->unitOfWork->flush();
 
