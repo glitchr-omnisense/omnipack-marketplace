@@ -99,6 +99,8 @@
   where; no number is taken. A seller under the franchise needs no VAT number. **To check before updating**: a site
   whose `marketplace.invoice.seller` has no address, or whose stores charge VAT without a number, issues no invoice
   until they are supplied.
+- The payment and delivery choices of the checkout stay in their column on a site whose stylesheet sets no
+  `box-sizing`: they went past the edge of a phone's screen.
 
 ## [4.0.1]
 

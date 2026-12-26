@@ -121,7 +121,7 @@
 .marketplace-summary-total { font-weight: bold; background: var(--marketplace-panel); }
 
 .marketplace-methods { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
-.marketplace-method { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .7rem .9rem; border: 1px solid var(--marketplace-line); border-radius: var(--marketplace-radius); background: #fff; cursor: pointer; }
+.marketplace-method { display: flex; align-items: center; gap: .6rem; width: 100%; box-sizing: border-box; padding: .7rem .9rem; border: 1px solid var(--marketplace-line); border-radius: var(--marketplace-radius); background: #fff; cursor: pointer; }
 .marketplace-method:has(input:checked) { border-color: var(--marketplace-accent); background: var(--marketplace-pale); }
 .marketplace-method-label { font-weight: bold; }
 
