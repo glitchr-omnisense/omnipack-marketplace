@@ -143,7 +143,8 @@ The invoice prints what the administration lists:
   address when it differs.
 - **Each line:** its designation, quantity, unit price before VAT, VAT rate, and amounts before and
   after VAT.
-- **The charges and discounts.**
+- **The charges and discounts.** A line sold with a discount prints the price agreed for one, before it,
+  and the discount under its label.
 - **The VAT by rate, and the totals before and after VAT.**
 - **Payment:** the payment date or due date, the discount for early payment, and the late payment
   penalties and 40 € indemnity.

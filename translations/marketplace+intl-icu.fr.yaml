@@ -497,6 +497,7 @@ invoice:
   delivery: "Livré à"
   item: "Désignation"
   unit_price: "Prix unitaire HT"
+  line_discount: "Remise : − {amount} HT"
   quantity: "Qté"
   rate: "TVA"
   base: "Base HT"

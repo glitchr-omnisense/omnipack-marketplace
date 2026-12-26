@@ -21,6 +21,9 @@
 
 ### Fixed
 
+- The invoice printed a discounted line at a unit price nobody had been told (270.00 for a price of 300.00 less 10 %).
+  It prints the price agreed for one, and the discount under the line's label. The amounts have not changed, nor has the
+  Factur-X; an invoice already issued is printed so too.
 - A negative price (a product's, a delivery's, a quote line's) is refused on its field; an option may still take
   something off. In a currency without cents "1,200", "1.200" and "1200.00" are read, and the example of the message is
   in the currency and the language of the field. In Arabic and in Persian the field refused the amount it had printed

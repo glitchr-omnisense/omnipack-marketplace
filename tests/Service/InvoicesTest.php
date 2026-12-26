@@ -258,6 +258,20 @@ final class InvoicesTest extends MarketplaceKernelTestCase
         self::assertStringNotContainsString('4 h 25', $xml);
     }
 
+    /** A quote's discount, an item's: the price agreed for one, and what is taken off, not a price nobody was told. */
+    public function testALineSoldWithADiscountSaysBoth(): void
+    {
+        $order = $this->order(0);
+        $line = fn (string $html): string => trim((string) preg_replace('/[\s\x{00a0}\x{202f}]+/u', ' ', html_entity_decode(strip_tags((string) preg_replace(['~^.*?<table class="table table-invoice">.*?<tbody>~s', '~</tr>.*$~s'], '', $html)))));
+        $issued = $this->invoices->issue($order);
+        self::assertStringNotContainsString('Remise', $this->invoices->html($issued));
+
+        $goods = ['label' => 'Enseigne', 'discount' => 6000, 'gross_unit_price' => 30000, 'unit_price' => 27000, 'quantity' => 2, 'total' => 54000, 'vat' => 10800, 'total_with_vat' => 64800] + $issued->getLines()[0];
+        $invoice = new Invoice(Invoice::TYPE_INVOICE, 'F', (int) $issued->getIssuedAt()->format('Y'), $issued->getSequence(), $issued->getNumber(), $issued->getIssuedAt(), null, 'EUR', $issued->getSeller(), $issued->getBuyer(), [$goods], $issued->getTotals());
+
+        self::assertMatchesRegularExpression('/^Enseigne.*Remise : − 60,00 € HT 300,00 € 2 20 % 540,00 € 648,00 €$/', $line($this->invoices->html($invoice)));
+    }
+
     /** @return list<string> the quantity column of the invoice's lines, as the PDF prints it */
     private static function quantities(string $html): array
     {

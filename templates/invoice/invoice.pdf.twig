@@ -114,9 +114,11 @@
     </thead>
     <tbody>
     {% for line in invoice.lines %}
+        {# A line sold with a discount: the price agreed for one, and what was taken off (art. L441-9 du code de commerce), not a price nobody was told. #}
+        {% set discount = (line.discount ?? 0) and line.quantity ? line.discount : 0 %}
         <tr>
-            <td><span class="text-inverse">{{ line.label }}</span>{% if line.reference %}<br><small>#{{ line.reference }}</small>{% endif %}</td>
-            <td class="text-right">{{ line.unit_price|round|invoice_money(money) }}</td>
+            <td><span class="text-inverse">{{ line.label }}</span>{% if line.reference %}<br><small>#{{ line.reference }}</small>{% endif %}{% if discount %}<br><small>{{ 'invoice.line_discount'|trans({'{amount}': discount|invoice_money(money)}, 'marketplace', 'fr') }}</small>{% endif %}</td>
+            <td class="text-right">{{ (discount ? (line.total + discount) / line.quantity : line.unit_price)|round|invoice_money(money) }}</td>
             <td class="text-center">{{ line|invoice_quantity }}</td>
             <td class="text-center">{{ line.rate|invoice_rate }}</td>
             <td class="text-right">{{ line.total|invoice_money(money) }}</td>

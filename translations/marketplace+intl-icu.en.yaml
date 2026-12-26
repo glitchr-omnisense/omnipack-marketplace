@@ -480,6 +480,7 @@ invoice:
   delivery: "Delivered to"
   item: "Item"
   unit_price: "Unit price excl. VAT"
+  line_discount: "Discount: − {amount} excl. VAT"
   quantity: "Qty"
   rate: "VAT"
   base: "Base excl. VAT"
