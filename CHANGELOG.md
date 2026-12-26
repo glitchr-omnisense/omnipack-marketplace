@@ -63,6 +63,9 @@ No schema change, and no key of the texts or of the configuration is gone. `publ
 - "Accepted" and "Paid" are no longer in the list of a quote's status: chosen by hand they closed the quote without an
   order, or without its money. One put to "Paid" so while its order waited for its payment had no way back: "Withdraw the
   quote" cancels that order with it, and the quote may be taken up again - never when money came.
+- The hours of the back office's quotes, invoices, payments, list to ship and invoice's life were UTC's, an hour or two
+  behind a shop in France and the day before around midnight. They are shown in the zone omnipack/admin shows the others
+  in: the visitor's, or the application's (`date.timezone`) when it is not known. Nothing stored has changed.
 - A quote line, or an option of a product, refused in the back office came back folded: nothing seemed to happen, the
   message being inside. The form refused comes back with them unfolded.
 - On a phone the basket's table went past the screen, and widened the page of a host laid out as a grid: its columns

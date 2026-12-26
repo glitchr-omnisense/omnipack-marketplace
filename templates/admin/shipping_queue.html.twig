@@ -62,7 +62,7 @@
                 <td data-label="{{ '@marketplace.checkout.title'|trans }}">
                     <div><strong>{{ order.reference }}</strong>
                     <span class="badge">{{ ('@marketplace.state.' ~ order.state|lower)|trans }}</span>
-                    <span class="datagrid-hint">{{ order.customer ? order.customer }}{% if order.paidAt %} · {{ order.paidAt|date('d/m/Y H:i') }}{% endif %}{% if order.shippingMethod %} · {{ order.shippingMethod.label }}{% elseif order.isQuoted() %} · {{ '@marketplace.quote.pdf.title'|trans }} {{ order.quoteReference }}{% endif %}</span></div>
+                    <span class="datagrid-hint">{{ order.customer ? order.customer }}{% if order.paidAt %} · {{ order.paidAt|date('d/m/Y H:i', _marketplace_zone()) }}{% endif %}{% if order.shippingMethod %} · {{ order.shippingMethod.label }}{% elseif order.isQuoted() %} · {{ '@marketplace.quote.pdf.title'|trans }} {{ order.quoteReference }}{% endif %}</span></div>
                 </td>
                 <td data-label="{{ '@marketplace.shipping.address'|trans }}">
                     <div>{{ address.name }}{% if address.streetAddress %}<br>{{ address.streetAddress }}{% endif %}{% if address.affix %}<br>{{ address.affix }}{% endif %}<br>{{ [address.zipCode, address.city]|filter(v => v)|join(' ') }}{% if address.zipCode or address.city %} · {% endif %}{{ address.country }}{% if address.phone %}<br>{{ address.phone }}{% endif %}{% if billing %}<span class="datagrid-hint">{{ '@marketplace.shipping.queue_billing'|trans }}</span>{% endif %}</div>

@@ -2,6 +2,7 @@
 
 namespace Base\Marketplace\Twig;
 
+use Base\Marketplace\Controller\Admin\BackOfficeZone;
 use Base\Marketplace\Service\Cart;
 use Base\Marketplace\Service\Pricing;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -40,6 +41,8 @@ final class MarketplaceTwigExtension extends AbstractExtension
             new TwigFunction('marketplace_vat_rate', [$this->pricing, 'vatRateFor']),
             new TwigFunction('marketplace_vat_rates', [$this->pricing, 'vatRatesOf']),
             new TwigFunction('marketplace_price_tax', [$this, 'priceTax']),
+            // @internal: what this bundle's own back office pages print an hour in; it may change.
+            new TwigFunction('_marketplace_zone', BackOfficeZone::current(...)),
         ];
     }
 }

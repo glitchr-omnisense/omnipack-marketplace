@@ -3,7 +3,7 @@
 {%- if entity.isRefunded() -%}
     <span class="badge">{{ '@marketplace.state.order_refund'|trans }}</span>
 {%- elseif entity.paidAt -%}
-    <span class="badge badge-tone" style="--badge-tone: var(--admin-success)">{{ '@marketplace.admin.order.paid'|trans }}</span> {{ due }} · {{ entity.paidAt|date('d/m/Y H:i') }}
+    <span class="badge badge-tone" style="--badge-tone: var(--admin-success)">{{ '@marketplace.admin.order.paid'|trans }}</span> {{ due }} · {{ entity.paidAt|date('d/m/Y H:i', _marketplace_zone()) }}
 {%- elseif not entity.isPaid() -%}
     <span class="badge-muted">{{ '@marketplace.admin.order.not_placed'|trans }}</span>
 {%- elseif entity.isCancelled() -%}
@@ -13,5 +13,5 @@
 {%- endif -%}
 {%- if entity.isPaid() and entity.paymentMethod %} · {{ entity.paymentMethod.label ?? entity.paymentMethod.slug }}{% endif -%}
 {%- for payment in entity.transactions -%}
-    <br><small>{{ ('@enums.payment_state.' ~ payment.state|lower ~ '._singular')|trans }} · {% include '@Marketplace/client/_price.html.twig' with {amount: payment.totalAmount, currency: payment.currencyCode ?? entity.currency, price_tax: false} only %}{% if payment.number %} · <code>{{ payment.number }}</code>{% endif %}{% if payment.createdAt %} · {{ payment.createdAt|date('d/m/Y H:i') }}{% endif %}</small>
+    <br><small>{{ ('@enums.payment_state.' ~ payment.state|lower ~ '._singular')|trans }} · {% include '@Marketplace/client/_price.html.twig' with {amount: payment.totalAmount, currency: payment.currencyCode ?? entity.currency, price_tax: false} only %}{% if payment.number %} · <code>{{ payment.number }}</code>{% endif %}{% if payment.createdAt %} · {{ payment.createdAt|date('d/m/Y H:i', _marketplace_zone()) }}{% endif %}</small>
 {%- endfor -%}

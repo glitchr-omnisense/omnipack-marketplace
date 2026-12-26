@@ -2,6 +2,7 @@
 
 namespace Tests\Base\Marketplace\Service;
 
+use Base\Admin\Context\MomentZone;
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Entity\Order\OrderItem;
@@ -232,6 +233,17 @@ final class InvoiceConfirmationTest extends MarketplaceKernelTestCase
         self::assertStringContainsString(self::label('status_resend'), $page);
         self::assertStringContainsString('/admin/invoices/'.$invoice->getId().'/status', $page);
         self::assertStringContainsString('name="index" value="0"', $page);
+        // Its hour is the one the back office shows the others in: the application's, the visitor's not known.
+        if (class_exists(MomentZone::class)) {
+            $zone = (string) \ini_get('date.timezone');
+            ini_set('date.timezone', 'Asia/Tokyo');
+            try {
+                $at = new \DateTimeImmutable($this->transmission()->flowOf($invoice)->getDeclared()[0]['at']);
+                self::assertStringContainsString($at->setTimezone(new \DateTimeZone('Asia/Tokyo'))->format('d/m/Y H:i'), $this->screen($invoice));
+            } finally {
+                ini_set('date.timezone', $zone);
+            }
+        }
 
         $this->post('/admin/invoices/'.$invoice->getId().'/status', ['_token' => $this->actionToken('confirmStatus'), 'index' => '0', 'taken' => '1']);
 

@@ -11,6 +11,7 @@ use Base\Field\IdField;
 use Base\Field\SelectField;
 use Base\Field\TextField;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
+use Base\Marketplace\Controller\Admin\BackOfficeZone;
 use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Form\PriceType;
@@ -150,10 +151,10 @@ class InvoiceCrudController extends AbstractMarketplaceCrudController
                 return null !== $this->invoices->gateway() && null !== ($lifecycle = $this->invoices->lifecycle($invoice)) ? $label.' · '.$lifecycle : $label;
             });
         yield TextField::new('orderReference', '@marketplace.admin.field.order_reference')->setRequired(false)->setColumns(3);
-        yield DateTimeField::new('issuedAt', '@marketplace.admin.field.issued_at')->setColumns(2);
-        yield DateTimeField::new('sentAt', '@marketplace.admin.field.sent_at')->setRequired(false)->hideOnIndex();
-        yield DateTimeField::new('paidAt', '@marketplace.admin.field.paid_at')->setRequired(false)->hideOnIndex();
-        yield DateTimeField::new('cancelledAt', '@marketplace.admin.field.cancelled_at')->setRequired(false)->hideOnIndex();
+        yield DateTimeField::new('issuedAt', '@marketplace.admin.field.issued_at')->setColumns(2)->formatValue(BackOfficeZone::show(...));
+        yield DateTimeField::new('sentAt', '@marketplace.admin.field.sent_at')->setRequired(false)->hideOnIndex()->formatValue(BackOfficeZone::show(...));
+        yield DateTimeField::new('paidAt', '@marketplace.admin.field.paid_at')->setRequired(false)->hideOnIndex()->formatValue(BackOfficeZone::show(...));
+        yield DateTimeField::new('cancelledAt', '@marketplace.admin.field.cancelled_at')->setRequired(false)->hideOnIndex()->formatValue(BackOfficeZone::show(...));
         // Where it stands on its gateway and what to do about it: a rejection's reasons, a status waiting to be declared,
         // and the answers a person gives about what the platform cannot settle (confirmDeposit(), confirmStatus()).
         yield TextField::new('lifecycle', '@marketplace.invoice.admin.lifecycle')->hideOnIndex()->hideOnForm()->renderAsHtml()

@@ -18,7 +18,7 @@
     {%- if text is not empty %}<div>{{ text }}</div>{% endif -%}
     {%- for index, status in statuses %}
         <div class="marketplace-invoice-confirm" data-status-index="{{ index }}">
-            <strong>{{ ('@marketplace.invoice.lifecycle.' ~ status.status)|trans }}</strong> · {{ status.at|date('d/m/Y H:i') }} · <span class="muted">{{ '@marketplace.invoice.admin.status_unknown'|trans }}</span>
+            <strong>{{ ('@marketplace.invoice.lifecycle.' ~ status.status)|trans }}</strong> · {{ status.at|date('d/m/Y H:i', _marketplace_zone()) }} · <span class="muted">{{ '@marketplace.invoice.admin.status_unknown'|trans }}</span>
             {% for taken in [1, 0] -%}
                 <form method="post" action="{{ admin_url(controller, 'confirmStatus', invoice.id) }}" style="display:inline">
                     <input type="hidden" name="_token" value="{{ csrf_token(crud_action_token_id('confirmStatus')) }}">

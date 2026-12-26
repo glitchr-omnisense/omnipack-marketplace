@@ -6,6 +6,7 @@ use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Admin\Config\Crud;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
+use Base\Marketplace\Controller\Admin\BackOfficeZone;
 use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Admin\Filter\Filters;
 use Base\Field\AssociationField;
@@ -136,7 +137,7 @@ class OrderCrudController extends AbstractMarketplaceCrudController
 
     public function configureRecordNote(object $entity): ?string
     {
-        return $entity->getUpdatedAt() ? $this->trans('@marketplace.admin.order.updated_at', ['date' => $entity->getUpdatedAt()]) : null;
+        return $entity->getUpdatedAt() ? $this->trans('@marketplace.admin.order.updated_at', ['date' => BackOfficeZone::written($entity->getUpdatedAt())]) : null;
     }
 
     public function configureFilters(Filters $filters): Filters

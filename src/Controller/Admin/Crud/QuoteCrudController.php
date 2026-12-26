@@ -20,6 +20,7 @@ use Base\Field\SelectField;
 use Base\Field\TextareaField;
 use Base\Field\TextField;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
+use Base\Marketplace\Controller\Admin\BackOfficeZone;
 use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Entity\Quote\QuoteLine;
@@ -232,7 +233,7 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('lines', '@marketplace.quote.lines')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/quote_lines.html.twig')
             ->formatValue(fn ($value, Quote $quote) => ['vat' => $this->vat->of($quote), 'untaxed' => $this->vat->untaxed($quote)]);
         yield PriceType::field('total', '@marketplace.quote.total_ht')->onlyOnIndex();
-        yield DateTimeField::new('createdAt', '@marketplace.admin.field.created_at')->onlyOnIndex();
+        yield DateTimeField::new('createdAt', '@marketplace.admin.field.created_at')->onlyOnIndex()->formatValue(BackOfficeZone::show(...));
     }
 
     /** The lines without VAT are said when the quote is written, before it is sent. */
