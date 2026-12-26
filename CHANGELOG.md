@@ -25,6 +25,8 @@
   offer at the former ones. The form's button is now "Save and send" (`submit_action=saveAndSend`), what is typed
   saved, then sent. A quote already accepted, paid or declined is no longer sent again, and one sent again after its
   date has a new one (`marketplace.quotes.validity`): its client could not have accepted it.
+- `Checkout::cancel()`: an order placed with a transfer or to pay at the counter, after a card page left open, stays
+  placed when that page expires a day later. It went back to being a cart, which the customer's next purchase reused.
 - An order paid by transfer went on telling its buyer, on its page, the account to pay to once the money had come: they
   could pay twice. The instructions of a payment are shown while it is waited for.
 - The confirmation of an order writes its dates as its reader's language does ("26 décembre 2026"), not "2026-12-26".

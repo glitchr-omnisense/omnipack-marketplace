@@ -197,7 +197,8 @@ class Checkout
 
     /**
      * The payment did not happen (cancelled, expired, refused later): back to
-     * the cart - unless the application takes it from there (the event).
+     * the cart - unless another payment of the order is awaited, or the
+     * application takes it from there (the event).
      */
     public function cancel(Order $order, Transaction $transaction): PaymentCancelledEvent
     {
@@ -206,13 +207,23 @@ class Checkout
         // cancelled, a refund would no longer find the card it was paid with.
         if (!$this->isAlreadyPaid($order, $transaction)) {
             $transaction->markAsCancelled();
-            if (!$order->isConfirmed() && !$order->isCompleted()) {
+            if (!$order->isConfirmed() && !$order->isCompleted() && !$this->isAwaited($order)) {
                 $order->markAsCart();
             }
             $this->unitOfWork()->flush();
         }
 
         return $this->dispatcher->dispatch(new PaymentCancelledEvent($order, $transaction));
+    }
+
+    /**
+     * Whether another payment of the order is awaited: the customer left the
+     * card's page open and chose the counter or a transfer, and that page
+     * expires a day later - their order is placed.
+     */
+    private function isAwaited(Order $order): bool
+    {
+        return $order->getTransactions()->exists(static fn (int $i, Transaction $transaction): bool => $transaction->isWaiting());
     }
 
     /** Whether the order or this payment is paid (or refunded) - as the database has it. */
