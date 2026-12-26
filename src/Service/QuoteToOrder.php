@@ -165,32 +165,74 @@ class QuoteToOrder
     }
 
     /**
-     * Where it goes, read in the lines the client typed: the street, what completes it, and - from the line that has
-     * them, "67000 Strasbourg" - the postcode and the city. All empty when the quote names no address: a fitting at the
+     * Where it goes, read in the lines the client typed: from the last one up, the postcode and the city ("67000
+     * Strasbourg", or "12 rue des Tonneliers, 67000 Strasbourg" on one line); the first of the others is the street,
+     * the rest what completes it, none left out. All empty when the quote names no address: a fitting at the
      * workshop goes nowhere, its order's address only says the country.
      *
      * @return array{string, ?string, string, string}
      */
     private function deliveryOf(Quote $quote): array
     {
-        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $quote->getDeliveryAddress()))));
+        $lines = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $quote->getDeliveryAddress())), static fn (string $line): bool => '' !== $line));
         $zipCode = $city = '';
-        foreach ($lines as $i => $line) {
-            if (preg_match('/^(?:[A-Z]{1,3}[ -])?(\d{4,5})\s+(\D.*)$/u', $line, $found)) {
-                [, $zipCode, $city] = $found;
-                unset($lines[$i]);
+        foreach (array_reverse(array_keys($lines)) as $i) {
+            if ($town = $this->townIn($lines[$i], $quote->getCountry())) {
+                [$before, $zipCode, $city, $after] = $town;
+                array_splice($lines, $i, 1, array_filter([$before, $after], static fn (string $part): bool => '' !== $part));
                 break;
             }
         }
-        $lines = array_values($lines);
         $place = (string) $quote->getPlace();
+        $street = array_shift($lines) ?? $place;
 
         return [
-            mb_substr($lines[0] ?? $place, 0, 255),
-            isset($lines[1]) ? mb_substr($lines[1], 0, 255) : null,
+            mb_substr($street, 0, 255),
+            $lines ? mb_substr(implode(', ', $lines), 0, 255) : null,
             $zipCode,
-            mb_substr('' !== $city ? $city : ('' !== $place ? $place : ($lines[2] ?? '')), 0, 255),
+            mb_substr('' !== $city ? $city : $place, 0, 255),
         ];
+    }
+
+    /**
+     * The postcode and the city of a typed line, with what stands before and after them. Null when it has none: the
+     * number before "route de Colmar" is the street's, the one after "BP" a post office box.
+     *
+     * @return array{string, string, string, string}|null what is before, the postcode, the city, what is after
+     */
+    private function townIn(string $line, ?string $country): ?array
+    {
+        $parts = preg_split('/\s*[,;]\s*/u', $line);
+        for ($i = \count($parts) - 1; $i >= 0; --$i) {
+            if (!preg_match('/^(?:(.*\S)\s+)?(?:([A-Z]{1,3})-)?(\d{4,5})\s+(\D.*)$/u', $parts[$i], $found)) {
+                continue;
+            }
+            [, $before, $abroad, $zipCode, $city] = $found;
+            if (preg_match('/^(?!BP|CS|TSA)[A-Z]{1,3}$/', $before)) {
+                [$before, $abroad] = ['', $before];
+            }
+            // Four digits are a postcode at the start of a line, and in another country than France.
+            $number = 4 === \strlen($zipCode) && '' === $abroad && ('' !== $before || 'FR' === $country);
+            if ($number || preg_match('/\b(?:BP|CS|TSA)$/', $before) || $this->isStreet($city)) {
+                continue;
+            }
+
+            return [
+                implode(', ', array_filter([...\array_slice($parts, 0, $i), $before], static fn (string $part): bool => '' !== $part)),
+                $zipCode,
+                $city,
+                implode(', ', \array_slice($parts, $i + 1)),
+            ];
+        }
+
+        return null;
+    }
+
+    /** Whether what follows a number is a street's name: "route de Colmar", "bis rue Haute", "Main Street". "Rue" alone is a town. */
+    private function isStreet(string $words): bool
+    {
+        return 1 === preg_match('/^(?:(?:bis|ter|quater|[a-d])\s+)?(?:rue|route|rte|chemin|avenue|ave?\.?|boulevard|bld|bd|allées?|impasse|quai|place|square|passage|sentier|montée|faubourg|chaussée|esplanade|promenade|rond-point|ruelle|voie|lotissement|hameau|lieu-dit|résidence|cours\s+(?:de|du|des))\s+\S/iu', $words)
+            || 1 === preg_match('/\s(?:street|road|avenue|lane|drive|boulevard|stra(?:ß|ss)e)$/iu', $words);
     }
 
     /** A free line (the transport, a label): a product of its own, in no store, never listed. */

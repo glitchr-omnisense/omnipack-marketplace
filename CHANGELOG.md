@@ -21,6 +21,10 @@
 
 ### Fixed
 
+- The delivery address of a quote is read from its last line up. A street number of four or five digits ("1250 chemin
+  des Vignes") was taken for the postcode, and the town's line for the street, on the order and in the list to ship.
+  Every line typed is kept (the first is the street, the others complete it), and "12 rue des Tonneliers, 67000
+  Strasbourg" is read on one line too.
 - "Send" on a quote's form sent the quote as it was last saved: the prices just typed were lost, and the client got an
   offer at the former ones. The form's button is now "Save and send" (`submit_action=saveAndSend`), what is typed
   saved, then sent. A quote already accepted, paid or declined is no longer sent again, and one sent again after its

@@ -109,6 +109,35 @@ final class QuoteOrderTest extends MarketplaceKernelTestCase
         }
     }
 
+    /** @return iterable<string, array{string, ?string, array{string, ?string, string, string}}> typed, country, [street, affix, postcode, city] */
+    public static function typedAddresses(): iterable
+    {
+        yield 'a number of four digits in the street' => ["1250 chemin des Vignes\n67140 Barr", 'FR', ['1250 chemin des Vignes', null, '67140', 'Barr']];
+        yield 'four lines' => ["Atelier Durand\n1250 route de Colmar\nBâtiment B\n67140 Barr", 'FR', ['Atelier Durand', '1250 route de Colmar, Bâtiment B', '67140', 'Barr']];
+        yield 'five digits in the street, no country' => ["12500 route de Colmar\n67140 Barr", null, ['12500 route de Colmar', null, '67140', 'Barr']];
+        yield 'on one line' => ['12 rue des Tonneliers, 67000 Strasbourg', 'FR', ['12 rue des Tonneliers', null, '67000', 'Strasbourg']];
+        yield 'on one line, without a comma' => ['1250 rue des Tonneliers 67000 Strasbourg', 'FR', ['1250 rue des Tonneliers', null, '67000', 'Strasbourg']];
+        yield 'on one line, the country after it' => ['12 rue des Tonneliers, 67000 Strasbourg, France', null, ['12 rue des Tonneliers', 'France', '67000', 'Strasbourg']];
+        yield 'a post office box' => ["3 quai Haut\nCS 40012 67070 Strasbourg cedex 9", 'FR', ['3 quai Haut', 'CS 40012', '67070', 'Strasbourg cedex 9']];
+        yield 'a line after the town' => ["3 quai Haut\n67000 Strasbourg\nSonner deux fois", 'FR', ['3 quai Haut', 'Sonner deux fois', '67000', 'Strasbourg']];
+        yield 'a street without its town' => ["1250 chemin des Vignes\nPortail vert", 'FR', ['1250 chemin des Vignes', 'Portail vert', '', '']];
+        yield 'a street called by its place only' => ['1250 Les Vignes', 'FR', ['1250 Les Vignes', null, '', '']];
+        yield 'the town of Rue' => ["2 place du Marché\n80120 Rue", 'FR', ['2 place du Marché', null, '80120', 'Rue']];
+        yield 'Switzerland' => ["1250 Rue du Lac\nCH-8001 Zürich", 'CH', ['1250 Rue du Lac', null, '8001', 'Zürich']];
+        yield 'Belgium' => ["Rue Haute 12\n1000 Bruxelles", 'BE', ['Rue Haute 12', null, '1000', 'Bruxelles']];
+        yield 'none' => ['', 'FR', ['', null, '', '']];
+    }
+
+    /** @dataProvider typedAddresses */
+    public function testTheDeliveryAddressIsReadInTheLinesTyped(string $typed, ?string $country, array $expected): void
+    {
+        $quote = $this->sentQuote(new QuoteLine($this->goods('panneau', 10000), 1, 10000))->setDeliveryAddress($typed)->setCountry($country);
+
+        $address = $this->accepted($quote)->getShippingAddress();
+
+        self::assertSame($expected, [(string) $address->getStreetAddress(), $address->getAffix(), (string) $address->getZipCode(), (string) $address->getCity()]);
+    }
+
     public function testTheShopsPromotionsLeaveAQuotesPricesAlone(): void
     {
         $quote = $this->sentQuote(new QuoteLine($this->goods('panneau', 10000), 1, 10000));
