@@ -25,6 +25,8 @@
   offer at the former ones. The form's button is now "Save and send" (`submit_action=saveAndSend`), what is typed
   saved, then sent. A quote already accepted, paid or declined is no longer sent again, and one sent again after its
   date has a new one (`marketplace.quotes.validity`): its client could not have accepted it.
+- An order paid by transfer went on telling its buyer, on its page, the account to pay to once the money had come: they
+  could pay twice. The instructions of a payment are shown while it is waited for.
 - A line added to a quote starts with one unit, sold by one: its two fields came empty and required, and the form could
   not be saved before they were filled.
 - The e-mail of a quote gives its date as the seller typed it (rendered by a worker in another time zone, it was the

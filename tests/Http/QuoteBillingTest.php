@@ -4,6 +4,7 @@ namespace Tests\Base\Marketplace\Http;
 
 use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Entity\Quote\QuoteLine;
+use Base\Marketplace\Enum\PaymentState;
 use Base\Marketplace\Service\Invoices;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Base\Marketplace\MarketplaceKernelTestCase;
@@ -103,6 +104,25 @@ final class QuoteBillingTest extends MarketplaceKernelTestCase
         $this->store = $order->getStore();
         $again = $this->accepted($this->sentQuote(new QuoteLine(null, 1, 9000, 1, 'Dépose')), $order->getCustomer());
         self::assertSame('67000', $this->fields((string) $this->open('/panier/'.$again->getId().'/commander')->getContent())['zip']);
+    }
+
+    /** Paid by transfer: its page tells the account to pay to, until the money has come. */
+    public function testThePageOfAnOrderPaidNoLongerSaysHowToPay(): void
+    {
+        $order = $this->order();
+        self::assertSame(302, $this->pay($order, ['street' => '12 rue des Tonneliers', 'zip' => '67000', 'city' => 'Strasbourg'])->getStatusCode());
+        $order = $this->kept($order);
+        $transaction = $order->getTransactions()->first();
+        $transaction->setDetails(['instructions' => 'Transfer to the account 1234']);
+        $this->entityManager->flush();
+        self::assertStringNotContainsString('the account 1234', (string) $this->open('/commandes/'.$order->getReference())->getContent());
+
+        $order = $this->kept($order);
+        $order->getTransactions()->first()->setState(PaymentState::AWAITING);
+        $this->entityManager->flush();
+        $this->entityManager->createQuery('UPDATE '.Order::class.' o SET o.paidAt = NULL')->execute();
+        $this->entityManager->clear();
+        self::assertStringContainsString('the account 1234', (string) $this->open('/commandes/'.$order->getReference())->getContent());
     }
 
     /** A site whose own checkout template has no such fields sells as before. */

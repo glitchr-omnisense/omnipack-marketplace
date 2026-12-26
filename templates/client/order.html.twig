@@ -39,8 +39,9 @@
     </div>
     {% endif %}
 
+    {# How to pay by hand (a transfer's account), until the money has come: read afterwards, it asks to pay twice. #}
     {% for transaction in order.transactions %}
-        {% if transaction.details.instructions is defined and transaction.details.instructions %}
+        {% if order.paidAt is null and transaction.waiting and transaction.details.instructions is defined and transaction.details.instructions %}
             <div class="marketplace-instructions"><b>{{ '@marketplace.orders.instructions'|trans }}</b><br>{{ transaction.details.instructions }}</div>
         {% endif %}
     {% endfor %}
