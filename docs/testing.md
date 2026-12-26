@@ -62,11 +62,12 @@ request and answers as XP Z12-013's OpenAPI describes: no platform is called.
 | `Catalogue` | `PlatformSynchronizerTest`: a platform's catalogue read into the shop |
 | `Controller` | `CrudRequiredFieldsTest`: omnipack/admin's `CrudFieldsTestCase` on the screens |
 | `Entity` | availability, barcodes, lots, options, SKUs, quotes |
-| `Http` | the checkout's statements (terms, immediate supply, early start: shown, required, recorded, confirmed by e-mail), the price mention, the product form and screens without script, a product's page, the quick order, the quote request, the shipping method's form without script |
+| `Http` | the checkout's statements (terms, immediate supply, early start: shown, required, recorded, confirmed by e-mail), the price mention, the product form and screens without script, a product's page and its pictures, the quick order, the quote request, the shipping method's form without script; a quote of its client (whose it is, its cart paid as it is, whom to invoice), a store owner's screens, an order and a quote read in the back office and invoiced from there, the orders to ship, amounts typed as they are read |
+| `Invoice` | the Factur-X XML, what a seller lacks to be on an invoice |
 | `Model` | `PlanTermsTest`: a plan's terms |
 | `Payment` | the demo gateways, omnitrade's demo, the dev gateway, the omnitrade bridge, `PaymentPreparingEvent` |
 | `Pricing` | `ExportExemptionTest`: VAT on exports |
-| `Service` | the age gate, attachments, attribute filters, credits, entitlements, invoice transmission, invoices through an approved platform (the directory, one deposit, deposited, rejected and corrected, refused by the buyer from the shop's cursor, the webhook, "Encaissée" pending then sent through the application's writer, a sale to a private person by e-mail), the e-reporting (each regime's periods and deadlines, the day's sales to private persons, a sale abroad, the payments of services, kept without a writer, submitted once with one, its screen), invoices, hand-overs paid and moved, plan purchase, quote signatures, referrals, shipping zones |
+| `Service` | the age gate, attachments, attribute filters, credits, entitlements, invoice transmission, invoices through an approved platform (the directory, one deposit, deposited, rejected and corrected, refused by the buyer from the shop's cursor, the webhook, "Encaissée" pending then sent through the application's writer, a sale to a private person by e-mail), the e-reporting (each regime's periods and deadlines, the day's sales to private persons, a sale abroad, the payments of services, kept without a writer, submitted once with one, its screen), invoices, hand-overs paid and moved, plan purchase, the order of a quote (its money to the cent, its VAT), quote signatures, referrals, shipping zones |
 | `Supply` | made to order, the Gelato supplier |
-| `Translation` | the back office's field labels, the politeness of the catalogues |
+| `Translation` | the back office's field labels, the politeness of the catalogues, no one trade's words by default |
 | `Wishlist` | lists of wishes |

@@ -17,6 +17,13 @@ by subclassing `Product` with a `#[DiscriminatorEntry]` value of its own; it
 overrides `getMaxQuantity()` to return 1 for what is owned once (an avatar
 item, a licence). A store's currency wins over `marketplace.default_currency`.
 
+In the back office a price is typed as it is read (19,90) and kept in the
+currency's smallest unit (1990). A product's form has its pictures: a file
+input for several at once, a box on each to take it away; the first one is the
+product's in the shop. They are stored by omnisense/omnibase's `#[Uploader]`
+and shown by its image service: a site on a local storage has its
+`public/uploads` link.
+
 ## Promotions and coupons
 
 `Base\Marketplace\Service\Pricing` prices every cart when it is shown and

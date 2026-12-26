@@ -49,7 +49,7 @@ the exchange rates' `refresh`; an invoice's `send`, `refresh`, `paid`,
 `reissue` (a credit note and a new invoice, for one rejected or refused),
 `credit`, and with omnisense/omnibill `confirmDeposit` (`{id}/deposit`: `deposited=1` with the
 platform's flow id as `reference`, or `deposited=0`) and `confirmStatus` (`{id}/status`: `index`,
-`taken=1|0`), a person's answers about what the platform cannot settle; an order's `invoice`; a quote's `send`; with omnisense/omnibill, an
+`taken=1|0`), a person's answers about what the platform cannot settle; an order's `invoice` (its money came) and `invoice-before-payment` (it is still awaited); a quote's `send`; with omnisense/omnibill, an
 e-reporting period's `collect` and `send` (`EReportCrudController`).
 
 ## Twig functions and filters
