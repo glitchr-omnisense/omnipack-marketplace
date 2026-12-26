@@ -210,7 +210,7 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield CountryField::new('country', '@marketplace.quote.form.country')->setRequired(false)->setColumns(2);
         yield TextField::new('volume', '@marketplace.quote.form.volume')->setRequired(false)->setColumns(4)->hideOnIndex();
         yield DateField::new('targetDate', '@marketplace.quote.form.target_date')->setRequired(false)->setColumns(3)->hideOnIndex();
-        yield TextareaField::new('deliveryAddress', '@marketplace.quote.form.delivery')->setRequired(false)->hideOnIndex();
+        yield TextareaField::new('deliveryAddress', '@marketplace.quote.form.delivery')->setRequired(false)->hideOnIndex()->setTemplatePath('@Marketplace/admin/field/lines.html.twig');
         yield SelectField::new('store', '@marketplace.quote.store')->setClass(Store::class)->setRequired(false)->setColumns(4)->hideOnIndex()
             // As it will be kept, its lines included: a quote given to somebody else's store would be theirs.
             ->setFormTypeOption('constraints', [new Callback(function (mixed $store, ExecutionContextInterface $context): void {
@@ -221,11 +221,11 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
             })]);
         yield DateField::new('validUntil', '@marketplace.quote.valid_until')->setRequired(false)->setColumns(3)->hideOnIndex();
         yield IntegerField::new('discountPercent', '@marketplace.quote.discount')->setColumns(2)->hideOnIndex();
-        yield TextareaField::new('request', '@marketplace.quote.request')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.request_help');
+        yield TextareaField::new('request', '@marketplace.quote.request')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.request_help')->setTemplatePath('@Marketplace/admin/field/lines.html.twig');
         // What came with the request: downloads, kept out of the public directory.
         yield TextField::new('attachments', '@marketplace.quote.attachments')->hideOnForm()->hideOnIndex()
             ->setTemplatePath('@Marketplace/admin/field/attachments.html.twig');
-        yield TextareaField::new('message', '@marketplace.quote.message')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.message_help');
+        yield TextareaField::new('message', '@marketplace.quote.message')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.message_help')->setTemplatePath('@Marketplace/admin/field/lines.html.twig');
         yield CollectionField::new('lines', '@marketplace.quote.lines')->setHelp(Crud::PAGE_EDIT === $pageName ? $this->vatHelp() : '')->setEntryType(QuoteLineType::class)->allowAdd()->allowDelete()->onlyOnForms()
             // A line added starts as a QuoteLine does, one unit sold by one: its fields came empty, and required.
             // Refused, the form comes back with its lines unfolded: folded, they hid why.

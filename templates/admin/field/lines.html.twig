@@ -1,0 +1,7 @@
+{# A text of several lines on a record's page, whole and as it was typed: the admin's own keeps one line, cut at 64 characters. Variables: field. #}
+{%- set _text = field.value is null ? '' : ('' ~ field.value)|trim -%}
+{%- if _text is empty -%}
+    <span style="color: var(--admin-muted)">—</span>
+{%- else -%}
+    <div style="overflow-wrap: anywhere">{{ _text|nl2br }}</div>
+{%- endif -%}
