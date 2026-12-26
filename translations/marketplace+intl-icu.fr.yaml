@@ -243,7 +243,7 @@ quote:
   reference: "Référence"
   title: "Objet"
   status: "État"
-  status_help: "« Accepté » et « Payé » se posent d'eux-mêmes, quand le client accepte puis règle. Posés ici à la main, ils ferment le devis sans créer de commande."
+  status_help: "« Accepté » et « Payé » se posent d'eux-mêmes, quand le client accepte puis règle."
   contact: "Contact"
   company: "Entreprise"
   vat: "N° TVA"

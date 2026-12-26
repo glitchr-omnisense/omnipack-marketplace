@@ -182,6 +182,57 @@ final class QuoteWithdrawalTest extends MarketplaceKernelTestCase
         self::assertSame(200, $this->open('/admin/quotes/'.$quote->getId().'/edit')->getStatusCode());
     }
 
+    /**
+     * Put to paid by hand once its client had accepted: no money came, its order still waits - or is cancelled already.
+     *
+     * @testWith [false]
+     *           [true]
+     */
+    public function testMarkedPaidByHandWithoutItsMoneyItIsWithdrawnToo(bool $cancelled): void
+    {
+        $quote = $this->quote()->setStatus(QuoteStatus::PAID);
+        if ($cancelled) {
+            $quote->getOrder()->markAsCancelled();
+        }
+        $this->entityManager->flush();
+        self::assertNotNull($this->button($quote), 'the way back');
+
+        $this->withdraw($quote);
+
+        [$quote, $order] = $this->kept($quote);
+        self::assertSame([QuoteStatus::DECLINED, OrderState::CANCEL], [$quote->getStatus(), $order->getState()]);
+        self::assertSame(200, $this->open('/admin/quotes/'.$quote->getId().'/edit')->getStatusCode());
+    }
+
+    /** The client accepts and pays: neither is a word of the seller's. */
+    public function testAcceptedAndPaidAreNotChosenByHand(): void
+    {
+        $quote = $this->sentQuote(new QuoteLine($this->goods('panneau', 10000), 1, 10000));
+        $path = '/admin/quotes/'.$quote->getId().'/edit';
+        foreach ([$path, '/admin/quotes/new'] as $form) {
+            [$html, $fields] = $this->form($form);
+            self::assertSame(1, preg_match('~<select[^>]*name="crud_form\[status\]".*?</select>~s', $html, $select));
+            preg_match_all('~<option value="([^"]*)"~', $select[0], $offered);
+            self::assertSame(['requested', 'draft', 'sent', 'declined'], $offered[1]);
+        }
+        [, $fields] = $this->form($path);
+
+        foreach (['paid', 'accepted'] as $status) {
+            $response = $this->ask($path, ['crud_form' => ['status' => $status] + $fields]);
+            self::assertSame(422, $response->getStatusCode(), $status.' is refused');
+            self::assertSame(QuoteStatus::SENT, $this->kept($quote)[0]->getStatus());
+        }
+
+        self::assertSame(302, $this->ask($path, ['crud_form' => ['status' => 'declined'] + $fields])->getStatusCode());
+        self::assertSame(QuoteStatus::DECLINED, $this->kept($quote)[0]->getStatus(), 'the others are');
+
+        // One that is there reads so, on its page and in the list.
+        $this->store = null;
+        $accepted = $this->quote();
+        self::assertStringContainsString('Accepted', $this->text($this->open('/admin/quotes/'.$accepted->getId())));
+        self::assertMatchesRegularExpression('~'.$accepted->getReference().'.{0,400}Accepted~', $this->text($this->open('/admin/quotes')));
+    }
+
     public function testItIsNotDeletedEither(): void
     {
         $accepted = $this->quote();

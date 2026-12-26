@@ -21,7 +21,8 @@ No schema change, and no key of the texts or of the configuration is gone. `publ
   the total before VAT and the VAT of an order with a delivery are not, on its pages and in its mail. A shop that typed
   its charges before VAT charges that much too little: it types them again, VAT included.
 - **An accepted or paid quote is locked**: neither edited nor deleted. "Withdraw the quote" cancels its waiting order with
-  it. A quote's status is chosen in a list.
+  it. A quote's status is chosen in a list, without "Accepted" and "Paid": the client's answer and the money set them. A
+  quote put to either by hand is taken up by "Withdraw the quote", as long as no money came for it.
 - **Among several stores, an owner sees theirs only**: orders, quotes, invoices, payments, parcels and the list to ship.
   Nothing changes for who owns all of them or none, nor where the application sets its own `setEntityPermission()`.
 - **The quotes' words** fit any trade ("devis", "prix unitaire", "départ usine") in place of a wine merchant's; the files
@@ -59,6 +60,9 @@ No schema change, and no key of the texts or of the configuration is gone. `publ
   pay came right under it. The total shown is now that of the delivery ticked, right above the button, without a
   script: the order's own computation, what it is charged and invoiced. The delivery ticked is the order's while it is
   offered, else the first: none was ticked where the shop no longer offered it.
+- "Accepted" and "Paid" are no longer in the list of a quote's status: chosen by hand they closed the quote without an
+  order, or without its money. One put to "Paid" so while its order waited for its payment had no way back: "Withdraw the
+  quote" cancels that order with it, and the quote may be taken up again - never when money came.
 - A quote line, or an option of a product, refused in the back office came back folded: nothing seemed to happen, the
   message being inside. The form refused comes back with them unfolded.
 - On a phone the basket's table went past the screen, and widened the page of a host laid out as a grid: its columns

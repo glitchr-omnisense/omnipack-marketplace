@@ -29,7 +29,10 @@ class QuoteWithdrawal
         return \in_array($quote->getStatus(), [QuoteStatus::ACCEPTED, QuoteStatus::PAID], true);
     }
 
-    /** Whether it may be withdrawn: accepted, and its order - when it has one - not paid, sent nor done. */
+    /**
+     * Whether it may be withdrawn: accepted, and its order - when it has one - not paid, sent nor done. So may one put to
+     * paid by hand, as the back office once let, whose order had no money.
+     */
     public static function isWithdrawable(Quote $quote): bool
     {
         $order = $quote->getOrder();
@@ -38,7 +41,7 @@ class QuoteWithdrawal
             return self::isLocked($quote);
         }
 
-        return QuoteStatus::ACCEPTED === $quote->getStatus() && null === $order->getPaidAt()
+        return self::isLocked($quote) && null === $order->getPaidAt()
             && (!$order->isPaid() || $order->isPending() || $order->isCancelled())
             && !$order->getTransactions()->exists(static fn (int $i, Transaction $transaction): bool => $transaction->isPaid());
     }

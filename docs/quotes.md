@@ -45,8 +45,10 @@ order: 34
    (`EventListener\QuotePaidListener`).
 
 Statuses (`Enum\QuoteStatus`): requested, draft, sent, accepted, paid,
-declined. Accepted and paid set themselves; chosen by hand in the back
-office, they close the quote without making an order.
+declined. Accepted and paid set themselves, when the client accepts and when
+the money comes: the back office's list does not offer them. A quote put to
+either by hand in an earlier version is taken up by "Withdraw the quote"
+(below), as long as no money came for it.
 
 ### Accepted, it no longer changes
 

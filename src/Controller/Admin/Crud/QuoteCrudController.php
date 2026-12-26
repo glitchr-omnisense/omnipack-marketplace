@@ -185,8 +185,11 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield IdField::new('id')->onlyOnIndex();
         yield TextField::new('reference', '@marketplace.quote.reference')->setColumns(3)->setDisabled();
         yield TextField::new('title', '@marketplace.quote.title')->setColumns(9);
+        // Accepted and paid come of the client's answer and of the money (EventListener\QuotePaidListener), not of this list.
+        $status = $this->adminContext->getEntity() instanceof Quote ? $this->adminContext->getEntity()->getStatus() : null;
+        $statuses = array_filter(QuoteStatus::pipeline(), static fn (QuoteStatus $s) => $s === $status || !\in_array($s, [QuoteStatus::ACCEPTED, QuoteStatus::PAID], true));
         yield TextField::new('status', '@marketplace.quote.status')->setColumns(3)
-            ->setFormType(EnumType::class)->setFormTypeOptions(['class' => QuoteStatus::class, 'choice_label' => fn (QuoteStatus $s) => '@marketplace.quote.state.'.$s->value])
+            ->setFormType(EnumType::class)->setFormTypeOptions(['class' => QuoteStatus::class, 'choices' => array_values($statuses), 'choice_label' => fn (QuoteStatus $s) => '@marketplace.quote.state.'.$s->value])
             ->setHelp('@marketplace.quote.status_help')
             ->formatValue(fn ($value) => $value instanceof QuoteStatus ? $this->translator->trans('@marketplace.quote.state.'.$value->value) : $value);
         yield TextField::new('contactName', '@marketplace.quote.contact')->setColumns(3);

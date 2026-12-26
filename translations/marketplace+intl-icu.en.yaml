@@ -226,7 +226,7 @@ quote:
   reference: "Reference"
   title: "Subject"
   status: "Status"
-  status_help: "“Accepted” and “Paid” set themselves, when the client accepts then pays. Chosen here by hand, they close the quote without making an order."
+  status_help: "“Accepted” and “Paid” set themselves, when the client accepts then pays."
   contact: "Contact"
   company: "Company"
   vat: "VAT number"
