@@ -5,7 +5,7 @@
 {% block action_text %}{{ '@marketplace.consent.mail.action'|trans }}{% endblock %}
 
 {% block content %}
-<p>{{ '@marketplace.consent.mail.text'|trans({'{reference}': order.reference, '{total}': order.netPrice|invoice_money(order.currency), '{date}': (order.paidAt ?? 'now')|date('Y-m-d')}) }}</p>
+<p>{{ '@marketplace.consent.mail.text'|trans({'{reference}': order.reference, '{total}': order.netPrice|invoice_money(order.currency), '{date}': (order.paidAt ?? 'now')|format_date('long')}) }}</p>
 <ul>
 {% for item in order.items %}
     <li>{{ item.quantity }} × {{ item.product ?? item }}</li>

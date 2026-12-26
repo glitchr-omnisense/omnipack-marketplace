@@ -1,6 +1,6 @@
 {# What the buyer stated before paying (Entity\Order\Consent), word for word, for an e-mail: consents, terms_version. #}
 {% if consents|length > 0 %}
-<p>{{ '@marketplace.consent.mail.statements'|trans({'{date}': consents|first.acceptedAt|date('Y-m-d H:i T')}) }}</p>
+<p>{{ '@marketplace.consent.mail.statements'|trans({'{date}': consents|first.acceptedAt|format_datetime('long', 'short') ~ ' (' ~ consents|first.acceptedAt|date('T') ~ ')'}) }}</p>
 <ul>
 {% for consent in consents %}
     <li>« {{ consent.text }} »{% if consent.url %} - <a href="{{ consent.url }}">{{ consent.url }}</a>{% endif %}</li>

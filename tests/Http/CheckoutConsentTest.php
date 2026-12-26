@@ -150,7 +150,10 @@ final class CheckoutConsentTest extends MarketplaceKernelTestCase
         }
         $mails = array_values(array_filter(self::getMailerMessages(), static fn ($m) => $m instanceof Email && str_contains((string) $m->getSubject(), (string) $order->getReference())));
         self::assertCount(1, $mails);
-        self::assertStringContainsString($french('immediate_supply'), html_entity_decode((string) $mails[0]->getHtmlBody(), \ENT_QUOTES), 'confirmed in French');
+        $body = html_entity_decode((string) $mails[0]->getHtmlBody(), \ENT_QUOTES);
+        self::assertStringContainsString($french('immediate_supply'), $body, 'confirmed in French');
+        $day = (new \IntlDateFormatter('fr', \IntlDateFormatter::LONG, \IntlDateFormatter::NONE))->format($order->getPaidAt());
+        self::assertSame(2, substr_count($body, $day), 'paid and stated on "'.$day.'", as French writes a date');
     }
 
     public function testEachStatementSaysTheLanguageItsTextIsIn(): void
