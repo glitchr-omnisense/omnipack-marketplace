@@ -42,7 +42,9 @@
         {% endfor %}
         </tbody>
         <tfoot>
-            {% if cart.discountCharge > 0 %}<tr><th colspan="3" class="num">{{ '@marketplace.cart.discount'|trans }}</th><th class="num marketplace-discount">− {% include '@Marketplace/client/_price.html.twig' with {amount: cart.discountCharge, currency: cart.currency} %}</th><th></th></tr>{% endif %}
+            {% if cart.discountCharge > 0 %}<tr><th colspan="3" class="num">{{ '@marketplace.cart.discount'|trans }}</th><th class="num marketplace-discount">− {% include '@Marketplace/client/_price.html.twig' with {amount: cart.discountCharge, currency: cart.currency, price_tax: cart.vatCharge > 0 ? 'incl' : false} %}</th><th></th></tr>{% endif %}
+            {# Chosen at the checkout, then back here: it is in the total. #}
+            {% if cart.shippingMethod and cart.shippingCharge > 0 %}<tr><th colspan="3" class="num">{{ '@marketplace.shipping.title'|trans }} : {{ cart.shippingMethod.label }}</th><th class="num">{% include '@Marketplace/client/_price.html.twig' with {amount: cart.shippingCharge, currency: cart.currency, price_tax: cart.vatCharge > 0 ? 'incl' : false} %}</th><th></th></tr>{% endif %}
             {% include '@Marketplace/client/_vat.html.twig' with {order: cart, layout: 'table'} only %}
         </tfoot>
     </table>

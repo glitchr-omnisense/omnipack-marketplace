@@ -21,6 +21,11 @@
 
 ### Fixed
 
+- The delivery's charge is what the customer pays, VAT included, on every page as on the invoice. The basket, the
+  checkout, the order's page, the back office and the confirmation counted it in the total before VAT (374.90 where
+  the invoice says 372.42) and left its VAT out. The total paid has not changed. The charge is followed by "incl.
+  VAT" when the order bears VAT, the back office says so where it is typed ("Price incl. VAT"), the basket shows it
+  once chosen, and the confirmation lists it with the total before VAT, the VAT and the total.
 - The delivery address of a quote is read from its last line up. A street number of four or five digits ("1250 chemin
   des Vignes") was taken for the postcode, and the town's line for the street, on the order and in the list to ship.
   Every line typed is kept (the first is the street, the others complete it), and "12 rue des Tonneliers, 67000

@@ -37,7 +37,7 @@
             <label class="marketplace-method">
                 <input type="radio" name="shipping" value="{{ option.method.id }}" {{ (order.shippingMethod and order.shippingMethod.id == option.method.id) or (not order.shippingMethod and loop.first) ? 'checked' }} required>
                 <span class="marketplace-method-label">{{ option.method.label }}</span>
-                <span class="marketplace-method-extra">{% include '@Marketplace/client/_price.html.twig' with {amount: option.charge, currency: order.currency} %}{% if option.method.deliveryTime %} · {{ '@marketplace.shipping.days'|trans({count: option.method.deliveryTime}) }}{% endif %}</span>
+                <span class="marketplace-method-extra">{% include '@Marketplace/client/_price.html.twig' with {amount: option.charge, currency: order.currency, price_tax: order.vatCharge > 0 ? 'incl' : false} %}{% if option.method.deliveryTime %} · {{ '@marketplace.shipping.days'|trans({count: option.method.deliveryTime}) }}{% endif %}</span>
             </label>
         {% endfor %}
         {% endif %}

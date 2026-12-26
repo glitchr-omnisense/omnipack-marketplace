@@ -601,6 +601,8 @@ admin:
     unit: "Price excl. VAT"
     from: "Price excl. VAT, \"from\""
     from_help: "Left empty: the lowest of the variants."
+    shipping: "Price incl. VAT"
+    shipping_help: "What the customer pays, VAT included: the VAT of the delivery is already in it, at the rate of the goods in the order."
     amount: "Amount"
     refund_fee: "Refund fee"
     total: "Total"

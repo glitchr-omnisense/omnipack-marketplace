@@ -10,6 +10,16 @@
 {% for item in order.items %}
     <li>{{ item.quantity }} × {{ item.product ?? item }}</li>
 {% endfor %}
+{% if order.shippingMethod %}
+    <li>{{ '@marketplace.shipping.title'|trans }} : {{ order.shippingMethod.label }} ({{ order.shippingCharge|invoice_money(order.currency) }}{% if order.vatCharge > 0 %} {{ '@marketplace.product.price_incl_vat'|trans }}{% endif %})</li>
+{% endif %}
 </ul>
+{% if order.vatCharge > 0 %}
+{% set amounts = _marketplace_order_vat(order) %}
+{% set rates = marketplace_vat_rates(order) %}
+<p>{{ '@marketplace.cart.total_ht'|trans }} : {{ amounts.net|invoice_money(order.currency) }}<br>{{ rates|length == 1 ? '@marketplace.cart.vat_rate'|trans({'{rate}': rates[0] * 100}) : '@marketplace.cart.vat'|trans }} : {{ amounts.vat|invoice_money(order.currency) }}<br><strong>{{ '@marketplace.cart.total_ttc'|trans }} : {{ amounts.total|invoice_money(order.currency) }}</strong></p>
+{% elseif order.vatExemption %}
+<p>{{ order.vatExemption }}</p>
+{% endif %}
 {% include '@Marketplace/email/_consents.html.twig' with {consents: consents, terms_version: terms_version} %}
 {% endblock %}

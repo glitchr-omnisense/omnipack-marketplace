@@ -4,6 +4,7 @@ namespace Base\Marketplace\Twig;
 
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Invoice\InvoiceComposer;
 use Base\Contract\UnitOfWork;
 use Base\Database\UnitOfWorks;
 use Symfony\Component\Intl\Currencies;
@@ -25,13 +26,38 @@ use Twig\TwigFunction;
  */
 final class InvoiceTwigExtension extends AbstractExtension
 {
-    public function __construct(private readonly ?UnitOfWork $unitOfWork = null)
+    public function __construct(private readonly ?UnitOfWork $unitOfWork = null, private readonly ?InvoiceComposer $composer = null)
     {
     }
 
     public function getFunctions(): array
     {
-        return [new TwigFunction('marketplace_order_invoices', $this->ofOrder(...))];
+        return [
+            new TwigFunction('marketplace_order_invoices', $this->ofOrder(...)),
+            // @internal: what this bundle's own pages print; it may change.
+            new TwigFunction('_marketplace_order_vat', $this->vatOfOrder(...)),
+        ];
+    }
+
+    /**
+     * What an order (or a cart) comes to as its invoice says it: the delivery and the order's own discount are amounts
+     * the buyer pays VAT included, so their VAT is in the VAT, and not in the total before it.
+     *
+     * @internal
+     *
+     * @return array{net: int, vat: int, total: int}
+     */
+    public function vatOfOrder(Order $order): array
+    {
+        $total = $order->getNetPrice();
+        if (0 < $order->getVatCharge() && null !== $this->composer) {
+            $totals = $this->composer->amounts($order)['totals'];
+            if ($total === $totals['total']) {
+                return ['net' => $totals['total_without_vat'], 'vat' => $totals['vat'], 'total' => $total];
+            }
+        }
+
+        return ['net' => $total - $order->getVatCharge(), 'vat' => $order->getVatCharge(), 'total' => $total];
     }
 
     /** @return Invoice[] */

@@ -55,6 +55,14 @@ line is shippable. A shipping method in the order's currency is offered with
 its charge: `RATE_FLAT` costs its unit price once, `RATE_PRIORITY` costs it
 per shipping unit (from the product's weight, or one per item).
 
+That unit price is **what the customer pays, VAT included**, as an invoice
+treats it: 14.90 typed adds 14.90 to the total, whatever the VAT. The basket,
+the checkout, the order's page, the back office, the confirmation and the
+invoice take its VAT out of it at the rate of the goods it accompanies, and
+say the same total before VAT, VAT and total (360.00 before VAT at 20 %
+delivered for 14.90: 372.42 + 74.48 = 446.90). `Order::getVatCharge()` stays
+the VAT of the lines alone. The same goes for a discount on the whole order.
+
 The staff see the paid orders waiting at `/admin/commandes/a-expedier`
 (`marketplace_shipping_queue`, `ROLE_ADMIN`); its former address,
 `/commandes/a-expedier`, redirects there. They mark one shipped with its

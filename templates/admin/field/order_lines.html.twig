@@ -28,17 +28,20 @@
     {% endfor %}
     </tbody>
     <tfoot>
-    {%- macro row(label, amount, currency, strong) -%}
-        <tr{% if strong %} class="is-total"{% endif %}><th colspan="3">{{ label }}</th><td class="field-money">{% include '@Marketplace/client/_price.html.twig' with {amount: amount, currency: currency, price_tax: false} only %}</td></tr>
+    {%- macro row(label, amount, currency, strong, tax) -%}
+        <tr{% if strong %} class="is-total"{% endif %}><th colspan="3">{{ label }}</th><td class="field-money">{% include '@Marketplace/client/_price.html.twig' with {amount: amount, currency: currency, price_tax: tax ?: false} only %}</td></tr>
     {%- endmacro -%}
     {% import _self as total %}
-    {% if entity.discountCharge > 0 %}{{ total.row('@marketplace.cart.discount'|trans ~ (entity.coupons|length ? ' (' ~ entity.coupons|map(c => c.code)|join(', ') ~ ')'), -entity.discountCharge, currency) }}{% endif %}
-    {% if entity.shippingMethod %}{{ total.row('@marketplace.shipping.title'|trans ~ ' (' ~ entity.shippingMethod.label ~ ')', entity.shippingCharge, currency) }}{% endif %}
+    {#- Paid VAT included, as the invoice splits them. #}
+    {% set paid_tax = entity.vatCharge > 0 ? 'incl' : false %}
+    {% if entity.discountCharge > 0 %}{{ total.row('@marketplace.cart.discount'|trans ~ (entity.coupons|length ? ' (' ~ entity.coupons|map(c => c.code)|join(', ') ~ ')'), -entity.discountCharge, currency, false, paid_tax) }}{% endif %}
+    {% if entity.shippingMethod %}{{ total.row('@marketplace.shipping.title'|trans ~ ' (' ~ entity.shippingMethod.label ~ ')', entity.shippingCharge, currency, false, paid_tax) }}{% endif %}
     {% if entity.vatCharge > 0 %}
         {% set rates = marketplace_vat_rates(entity) %}
-        {{ total.row('@marketplace.cart.total_ht'|trans, entity.netPrice - entity.vatCharge, currency) }}
-        {{ total.row(rates|length == 1 ? '@marketplace.cart.vat_rate'|trans({rate: rates[0] * 100}) : '@marketplace.cart.vat'|trans, entity.vatCharge, currency) }}
-        {{ total.row('@marketplace.cart.total_ttc'|trans, entity.netPrice, currency, true) }}
+        {% set amounts = _marketplace_order_vat(entity) %}
+        {{ total.row('@marketplace.cart.total_ht'|trans, amounts.net, currency) }}
+        {{ total.row(rates|length == 1 ? '@marketplace.cart.vat_rate'|trans({rate: rates[0] * 100}) : '@marketplace.cart.vat'|trans, amounts.vat, currency) }}
+        {{ total.row('@marketplace.cart.total_ttc'|trans, amounts.total, currency, true) }}
     {% else %}
         {{ total.row('@marketplace.cart.grand_total'|trans, entity.netPrice, currency, true) }}
         {% if entity.vatExemption %}<tr><td colspan="4"><small>{{ entity.vatExemption }}</small></td></tr>{% endif %}

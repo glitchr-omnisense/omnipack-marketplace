@@ -618,6 +618,8 @@ admin:
     unit: "Prix HT"
     from: "Prix HT « à partir de »"
     from_help: "Laissé vide : le plus bas des variantes."
+    shipping: "Prix TTC"
+    shipping_help: "Ce que le client paie, TVA comprise : la TVA de la livraison est déjà dedans, au taux des articles de la commande."
     amount: "Montant"
     refund_fee: "Frais de remboursement"
     total: "Total"
