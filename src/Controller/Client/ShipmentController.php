@@ -6,6 +6,7 @@ use Base\Admin\Context\AdminContext;
 use Base\Admin\EventSubscriber\NestHeaderSubscriber;
 use Base\Admin\Menu\MenuBuilder;
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Security\OwnStores;
 use Base\Marketplace\Service\Shipping;
 use Base\Contract\UnitOfWork;
 use Base\Database\UnitOfWorks;
@@ -34,6 +35,7 @@ class ShipmentController extends AbstractController
         private readonly TranslatorInterface $translator,
         private readonly AdminContext $adminContext,
         private readonly MenuBuilder $menuBuilder,
+        private readonly ?OwnStores $ownStores = null,
     ) {
     }
 
@@ -49,9 +51,13 @@ class ShipmentController extends AbstractController
             $this->adminContext->setUserMenu($this->menuBuilder->buildUserMenuDefault($this->getUser()));
         }
 
+        // The owner of some of the stores sends their stores' parcels.
+        $own = $this->ownStores?->ids();
+        $orders = array_values(array_filter($this->shipping->queue(), static fn (Order $order) => null === $own || \in_array($order->getStore()?->getId(), $own, true)));
+
         $response = $this->render('@Marketplace/admin/shipping_queue.html.twig', [
             'admin_context' => $this->adminContext,
-            'orders' => $this->shipping->queue(),
+            'orders' => $orders,
         ]);
         // Set here rather than left to the subscriber, which knows the
         // admin's own routes (admin_*) and not this one.
@@ -113,6 +119,10 @@ class ShipmentController extends AbstractController
         $order = UnitOfWorks::repositories($this->unitOfWork)->of(Order::class)->findOneBy(['reference' => $reference]);
         if (!$order instanceof Order) {
             throw $this->createNotFoundException('Unknown order.');
+        }
+        $own = $this->ownStores?->ids();
+        if (null !== $own && !\in_array($order->getStore()?->getId(), $own, true)) {
+            throw $this->createAccessDeniedException('This order is another store\'s.');
         }
 
         return $order;

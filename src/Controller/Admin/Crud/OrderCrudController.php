@@ -5,6 +5,7 @@ namespace Base\Marketplace\Controller\Admin\Crud;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
+use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Admin\Filter\Filters;
 use Base\Field\AssociationField;
 use Base\Field\DateTimeField;
@@ -21,6 +22,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use Base\Admin\Filter\Filter;
 use Base\Database\Repository\Finder\Criterion;
+use Base\Database\Repository\Finder\Group;
+use Base\Database\Repository\Finder\Key;
 use Base\Database\Repository\Finder\Parser;
 use Base\Marketplace\Enum\OrderState;
 
@@ -30,6 +33,8 @@ use Base\Marketplace\Enum\OrderState;
  */
 class OrderCrudController extends AbstractMarketplaceCrudController
 {
+    use OwnStoresTrait;
+
     private Invoices $invoices;
     private ?TranslatorInterface $translator = null;
 
@@ -56,6 +61,11 @@ class OrderCrudController extends AbstractMarketplaceCrudController
         }
 
         return $states;
+    }
+
+    protected function ofStores(array $ids): Criterion|Group
+    {
+        return Criterion::of('store', Key::of($ids));
     }
 
     public static function getEntityFqcn(): string

@@ -11,6 +11,7 @@ use Base\Field\IdField;
 use Base\Field\SelectField;
 use Base\Field\TextField;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
+use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Form\PriceType;
 use Base\Marketplace\Service\Invoices;
@@ -38,6 +39,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class InvoiceCrudController extends AbstractMarketplaceCrudController
 {
+    use OwnStoresTrait;
+
     private Invoices $invoices;
     private ?TranslatorInterface $translator = null;
 

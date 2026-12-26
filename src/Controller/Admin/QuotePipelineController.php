@@ -10,6 +10,7 @@ use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Enum\QuoteStatus;
 use Base\Marketplace\Repository\QuoteRepository;
 use Base\Marketplace\Security\MarketplaceVoter;
+use Base\Marketplace\Security\OwnStores;
 use Base\Marketplace\Service\QuoteWithdrawal;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,6 +32,7 @@ class QuotePipelineController extends AbstractController
         private readonly AdminContext $adminContext,
         private readonly MenuBuilder $menuBuilder,
         private readonly AdminUrlGenerator $adminUrlGenerator,
+        private readonly ?OwnStores $ownStores = null,
     ) {
     }
 
@@ -47,6 +49,9 @@ class QuotePipelineController extends AbstractController
         // The CRUD of the quotes: the application's where it extends this bundle's, which is then not registered.
         $crud = QuoteCrudController::getCrudControllerFqcn(Quote::class) ?? QuoteCrudController::class;
         $columns = $this->quotes->pipeline();
+        if (null !== $this->ownStores?->ids()) {
+            $columns = array_map(fn (array $quotes) => array_values(array_filter($quotes, fn (Quote $quote) => $this->isGranted(MarketplaceVoter::PRICING, $quote))), $columns);
+        }
         $links = [];
         foreach ($columns as $quotes) {
             foreach ($quotes as $quote) {

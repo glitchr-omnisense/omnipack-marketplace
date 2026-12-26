@@ -49,8 +49,17 @@ the exchange rates' `refresh`; an invoice's `send`, `refresh`, `paid`,
 `reissue` (a credit note and a new invoice, for one rejected or refused),
 `credit`, and with omnisense/omnibill `confirmDeposit` (`{id}/deposit`: `deposited=1` with the
 platform's flow id as `reference`, or `deposited=0`) and `confirmStatus` (`{id}/status`: `index`,
-`taken=1|0`), a person's answers about what the platform cannot settle; an order's `invoice` (its money came) and `invoice-before-payment` (it is still awaited); a quote's `send`; with omnisense/omnibill, an
+`taken=1|0`), a person's answers about what the platform cannot settle; an order's `invoice` (its money came) and `invoice-before-payment` (it is still awaited); a quote's `send` and `withdraw` (accepted, not paid); with omnisense/omnibill, an
 e-reporting period's `collect` and `send` (`EReportCrudController`).
+
+Where there are several stores, the owner of some of them (a member among a
+`Store`'s owners) reads and acts on what was sold in theirs only: the orders,
+quotes, invoices, payments and parcels of the others are neither listed nor
+opened, and a quote is not given to somebody else's store. `marketplace.admin_role`
+reads them all, and so does whoever owns every store, or none: staff an
+application lets in by a rule of its own - `setEntityPermission('ROLE_STAFF')`
+on its orders' screen, a voter that grants `MARKETPLACE_VIEW`, or
+`MARKETPLACE_PRICING` on every store.
 
 ## Twig functions and filters
 

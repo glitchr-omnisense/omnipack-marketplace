@@ -21,6 +21,11 @@
 
 ### Fixed
 
+- Where there are several stores, the owner of one could issue the invoices of another's orders, credit them, send its
+  quotes, mark its parcels, and read its buyers' addresses. The orders, quotes, invoices, payments and parcels listed,
+  opened and acted on are now those of the owner's stores, and a quote is not given to somebody else's. Nothing
+  changes for the creators, for who owns every store or none (staff let in by the application), nor on a screen whose
+  permission the application chose (`setEntityPermission()`).
 - An accepted quote no longer changes under its order: the seller could still edit its lines, prices, discount and
   status, the client paying the order made of the former ones. Its form no longer opens, it is not deleted, and
   "Withdraw the quote", on its row and its sheet, cancels its waiting order and payments with it - never a paid one,

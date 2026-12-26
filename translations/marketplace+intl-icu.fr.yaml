@@ -347,6 +347,7 @@ quote:
     valid: "Elle est valable jusqu'au {date}. Vous pouvez l'accepter et la régler en ligne depuis le lien ci-dessous."
   error:
     not_acceptable: "Ce devis ne peut plus être accepté."
+    store: "Choisissez l'une de vos boutiques : le devis serait celui d'une autre."
 wishlist:
   error:
     url: "Cette adresse n'est pas celle d'une page."

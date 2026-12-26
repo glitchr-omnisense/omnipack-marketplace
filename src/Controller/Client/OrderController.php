@@ -4,6 +4,7 @@ namespace Base\Marketplace\Controller\Client;
 
 use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Enum\OrderState;
+use Base\Marketplace\Security\OwnStores;
 use Base\Service\PaginatorInterface;
 use Base\Contract\UnitOfWork;
 use Base\Database\UnitOfWorks;
@@ -26,6 +27,7 @@ class OrderController extends AbstractController
         private readonly UnitOfWork $unitOfWork,
         private readonly PaginatorInterface $paginator,
         #[Autowire('%marketplace.orders_per_page%')] private readonly int $perPage = 20,
+        private readonly ?OwnStores $ownStores = null,
     ) {
     }
 
@@ -44,7 +46,7 @@ class OrderController extends AbstractController
     public function Show(string $reference): Response
     {
         $order = UnitOfWorks::repositories($this->unitOfWork)->of(Order::class)->findOneBy(['reference' => $reference]);
-        if (!$order instanceof Order || (!$order->isCustomer($this->getUser()) && !$this->isGranted('ROLE_ADMIN'))) {
+        if (!$order instanceof Order || (!$order->isCustomer($this->getUser()) && !($this->isGranted('ROLE_ADMIN') && ($this->ownStores?->hold($order) ?? true)))) {
             throw $this->createNotFoundException('Unknown order.');
         }
 

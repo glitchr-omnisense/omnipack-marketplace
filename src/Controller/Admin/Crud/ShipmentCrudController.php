@@ -3,6 +3,7 @@
 namespace Base\Marketplace\Controller\Admin\Crud;
 
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
+use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Admin\Filter\Filters;
 use Base\Field\AssociationField;
 use Base\Field\DateTimeField;
@@ -19,6 +20,8 @@ use Base\Marketplace\Entity\Order\Shipment;
  */
 class ShipmentCrudController extends AbstractMarketplaceCrudController
 {
+    use OwnStoresTrait;
+
     public static function getEntityFqcn(): string
     {
         return Shipment::class;

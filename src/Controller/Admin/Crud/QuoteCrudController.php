@@ -5,6 +5,10 @@ namespace Base\Marketplace\Controller\Admin\Crud;
 use Base\Admin\Config\Action;
 use Base\Admin\Config\Actions;
 use Base\Admin\Config\Crud;
+use Base\Database\Repository\Finder\Criterion;
+use Base\Database\Repository\Finder\Group;
+use Base\Database\Repository\Finder\Key;
+use Base\Database\Repository\Finder\Parser;
 use Base\Field\CollectionField;
 use Base\Field\CountryField;
 use Base\Field\DateField;
@@ -16,6 +20,7 @@ use Base\Field\SelectField;
 use Base\Field\TextareaField;
 use Base\Field\TextField;
 use Base\Marketplace\Controller\Admin\AbstractMarketplaceCrudController;
+use Base\Marketplace\Controller\Admin\OwnStoresTrait;
 use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Entity\Quote\QuoteLine;
 use Base\Marketplace\Entity\Store;
@@ -30,8 +35,11 @@ use Base\Marketplace\Service\QuoteSending;
 use Base\Marketplace\Service\QuoteWithdrawal;
 use Base\Contract\UnitOfWork;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
@@ -45,6 +53,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  */
 class QuoteCrudController extends AbstractMarketplaceCrudController
 {
+    use OwnStoresTrait;
+
     private const SAVE_AND_SEND = 'saveAndSend';
 
     private TranslatorInterface $translator;
@@ -77,6 +87,14 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
     protected function isPricing(): bool
     {
         return true;
+    }
+
+    /** Their stores' - and, of those that name none, the ones their lines or marketplace.quotes.store give them. */
+    protected function ofStores(array $ids): Criterion|Group
+    {
+        $theirs = array_filter($this->quotes->findBy(['store' => Key::of(null)]), fn (Quote $quote) => $this->isGranted(MarketplaceVoter::PRICING, $quote));
+
+        return Group::of(Parser::SEPARATOR_OR, Criterion::of('store', Key::of($ids)), ...($theirs ? [Criterion::of('id', array_values(array_map(static fn (Quote $quote) => $quote->getId(), $theirs)))] : []));
     }
 
     public static function getEntityFqcn(): string
@@ -180,7 +198,14 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield TextField::new('volume', '@marketplace.quote.form.volume')->setRequired(false)->setColumns(4)->hideOnIndex();
         yield DateField::new('targetDate', '@marketplace.quote.form.target_date')->setRequired(false)->setColumns(3)->hideOnIndex();
         yield TextareaField::new('deliveryAddress', '@marketplace.quote.form.delivery')->setRequired(false)->hideOnIndex();
-        yield SelectField::new('store', '@marketplace.quote.store')->setClass(Store::class)->setRequired(false)->setColumns(4)->hideOnIndex();
+        yield SelectField::new('store', '@marketplace.quote.store')->setClass(Store::class)->setRequired(false)->setColumns(4)->hideOnIndex()
+            // As it will be kept, its lines included: a quote given to somebody else's store would be theirs.
+            ->setFormTypeOption('constraints', [new Callback(function (mixed $store, ExecutionContextInterface $context): void {
+                $quote = $context->getRoot() instanceof FormInterface ? $context->getRoot()->getData() : null;
+                if ($quote instanceof Quote && null !== $this->ownStoreIds() && !$this->isGranted(MarketplaceVoter::PRICING, $quote)) {
+                    $context->addViolation('@marketplace.quote.error.store');
+                }
+            })]);
         yield DateField::new('validUntil', '@marketplace.quote.valid_until')->setRequired(false)->setColumns(3)->hideOnIndex();
         yield IntegerField::new('discountPercent', '@marketplace.quote.discount')->setColumns(2)->hideOnIndex();
         yield TextareaField::new('request', '@marketplace.quote.request')->setRequired(false)->hideOnIndex()->setHelp('@marketplace.quote.request_help');
@@ -198,7 +223,13 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
 
     public function createEntity(string $entityFqcn): object
     {
-        return (new Quote())->setStatus(QuoteStatus::DRAFT);
+        $quote = (new Quote())->setStatus(QuoteStatus::DRAFT);
+        // The owner of one store among several writes for it: left without one, the quote would not be theirs.
+        if (null !== ($ids = $this->ownStoreIds()) && 1 === \count($ids)) {
+            $quote->setStore($this->repositories->of(Store::class)->find($ids[0]));
+        }
+
+        return $quote;
     }
 
     #[Required]

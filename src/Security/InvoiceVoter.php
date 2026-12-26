@@ -9,7 +9,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
  * Who reads an invoice: its buyer (the customer of its order, signed in),
- * and whoever runs the shop's back office (MarketplaceVoter::VIEW).
+ * and whoever runs the shop's back office (MarketplaceVoter::VIEW) - of some of
+ * the stores, those stores' invoices (OwnStores).
  *
  * @extends Voter<string, Invoice>
  */
@@ -17,7 +18,7 @@ final class InvoiceVoter extends Voter
 {
     public const VIEW = 'MARKETPLACE_INVOICE_VIEW';
 
-    public function __construct(private readonly AuthorizationCheckerInterface $authorization)
+    public function __construct(private readonly AuthorizationCheckerInterface $authorization, private readonly ?OwnStores $ownStores = null)
     {
     }
 
@@ -33,6 +34,6 @@ final class InvoiceVoter extends Voter
             return true;
         }
 
-        return null !== $user && $this->authorization->isGranted(MarketplaceVoter::VIEW);
+        return null !== $user && $this->authorization->isGranted(MarketplaceVoter::VIEW) && ($this->ownStores?->hold($subject) ?? true);
     }
 }

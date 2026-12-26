@@ -13,6 +13,7 @@ use Base\Marketplace\Model\QuoteRequest;
 use Base\Marketplace\Pricing\ExportExemption;
 use Base\Marketplace\Quote\Signature\QuoteSignatures;
 use Base\Marketplace\Security\MarketplaceVoter;
+use Base\Marketplace\Security\OwnStores;
 use Base\Marketplace\Repository\QuoteRepository;
 use Base\Marketplace\Service\Attachments;
 use Base\Marketplace\Service\CompanyRegistry;
@@ -68,6 +69,7 @@ class QuoteController extends AbstractController
         private readonly ?QuoteSignatures $signatures = null,
         private readonly ?QuoteWithdrawal $withdrawal = null,
         private readonly ?MailerInterface $mailer = null,
+        private readonly ?OwnStores $ownStores = null,
     ) {
     }
 
@@ -258,7 +260,7 @@ class QuoteController extends AbstractController
     public function SignatureFile(string $token, string $kind): Response
     {
         $quote = $this->find($token);
-        if (!$this->isMine($quote) && !$this->isGranted(MarketplaceVoter::VIEW)) {
+        if (!$this->isMine($quote) && !($this->isGranted(MarketplaceVoter::VIEW) && ($this->ownStores?->hold($quote) ?? true))) {
             throw $this->createAccessDeniedException('This quote was made for someone else.');
         }
         $content = $this->signatures?->file($quote, 'preuve' === $kind ? 'evidence' : 'document');

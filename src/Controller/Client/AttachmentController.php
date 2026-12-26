@@ -4,6 +4,7 @@ namespace Base\Marketplace\Controller\Client;
 
 use Base\Marketplace\Entity\Attachment;
 use Base\Marketplace\Security\MarketplaceVoter;
+use Base\Marketplace\Security\OwnStores;
 use Base\Marketplace\Service\Attachments;
 use Base\Contract\UnitOfWork;
 use Base\Database\UnitOfWorks;
@@ -21,6 +22,10 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 class AttachmentController extends AbstractController
 {
+    public function __construct(private readonly ?OwnStores $ownStores = null)
+    {
+    }
+
     #[Route('/marketplace/piece-jointe/{id}', name: 'marketplace_attachment', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function Download(Request $request, int $id, UnitOfWork $unitOfWork, Attachments $attachments, UriSigner $signer): Response
     {
@@ -31,6 +36,10 @@ class AttachmentController extends AbstractController
         $attachment = UnitOfWorks::repositories($unitOfWork)->of(Attachment::class)->find($id);
         if (!$attachment instanceof Attachment || null === $attachments->file($attachment)) {
             throw $this->createNotFoundException('No such file.');
+        }
+        $of = $attachment->getQuote() ?? $attachment->getOrderItem();
+        if (!$signed && null !== $of && !($this->ownStores?->hold($of) ?? true)) {
+            throw $this->createAccessDeniedException('This file is another store\'s.');
         }
 
         return $attachments->download($attachment);

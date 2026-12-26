@@ -330,6 +330,7 @@ quote:
     valid: "It is valid until {date}. You can accept and pay it online from the link below."
   error:
     not_acceptable: "This quotation can no longer be accepted."
+    store: "Choose one of your stores: the quote would be another's."
 wishlist:
   error:
     url: "This is not the address of a page."
