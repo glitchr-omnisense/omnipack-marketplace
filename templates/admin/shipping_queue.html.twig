@@ -27,6 +27,18 @@
     .shipping-queue form + form { margin-top: .4rem; }
     .shipping-queue form { display: flex; gap: .4rem; align-items: center; justify-content: flex-end; }
     .shipping-queue input[type="text"] { font: inherit; color: var(--admin-text); background: var(--admin-bg); border: 1px solid var(--admin-border); border-radius: 6px; padding: .4rem .6rem; min-width: 9rem; width: 12rem; }
+    @media (min-width: 721px) {
+        {# Three columns that wrap, what to do with the order on a line of its own below them: beside them, pinned to
+           the right, it hid the articles. #}
+        .shipping-queue table.datagrid { min-width: 0; }
+        .shipping-queue .datagrid, .shipping-queue .datagrid thead, .shipping-queue .datagrid tbody { display: block; }
+        .shipping-queue .datagrid tr { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 5fr); border-bottom: 1px solid var(--admin-border); }
+        .shipping-queue .datagrid tbody tr:last-child { border-bottom: 0; }
+        .shipping-queue .datagrid td { height: auto; max-width: none; white-space: normal; overflow-wrap: anywhere; border-bottom: 0; }
+        .shipping-queue .datagrid td.actions { grid-column: 1 / -1; position: static; box-shadow: none; padding-top: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem 1rem; }
+        .shipping-queue .datagrid th.actions { display: none; }
+        .shipping-queue form + form { margin-top: 0; }
+    }
     @media (max-width: 720px) {
         {# The rows are cards there (the admin's layout), their cells one line high: an address has four. #}
         .shipping-queue .datagrid td { height: auto; overflow: visible; }
@@ -71,11 +83,12 @@
                     <ul>{% for line in order.items %}<li>{{ line.quantity }} × {{ line.product ? line.product.title : line }}</li>{% endfor %}</ul>
                 </td>
                 <td class="actions" data-label="{{ '@marketplace.shipping.tracking'|trans }}">
-                    {#- A carrier's parcel has its number. A letter or the shop's own round may have none, an order collected
-                        at the shop or made from a quote - a fitting - is not sent at all: marked done. -#}
+                    {#- A carrier's parcel has its number. A letter or the shop's own round may have none. An order collected
+                        at the shop, or made from a quote - a fitting -, is not sent at all: it is only marked done. -#}
                     {% set method = order.shippingMethod %}
-                    {% set tracked = method and (method.hasCarrier() or method.trackingUrl) %}
-                    {% if method %}
+                    {% set nothing_sent = not method or order.id in collected|default([]) %}
+                    {% set tracked = not nothing_sent and (method.hasCarrier() or method.trackingUrl) %}
+                    {% if not nothing_sent %}
                     <form method="post" action="{{ path('marketplace_order_ship', {reference: order.reference}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('marketplace_ship') }}">
                         <input type="text" name="tracking"{% if tracked %} required{% endif %} placeholder="{{ (tracked ? '@marketplace.shipping.tracking' : '@marketplace.shipping.tracking_optional')|trans }}" aria-label="{{ '@marketplace.shipping.tracking'|trans }}" maxlength="64">
@@ -85,7 +98,7 @@
                     {% if not tracked %}
                     <form method="post" action="{{ path('marketplace_order_deliver', {reference: order.reference}) }}">
                         <input type="hidden" name="_token" value="{{ csrf_token('marketplace_ship') }}">
-                        <button class="btn{% if not method %} btn-primary{% endif %}" type="submit"><i class="fa-solid fa-check"></i> {{ '@marketplace.shipping.mark_done'|trans }}</button>
+                        <button class="btn{% if nothing_sent %} btn-primary{% endif %}" type="submit"><i class="fa-solid fa-check"></i> {{ '@marketplace.shipping.mark_done'|trans }}</button>
                     </form>
                     {% endif %}
                 </td>

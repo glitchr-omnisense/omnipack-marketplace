@@ -647,6 +647,7 @@ admin:
   shipping:
     carrier: "Carrier: {carrier} · {count, plural, =0 {no setting filled in} one {# setting filled in} other {# settings filled in}} (omnibus.{slug})"
     no_carrier: "No carrier: the tracking number is typed by hand, or the client collects the order."
+    delivery_time_help: "0 with no carrier nor tracking URL: collected at the shop, which the orders to ship only offer to mark done."
   payment:
     installed: "Paid through \"{gateway}\", installed · {count, plural, =0 {no setting filled in} one {# setting filled in} other {# settings filled in}} (marketplace.gateways.{slug})"
     missing: "Paid through \"{gateway}\", not installed: this payment method is not offered to the clients."

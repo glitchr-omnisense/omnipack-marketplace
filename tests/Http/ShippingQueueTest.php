@@ -6,6 +6,7 @@ use Base\Marketplace\Entity\Order;
 use Base\Marketplace\Entity\Order\Address\BillingAddress;
 use Base\Marketplace\Entity\Order\Method\ShippingMethod;
 use Base\Marketplace\Entity\Quote\QuoteLine;
+use Base\Marketplace\Enum\PickupMode;
 use Base\Marketplace\Enum\ShippingRate;
 use Base\Marketplace\Service\Checkout;
 use Base\Marketplace\Service\Shipping;
@@ -27,12 +28,12 @@ final class ShippingQueueTest extends MarketplaceKernelTestCase
         $this->signIn($this->user('staff')->setRoles(['ROLE_ADMIN']));
     }
 
-    /** An order paid, going out by this method. */
-    private function order(?string $carrier = null, ?string $trackingUrl = null): Order
+    /** An order paid, going out by this method; in 0 days and by nobody, collected at the shop. */
+    private function order(?string $carrier = null, ?string $trackingUrl = null, int $days = 2): Order
     {
         $method = new ShippingMethod();
         $method->setSlug('way-'.bin2hex(random_bytes(3)))->setLabel('A way out')->setTypeRate(ShippingRate::FLAT_RATE)
-            ->setUnitPrice(0)->setCurrency('EUR')->setShippingDelay(0)->setDeliveryTime(0)->setGatewayName($carrier)->setTrackingUrl($trackingUrl);
+            ->setUnitPrice(0)->setCurrency('EUR')->setShippingDelay(0)->setDeliveryTime($days)->setGatewayName($carrier)->setTrackingUrl($trackingUrl);
         $this->entityManager->persist($method);
         $order = $this->paidOrder($this->user('buyer'), [[$this->goods(), 1]]);
         $address = new Order\Address\ShippingAddress('Camille Durand');
@@ -89,8 +90,8 @@ final class ShippingQueueTest extends MarketplaceKernelTestCase
 
     public function testAnOrderCollectedAtTheShopIsDoneWithoutANumber(): void
     {
-        $order = $this->order();
-        self::assertStringNotContainsString('required', (string) $this->row($order));
+        $order = $this->order(days: 0);
+        self::assertStringNotContainsString('/expedier', (string) $this->row($order), 'nothing is sent');
 
         $this->press($order, 'livree');
 
@@ -98,9 +99,24 @@ final class ShippingQueueTest extends MarketplaceKernelTestCase
         self::assertNull($this->row($order));
     }
 
+    /** The hand-over chosen by its buyer says it, whatever its method: collected, or sent all the same. */
+    public function testTheHandOverChosenSaysWhetherItIsSent(): void
+    {
+        [$collected, $sent] = [$this->order('chronopost'), $this->order(days: 0)];
+        $this->entityManager->persist(new Order\Pickup($collected, new \DateTimeImmutable('tomorrow')));
+        $this->entityManager->persist(new Order\Pickup($sent, new \DateTimeImmutable('tomorrow'), PickupMode::SHIPPING));
+        $this->entityManager->flush();
+
+        self::assertStringNotContainsString('/expedier', (string) $this->row($collected));
+        self::assertStringContainsString('/livree', (string) $this->row($collected));
+        self::assertStringContainsString('/expedier', (string) $this->row($sent));
+    }
+
     public function testALetterLeavesWithoutANumber(): void
     {
         $order = $this->order();
+        self::assertStringNotContainsString('required', (string) $this->row($order));
+        self::assertStringContainsString('/livree', (string) $this->row($order), 'or is done at once');
 
         $this->press($order, 'expedier');
 

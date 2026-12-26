@@ -71,9 +71,11 @@ The staff see the paid orders waiting at `/admin/commandes/a-expedier`
 tracking number, which creates a `Shipment`, and later delivered. The member
 follows the parcel on their order page; a tracking URL may hold `{number}`.
 The number is required where the shipping method names a carrier or a tracking
-URL. Without either (a letter, the shop's own round, collected at the shop) it
-is optional, and the order may be marked done at once; so may the order of a
-quote - a fitting -, which has no shipping method.
+URL. Without either (a letter, the shop's own round) it is optional, and the
+order may be marked done at once. An order collected at the shop is only marked
+done, nothing being sent: its hand-over says so (`Entity\Order\Pickup`), or its
+shipping method, without a carrier nor a tracking URL, delivers in 0 days. So
+is the order of a quote - a fitting -, which has no shipping method.
 
 The carrier is omnisense/omnibus's: a shipping method names a gateway
 configured under `omnibus.gateways` (`gatewayName`), and when that package is

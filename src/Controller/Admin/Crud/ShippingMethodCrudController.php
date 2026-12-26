@@ -73,7 +73,7 @@ class ShippingMethodCrudController extends AbstractMarketplaceCrudController
         // Before the price, which is read in it when the form is sent.
         yield CurrencyField::new('currency', '@marketplace.admin.field.currency')->setColumns(2);
         yield PriceType::field('unitPrice', '@marketplace.admin.price.shipping')->setHelp('@marketplace.admin.price.shipping_help')->setColumns(3);
-        yield IntegerField::new('deliveryTime', '@marketplace.admin.field.delivery_time')->setColumns(2);
+        yield IntegerField::new('deliveryTime', '@marketplace.admin.field.delivery_time')->setHelp('@marketplace.admin.shipping.delivery_time_help')->setColumns(2);
         yield IntegerField::new('shippingDelay', '@marketplace.admin.field.shipping_delay')->setColumns(2)->hideOnIndex();
         yield TextField::new('trackingUrl', '@marketplace.admin.field.tracking_url')->setRequired(false)->hideOnIndex()->setHelp('https://www.laposte.fr/outils/suivre-vos-envois?code={number}');
         yield TextField::new('gatewayName', '@marketplace.admin.field.carrier')->setRequired(false)->setColumns(4)->hideOnIndex();

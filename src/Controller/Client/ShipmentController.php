@@ -6,6 +6,7 @@ use Base\Admin\Context\AdminContext;
 use Base\Admin\EventSubscriber\NestHeaderSubscriber;
 use Base\Admin\Menu\MenuBuilder;
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Entity\Order\Pickup;
 use Base\Marketplace\Enum\OrderState;
 use Base\Marketplace\Security\OwnStores;
 use Base\Marketplace\Service\Shipping;
@@ -63,6 +64,7 @@ class ShipmentController extends AbstractController
         $response = $this->render('@Marketplace/admin/shipping_queue.html.twig', [
             'admin_context' => $this->adminContext,
             'orders' => $orders,
+            'collected' => $this->collected($orders),
             'waiting' => $this->waiting($own),
         ]);
         // Set here rather than left to the subscriber, which knows the
@@ -70,6 +72,34 @@ class ShipmentController extends AbstractController
         $response->headers->set(NestHeaderSubscriber::HEADER, 'overlay');
 
         return $response;
+    }
+
+    /**
+     * The orders their customer comes for: nothing is sent. The hand-over chosen says it (Entity\Order\Pickup); without
+     * one, a method that takes no day, names no carrier and is not followed.
+     *
+     * @param Order[] $orders
+     *
+     * @return list<int|null> their ids
+     */
+    private function collected(array $orders): array
+    {
+        if ([] === $orders) {
+            return [];
+        }
+        $handOvers = [];
+        foreach (UnitOfWorks::repositories($this->unitOfWork)->of(Pickup::class)->findBy(['order' => Key::of(array_map(static fn (Order $order) => $order->getId(), $orders))]) as $pickup) {
+            $handOvers[$pickup->getOrder()->getId()] = $pickup->isPickup();
+        }
+        $collected = [];
+        foreach ($orders as $order) {
+            $method = $order->getShippingMethod();
+            if ($handOvers[$order->getId()] ?? (0 === $method?->getDeliveryTime() && !$method->hasCarrier() && !$method->getTrackingUrl())) {
+                $collected[] = $order->getId();
+            }
+        }
+
+        return $collected;
     }
 
     /** How many orders wait, listed (Shipping::queue() reads the latest) or not. */

@@ -481,6 +481,7 @@ admin:
   shipping:
     carrier: "配送業者：{carrier} · 設定済み {count, plural, other {#件}}（omnibus.{slug}）"
     no_carrier: "配送業者なし：追跡番号は手入力、または店頭でのお渡しです。"
+    delivery_time_help: "配送業者も追跡 URL もない 0 日の配送方法は店頭でのお渡しとみなし、発送待ちの一覧では「完了にする」だけを表示します。"
   payment:
     installed: "決済：{gateway}（導入済み）· 設定済み {count, plural, other {#件}}（marketplace.gateways.{slug}）"
     missing: "決済：{gateway}（未導入）。このお支払い方法はお客様に表示されません。"

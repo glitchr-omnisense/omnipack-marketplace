@@ -664,6 +664,7 @@ admin:
   shipping:
     carrier: "Transporteur : {carrier} · {count, plural, =0 {aucun réglage renseigné} one {# réglage renseigné} other {# réglages renseignés}} (omnibus.{slug})"
     no_carrier: "Sans transporteur : le numéro de suivi se saisit à la main, ou le client vient chercher sa commande."
+    delivery_time_help: "0 sans transporteur ni suivi : un retrait sur place, que la liste à expédier ne propose que de marquer terminé."
   payment:
     installed: "Paiement par « {gateway} », installé · {count, plural, =0 {aucun réglage renseigné} one {# réglage renseigné} other {# réglages renseignés}} (marketplace.gateways.{slug})"
     missing: "Paiement par « {gateway} », non installé : ce moyen de paiement n’est pas proposé aux clients."
