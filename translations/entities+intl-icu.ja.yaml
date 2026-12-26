@@ -14,6 +14,20 @@ marketplace:
     image:
       _singular: "画像"
       _plural: "画像"
+    feature:
+      _singular: "特長"
+      _plural: "特長"
+    identifier:
+      _singular: "商品識別コード"
+      _plural: "商品識別コード"
+    taxon:
+      _singular: "商品カテゴリー"
+      _plural: "商品カテゴリー"
+    attribute:
+      adapter:
+        barcode_adapter:
+          _singular: "バーコード規格"
+          _plural: "バーコード規格"
     attribute_set:
       _singular: "属性セット"
       _plural: "属性セット"
@@ -26,12 +40,22 @@ marketplace:
     quote_line:
       _singular: "明細"
       _plural: "明細"
+  # Base\Marketplace\Entity\Invoice: the invoices and credit notes (Service\Invoices, /admin/invoices).
+  invoice:
+    _singular: "請求書"
+    _plural: "請求書"
   order:
     _singular: "注文"
     _plural: "注文"
     order_item:
       _singular: "商品"
       _plural: "商品"
+    shipment:
+      _singular: "配送"
+      _plural: "配送"
+    transaction:
+      _singular: "取引"
+      _plural: "取引"
     method:
       paymentMethod:
         _singular: "支払い方法"
@@ -39,3 +63,38 @@ marketplace:
       payment_method:
         _singular: "支払い方法"
         _plural: "支払い方法"
+      shipping_method:
+        _singular: "配送方法"
+        _plural: "配送方法"
+  review:
+    _singular: "レビュー"
+    _plural: "レビュー"
+    taxon:
+      _singular: "レビューカテゴリー"
+      _plural: "レビューカテゴリー"
+  sales:
+    channel:
+      _singular: "販売チャネル"
+      _plural: "販売チャネル"
+    forex:
+      _singular: "為替レート"
+      _plural: "為替レート"
+    fee:
+      _singular: "手数料"
+      _plural: "手数料"
+    region:
+      _singular: "販売地域"
+      _plural: "販売地域"
+    tax:
+      _singular: "税"
+      _plural: "税"
+      vat:
+        _singular: "付加価値税率"
+        _plural: "付加価値税率"
+    discount:
+      promotion:
+        _singular: "プロモーション"
+        _plural: "プロモーション"
+      coupon:
+        _singular: "クーポン"
+        _plural: "クーポン"
