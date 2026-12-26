@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- A quantity above the stock, or above what one order holds, was brought down in the basket without a word: its buyer
+  is told the quantity kept, and why.
 - The list to ship says when it is cut (the 200 latest orders, of how many), and shows the billing address, said to be
   that, where the order names no place to deliver: a quote's order read a name and a country there.
 - A quote's free line bears no VAT when the shop's rates are only on its products, and nothing said so before the

@@ -39,6 +39,8 @@ cart:
   checkout: "Commander"
   added: "{product} a été ajouté à ton panier."
   added._polite: "{product} a été ajouté à votre panier."
+  reduced_stock: "« {product} » : quantité ramenée à {quantity}, le stock ne permet pas davantage."
+  reduced: "« {product} » : quantité ramenée à {quantity}, une commande n'en prend pas davantage."
   quoted: "Le panier de ton devis {reference} : ce que tu as accepté, au prix convenu. Il se règle tel quel."
   quoted._polite: "Le panier de votre devis {reference} : ce que vous avez accepté, au prix convenu. Il se règle tel quel."
   error:

@@ -7,6 +7,7 @@ use Base\Marketplace\Entity\Order\Consent;
 use Base\Marketplace\Entity\Order\Method\PaymentMethod;
 use Base\Marketplace\Entity\Order\OrderItem;
 use Base\Marketplace\Entity\Product;
+use Base\Marketplace\Entity\Store;
 use Base\Marketplace\Form\CheckoutConsentType;
 use Base\Marketplace\Model\ConsentStatement;
 use Base\Marketplace\Payment\PaymentResult;
@@ -69,8 +70,13 @@ class CartController extends AbstractController
                     $options[] = (int) $id;
                 }
             });
-            $this->cart->add($product, max(1, $request->request->getInt('quantity', 1)), $options);
-            $this->addFlash('success', $this->translator->trans('@marketplace.cart.added', ['{product}' => (string) $product]));
+            $asked = max(1, $request->request->getInt('quantity', 1));
+            $before = $product->getStore() instanceof Store ? self::held($this->cart->of($product->getStore()), $product) : 0;
+            $after = self::held($this->cart->add($product, $asked, $options), $product);
+            if ($after > $before) {
+                $this->addFlash('success', $this->translator->trans('@marketplace.cart.added', ['{product}' => (string) $product]));
+            }
+            $this->sayReduced($product, $before + $asked, $after);
         } catch (CartException $e) {
             $this->addFlash('error', $this->translator->trans('@marketplace.'.$e->getMessage(), $e->getParameters()));
         }
@@ -85,12 +91,31 @@ class CartController extends AbstractController
         [$cart, $line] = $this->line($order, $item);
 
         try {
-            $this->cart->update($cart, $line, $request->request->getInt('quantity', 0));
+            $asked = $request->request->getInt('quantity', 0);
+            $this->cart->update($cart, $line, $asked);
+            if ($asked > 0 && $line->getProduct() instanceof Product) {
+                $this->sayReduced($line->getProduct(), $asked, (int) $line->getQuantity());
+            }
         } catch (CartException $e) {
             $this->addFlash('error', $this->translator->trans('@marketplace.'.$e->getMessage(), $e->getParameters()));
         }
 
         return $this->redirectToRoute('marketplace_cart');
+    }
+
+    /** How many of a product a cart holds, whatever their options. */
+    private static function held(?Order $cart, Product $product): int
+    {
+        return array_sum(array_map(static fn (OrderItem $line) => $line->getProduct() === $product ? (int) $line->getQuantity() : 0, $cart?->getItems()->toArray() ?? []));
+    }
+
+    /** Fewer than asked for: said, with why - the stock, or what one order may hold (Service\Cart). */
+    private function sayReduced(Product $product, int $asked, int $held): void
+    {
+        if ($held < $asked) {
+            $stock = $product->getStock();
+            $this->addFlash('info', $this->translator->trans('@marketplace.cart.'.(null !== $stock && $product->boundQuantity($asked, $stock) <= $held ? 'reduced_stock' : 'reduced'), ['{product}' => (string) $product, '{quantity}' => $held]));
+        }
     }
 
     #[Route('/panier/{order}/commander', name: 'marketplace_checkout', requirements: ['order' => '\d+'])]

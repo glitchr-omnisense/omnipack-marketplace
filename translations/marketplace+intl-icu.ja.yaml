@@ -35,6 +35,8 @@ cart:
   total_ttc: "合計（税込）"
   checkout: "注文する"
   added: "{product} をカートに入れました。"
+  reduced_stock: "「{product}」：在庫の都合により、数量を {quantity} に変更しました。"
+  reduced: "「{product}」：1回のご注文の上限により、数量を {quantity} に変更しました。"
   quoted: "お見積もり {reference} のカートです。ご承諾いただいた内容と価格のまま、お支払いください。"
   error:
     anonymous: "カートを使うにはログインしてください。"
