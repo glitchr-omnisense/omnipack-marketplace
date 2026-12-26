@@ -225,7 +225,7 @@ class QuoteCrudController extends AbstractMarketplaceCrudController
         yield CollectionField::new('lines', '@marketplace.quote.lines')->setHelp(Crud::PAGE_EDIT === $pageName ? $this->vatHelp() : '')->setEntryType(QuoteLineType::class)->allowAdd()->allowDelete()->onlyOnForms()
             // A line added starts as a QuoteLine does, one unit sold by one: its fields came empty, and required.
             // Refused, the form comes back with its lines unfolded: folded, they hid why.
-            ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true, 'prototype_data' => new QuoteLine(), 'entry_collapsed' => !$this->container->get('request_stack')->getCurrentRequest()?->isMethod('POST')]);
+            ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true, 'prototype_data' => new QuoteLine(), 'entry_collapsed' => !$this->container->get('request_stack')?->getCurrentRequest()?->isMethod('POST')]);
         yield TextField::new('lines', '@marketplace.quote.lines')->onlyOnDetail()->setTemplatePath('@Marketplace/admin/field/quote_lines.html.twig')
             ->formatValue(fn ($value, Quote $quote) => ['vat' => $this->vat->of($quote), 'untaxed' => $this->vat->untaxed($quote)]);
         yield PriceType::field('total', '@marketplace.quote.total_ht')->onlyOnIndex();

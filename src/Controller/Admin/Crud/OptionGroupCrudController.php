@@ -48,6 +48,6 @@ class OptionGroupCrudController extends AbstractMarketplaceCrudController
         yield CollectionField::new('options', '@marketplace.options.admin.options')->setEntryType(ProductOptionType::class)
             ->allowAdd()->allowDelete()->hideOnIndex()
             // Refused, the form comes back with its options unfolded: folded, they hid why.
-            ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true, 'entry_collapsed' => !$this->container->get('request_stack')->getCurrentRequest()?->isMethod('POST')]);
+            ->setFormTypeOptions(['by_reference' => false, 'allow_object' => true, 'entry_collapsed' => !$this->container->get('request_stack')?->getCurrentRequest()?->isMethod('POST')]);
     }
 }
