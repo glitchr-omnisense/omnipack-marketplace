@@ -132,6 +132,13 @@ final class OrderScreenTest extends MarketplaceKernelTestCase
         $address = new BillingAddress('Camille Durand');
         $address->setStreetAddress('12 rue des Tanneurs')->setZipCode('67000')->setCity('Strasbourg')->setCountry('FR');
         $order->setBillingAddress($address);
+        $order->getItems()->first()->setComment("À Lucie\net Paul");
+        $this->entityManager->flush();
+
+        $html = (string) $this->open('/admin/orders/'.$order->getId())->getContent();
+        self::assertStringContainsString("<small>À Lucie\net Paul</small>", $html, 'the words to engrave, on the lines they were typed on');
+        self::assertMatchesRegularExpression('/\.marketplace-lines small \{ white-space: pre-line; \}/', $html);
+        $order->getItems()->first()->setComment(null);
         $this->entityManager->flush();
 
         $page = $this->text($this->open('/admin/orders/'.$order->getId()));

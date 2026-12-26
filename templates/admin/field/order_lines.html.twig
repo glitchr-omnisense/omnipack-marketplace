@@ -10,6 +10,8 @@
     .marketplace-lines tfoot th { font-weight: 400; text-align: right; }
     .marketplace-lines tfoot tr.is-total th, .marketplace-lines tfoot tr.is-total td { font-weight: 600; }
     .marketplace-lines tbody td:first-child { overflow-wrap: anywhere; }
+    {# What the buyer typed for a line (an engraving) keeps its lines: they are what is made. #}
+    .marketplace-lines small { white-space: pre-line; }
     .marketplace-lines s { color: var(--admin-muted); margin-right: .35em; }
 </style>
 <table class="marketplace-lines">

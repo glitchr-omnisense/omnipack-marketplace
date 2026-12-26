@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- The words a buyer typed for a line (an engraving) lost their line breaks on the order's page in the back office.
 - A quantity above the stock, or above what one order holds, was brought down in the basket without a word: its buyer
   is told the quantity kept, and why.
 - The list to ship says when it is cut (the 200 latest orders, of how many), and shows the billing address, said to be
