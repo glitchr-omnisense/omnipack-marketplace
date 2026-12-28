@@ -4,6 +4,7 @@ namespace Base\Marketplace\Service;
 
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Entity\Order\Pickup;
 use Base\Marketplace\Entity\Quote;
 use Base\Marketplace\Invoice\FacturX;
 use Base\Marketplace\Invoice\InvoiceComposer;
@@ -177,6 +178,10 @@ class Invoices
     private function buyer(Order $order): array
     {
         $buyer = $this->composer->buyer($order);
+        // Collected, an order has no address, and an account may have no name but the one it signs in with: who ordered gave one with the hand-over.
+        if (!$buyer['company'] && \in_array($buyer['name'], self::identifiers($order->getCustomer()), true)) {
+            $buyer['name'] = UnitOfWorks::repositories($this->unitOfWork)->of(Pickup::class)->of($order)?->getContactName() ?? $buyer['name'];
+        }
         $quote = $order->isQuoted() ? UnitOfWorks::repositories($this->unitOfWork)->of(Quote::class)->findOneBy(['reference' => $order->getQuoteReference()]) : null;
         if (!$quote instanceof Quote) {
             return $buyer;
@@ -189,6 +194,12 @@ class Invoices
         $buyer['business'] = $buyer['company'] || null !== $buyer['siren'] || null !== $buyer['siret'] || null !== $buyer['vat_number'];
 
         return $buyer;
+    }
+
+    /** @return list<string|null> what an account signs in with, which names nobody */
+    private static function identifiers(?object $customer): array
+    {
+        return null === $customer ? [] : [method_exists($customer, 'getUsername') ? $customer->getUsername() : null, $customer->getEmail()];
     }
 
     /**

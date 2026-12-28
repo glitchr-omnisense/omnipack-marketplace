@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **An order collected at the shop is invoiced to the name given with its hand-over** (`Pickup::getContactName()`). It has
+  no address, and an account without a name of its own had its username or its e-mail address printed as the buyer. An
+  account with a first and a last name, a company and an address are read first, as before.
+- **The invoice's PDF opens when its seller or its buyer lacks an optional field** (an e-mail, a legal form, a SIREN...): a
+  seller the application gives itself, an invoice kept from before a field existed. Where Twig is strict (`kernel.debug`),
+  it was an error 500.
+
 ## [4.1.0]
 
 ### Before updating

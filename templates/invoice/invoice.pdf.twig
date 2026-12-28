@@ -14,8 +14,9 @@
  # a logo is given as a data: URI (the `logo` block, |embed_base64).
  #}
 {% set money = invoice.currency %}
-{% set seller = invoice.seller %}
-{% set buyer = invoice.buyer %}
+{# A seller an application gives itself, or a buyer (InvoiceSource), may name less than marketplace.invoice.seller does: what is not there is not printed. #}
+{% set seller = {name: '', legal_form: null, share_capital: null, street: [], postcode: '', city: '', country: 'FR', siren: null, siret: null, rcs: null, vat_number: null, email: null, phone: null}|merge(invoice.seller) %}
+{% set buyer = {name: '', siren: null, siret: null, vat_number: null, email: null, delivery: null}|merge(invoice.buyer) %}
 {% set totals = invoice.totals %}
 <!DOCTYPE html>
 <html lang="fr">

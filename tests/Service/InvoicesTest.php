@@ -4,8 +4,11 @@ namespace Tests\Base\Marketplace\Service;
 
 use Base\Marketplace\Entity\Invoice;
 use Base\Marketplace\Entity\Order;
+use Base\Marketplace\Entity\Order\Address\ShippingAddress;
 use Base\Marketplace\Entity\Order\OrderItem;
+use Base\Marketplace\Entity\Order\Pickup;
 use Base\Marketplace\Entity\Order\Transaction;
+use Base\Marketplace\Enum\PickupMode;
 use Base\Marketplace\Event\OrderPaidEvent;
 use Base\Marketplace\EventListener\InvoiceOnPaymentListener;
 use Base\Marketplace\Invoice\FacturX;
@@ -95,6 +98,40 @@ final class InvoicesTest extends MarketplaceKernelTestCase
         } catch (\LogicException $e) {
             self::assertStringContainsString($invoice->getNumber(), $e->getMessage());
         }
+    }
+
+    /** Collected, an order has no address: its buyer is who gave a name with it, not what the account signs in with. */
+    public function testAnOrderCollectedIsInvoicedToTheNameGivenWithIt(): void
+    {
+        $order = $this->order(0);
+        $pickup = (new Pickup($order, new \DateTimeImmutable('tomorrow')))->setContactName('Léa Martin');
+        $this->entityManager->persist($pickup);
+        $this->entityManager->flush();
+
+        $buyer = $this->invoices->issue($order)->getBuyer();
+        self::assertSame('Léa Martin', $buyer['name']);
+        self::assertFalse($buyer['business'], 'a name is not a company');
+
+        // Where it goes says who it is for.
+        $order = $this->order();
+        $address = new ShippingAddress('Paul Durand');
+        $address->setStreetAddress('12 rue des Lilas')->setZipCode('67000')->setCity('Strasbourg')->setCountry('FR');
+        $order->setShippingAddress($address);
+        $this->entityManager->persist($pickup = (new Pickup($order, new \DateTimeImmutable('tomorrow'), PickupMode::DELIVERY))->setContactName('Léa Martin'));
+        $this->entityManager->flush();
+        self::assertSame('Paul Durand', $this->invoices->issue($order)->getBuyer()['name']);
+    }
+
+    /** An application may give its seller itself, and an invoice is kept as it was issued: a field nobody gave is no error. */
+    public function testASellerThatNamesNoEmailIsPrintedWithoutOne(): void
+    {
+        $issued = $this->invoices->issue($this->order(0));
+        $invoice = new Invoice(Invoice::TYPE_INVOICE, 'F', $issued->getYear(), $issued->getSequence(), $issued->getNumber(), $issued->getIssuedAt(), null, 'EUR', ['name' => 'Studio', 'city' => 'Paris'], ['name' => 'Léa Martin'], $issued->getLines(), $issued->getTotals());
+
+        $html = $this->invoices->html($invoice);
+        self::assertStringContainsString('Studio', $html);
+        self::assertStringContainsString('Léa Martin', $html);
+        self::assertStringNotContainsString('SIREN', $html);
     }
 
     public function testAnIssuedInvoiceIsFrozen(): void
